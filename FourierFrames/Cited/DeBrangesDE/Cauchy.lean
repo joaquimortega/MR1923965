@@ -523,14 +523,17 @@ theorem IsH2Cont.continuousOn_dslope {F : ℂ → ℂ} (hF : IsH2Cont F) {w c : 
     linarith
   by_cases hzw : z = w
   · rw [hzw] at hzc ⊢
-    have hr : DifferentiableAt ℂ (fun z : ℂ ↦ (w - c) / (z - c)) w :=
-      DifferentiableAt.div (by fun_prop) (by fun_prop) hzc
+    have hn : DifferentiableAt ℂ (fun _ : ℂ ↦ w - c) w := differentiableAt_const _
+    have hd : DifferentiableAt ℂ (fun z : ℂ ↦ z - c) w := differentiableAt_id.sub_const c
+    have hr : DifferentiableAt ℂ (fun z : ℂ ↦ (w - c) / (z - c)) w := hn.div hd hzc
     have hΦ : DifferentiableAt ℂ (fun z ↦ F z - F w * ((w - c) / (z - c))) w :=
       hdw.sub (hr.const_mul _)
     exact (continuousAt_dslope_same.2 hΦ).continuousWithinAt
   · have hΦ : ContinuousAt (fun z ↦ F z - F w * ((w - c) / (z - c))) z :=
-      (hF.continuousAt hz).sub (continuousAt_const.mul (continuousAt_const.div
-        (continuousAt_id.sub continuousAt_const) hzc))
+      have hn : ContinuousAt (fun _ : ℂ ↦ w - c) z := continuousAt_const
+      have hd : ContinuousAt (fun z : ℂ ↦ z - c) z := continuousAt_id.sub continuousAt_const
+      have hq : ContinuousAt (fun z : ℂ ↦ (w - c) / (z - c)) z := hn.div hd hzc
+      (hF.continuousAt hz).sub (hq.const_mul _)
     exact ((continuousAt_dslope_of_ne hzw).2 hΦ).continuousWithinAt
 
 theorem IsH2Cont.differentiableAt_dslope {F : ℂ → ℂ} (hF : IsH2Cont F) {w c : ℂ}
@@ -544,8 +547,9 @@ theorem IsH2Cont.differentiableAt_dslope {F : ℂ → ℂ} (hF : IsH2Cont F) {w 
       simp only [Complex.sub_im, Complex.zero_im] at this
       have hu' : (0 : ℝ) < u.im := hu
       linarith
-    have hr : DifferentiableAt ℂ (fun z : ℂ ↦ (w - c) / (z - c)) u :=
-      DifferentiableAt.div (by fun_prop) (by fun_prop) huc
+    have hn : DifferentiableAt ℂ (fun _ : ℂ ↦ w - c) u := differentiableAt_const _
+    have hd : DifferentiableAt ℂ (fun z : ℂ ↦ z - c) u := differentiableAt_id.sub_const c
+    have hr : DifferentiableAt ℂ (fun z : ℂ ↦ (w - c) / (z - c)) u := hn.div hd huc
     exact ((hF.1.1.differentiableAt (hU.mem_nhds hu)).sub
       (hr.const_mul _)).differentiableWithinAt
   by_cases hzw : z = w

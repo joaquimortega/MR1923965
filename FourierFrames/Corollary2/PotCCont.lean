@@ -69,12 +69,15 @@ def sigmaBound (M R : ℝ) (t : ℝ) : ℝ :=
 
 theorem integrable_sigmaBound (M : ℝ) {R : ℝ} (hR : 0 ≤ R) : Integrable (sigmaBound M R) := by
   have hT : 0 < 2 * R + 2 := by linarith
-  unfold sigmaBound
-  refine Integrable.add ?_ ?_
-  · rw [integrable_indicator_iff measurableSet_Icc]
+  have h1 : Integrable ((Icc (-(2 * R + 2)) (2 * R + 2)).indicator
+      (fun _ : ℝ ↦ (Real.pi + R) * M)) := by
+    rw [integrable_indicator_iff measurableSet_Icc]
     exact integrableOn_const (by simp)
-  · rw [integrable_indicator_iff measurableSet_Icc.compl]
+  have h2 : Integrable (((Icc (-(2 * R + 2)) (2 * R + 2))ᶜ).indicator
+      (fun t : ℝ ↦ M * R ^ 2 * (t ^ 2)⁻¹)) := by
+    rw [integrable_indicator_iff measurableSet_Icc.compl]
     exact (far_inv_sq hT).1.const_mul _
+  exact h1.add h2
 
 theorem abs_sigma_mul_le {g : ℝ → ℝ} {M : ℝ} (hM : ∀ t, |g t| ≤ M) {R : ℝ} {z : ℂ}
     (hzR : ‖z‖ ≤ R) (t : ℝ) : ‖sigma z t * g t‖ ≤ sigmaBound M R t := by

@@ -360,12 +360,17 @@ theorem compBeta_interlace (hw : OCS.IsMultWeight m a b) {N : ℕ}
     simp only [compBeta, hj, ite_false]
     constructor <;> linarith
 
+theorem differentiable_genA_shift (hw : OCS.IsMultWeight m a b) :
+    Differentiable ℂ (fun w : ℂ ↦ genA m (w - 1 / 2)) := by
+  have hA := differentiable_genA hw
+  have hs : Differentiable ℂ (fun w : ℂ ↦ w - 1 / 2) := differentiable_id.sub_const _
+  exact hA.comp hs
+
 theorem differentiable_compB (hw : OCS.IsMultWeight m a b) (N : ℕ) :
     Differentiable ℂ (compB m N) := by
   unfold compB
   refine (differentiable_divZeros _ ?_).mul (by fun_prop)
-  intro z
-  exact ((differentiable_genA hw) (z - 1 / 2)).comp z (differentiableAt_id.sub_const _)
+  exact differentiable_genA_shift hw
 
 theorem compB_conj (hw : OCS.IsMultWeight m a b) (N : ℕ) (z : ℂ) :
     compB m N (conj z) = conj (compB m N z) := by
@@ -374,8 +379,7 @@ theorem compB_conj (hw : OCS.IsMultWeight m a b) (N : ℕ) (z : ℂ) :
 /-- The zero set of `B` is `{β_j}`, all simple. -/
 theorem compB_eq_zero_iff (hw : OCS.IsMultWeight m a b) (N : ℕ) (z : ℂ) :
     compB m N z = 0 ↔ ∃ j : ℤ, z = (compBeta m N j : ℂ) := by
-  have hFd : Differentiable ℂ (fun w ↦ genA m (w - 1 / 2)) := fun z ↦
-    ((differentiable_genA hw) (z - 1 / 2)).comp z (differentiableAt_id.sub_const _)
+  have hFd : Differentiable ℂ (fun w ↦ genA m (w - 1 / 2)) := differentiable_genA_shift hw
   have hFs : ∀ t, genA m (t - 1 / 2) = 0 → deriv (fun w ↦ genA m (w - 1 / 2)) t ≠ 0 := by
     intro t ht
     have : deriv (fun w ↦ genA m (w - 1 / 2)) t = deriv (genA m) (t - 1 / 2) :=
@@ -477,8 +481,7 @@ theorem deriv_compP_ne_zero (hw : OCS.IsMultWeight m a b) {N : ℕ}
 theorem compB_simple (hw : OCS.IsMultWeight m a b) {N : ℕ}
     (hN : ∀ j : ℤ, N ≤ |j| → 1 / 2 < OCS.multBary m (j + 1) - OCS.multBary m j) {t : ℂ}
     (ht : compB m N t = 0) : deriv (compB m N) t ≠ 0 := by
-  have hFd : Differentiable ℂ (fun w ↦ genA m (w - 1 / 2)) := fun z ↦
-    ((differentiable_genA hw) (z - 1 / 2)).comp z (differentiableAt_id.sub_const _)
+  have hFd : Differentiable ℂ (fun w ↦ genA m (w - 1 / 2)) := differentiable_genA_shift hw
   have hFs : ∀ t, genA m (t - 1 / 2) = 0 → deriv (fun w ↦ genA m (w - 1 / 2)) t ≠ 0 := by
     intro t ht
     have : deriv (fun w ↦ genA m (w - 1 / 2)) t = deriv (genA m) (t - 1 / 2) :=
@@ -883,8 +886,7 @@ theorem expU_bounds_on_compact (hw : OCS.IsMultWeight m a b) {K : Set ℂ} (hK :
     ∃ u₁ u₂ : ℝ, 0 < u₁ ∧ 0 < u₂ ∧ ∀ z ∈ K,
       u₁ ≤ Real.exp (OCS.multU m 0 (z - 1 / 2)) ∧ Real.exp (OCS.multU m 0 (z - 1 / 2)) ≤ u₂ := by
   obtain ⟨c₁, c₂, hc₁, hc₂, hc⟩ := norm_genA_comparable hw
-  have hFd : Differentiable ℂ (fun w ↦ genA m (w - 1 / 2)) := fun z ↦
-    ((differentiable_genA hw) (z - 1 / 2)).comp z (differentiableAt_id.sub_const _)
+  have hFd : Differentiable ℂ (fun w ↦ genA m (w - 1 / 2)) := differentiable_genA_shift hw
   have hFs : ∀ t, genA m (t - 1 / 2) = 0 → deriv (fun w ↦ genA m (w - 1 / 2)) t ≠ 0 := by
     intro t ht
     have : deriv (fun w ↦ genA m (w - 1 / 2)) t = deriv (genA m) (t - 1 / 2) :=

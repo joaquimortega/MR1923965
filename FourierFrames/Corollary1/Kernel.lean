@@ -96,13 +96,16 @@ theorem kernel_orthogonal_aux (hPW : PaleyWienerThm) (hD : TheoremD) {E : ℂ �
       rw [this]
       nlinarith [sq_nonneg (‖e t‖ / ‖E t‖ - ‖K t‖ / ‖E t‖)]
     have hmeas : Continuous fun t : ℝ ↦ e t * conj (K t) / ((‖E t‖ ^ 2 : ℝ) : ℂ) := by
-      refine Continuous.div ?_ ?_ ?_
-      · exact (hePW.1.continuous.comp Complex.continuous_ofReal).mul
+      have hnum : Continuous fun t : ℝ ↦ e t * conj (K t) :=
+        (hePW.1.continuous.comp Complex.continuous_ofReal).mul
           (Complex.continuous_conj.comp (hKc.comp Complex.continuous_ofReal))
-      · exact Complex.continuous_ofReal.comp ((hEc.comp Complex.continuous_ofReal).norm.pow 2)
-      · intro t
+      have hden : Continuous fun t : ℝ ↦ ((‖E t‖ ^ 2 : ℝ) : ℂ) :=
+        Complex.continuous_ofReal.comp ((hEc.comp Complex.continuous_ofReal).norm.pow 2)
+      have hne : ∀ t : ℝ, ((‖E t‖ ^ 2 : ℝ) : ℂ) ≠ 0 := by
+        intro t
         have := norm_pos_iff.mpr (hE0 t)
         exact_mod_cast (pow_pos this 2).ne'
+      exact hnum.div hden hne
     have h2 : ‖∫ t : ℝ, e t * conj (K t) / ((‖E t‖ ^ 2 : ℝ) : ℂ)‖ ≤
         ∫ t : ℝ, ((‖e t‖ / ‖E t‖) ^ 2 + (‖K t‖ / ‖E t‖) ^ 2) / 2 := by
       refine (norm_integral_le_integral_norm _).trans ?_
