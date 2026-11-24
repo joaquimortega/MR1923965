@@ -39,8 +39,8 @@ private theorem P_mul_exp_integrable {u : ℝ → ℝ}
   he.bdd_mul (f := P z) (by
     have hc : Continuous (P z) := by
       unfold P
-      apply Continuous.div continuous_const (by fun_prop)
-      intro t
+      have hden : Continuous fun t : ℝ ↦ Real.pi * ((t - z.re) ^ 2 + z.im ^ 2) := by fun_prop
+      refine continuous_const.div hden fun t ↦ ?_
       exact (mul_pos Real.pi_pos (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hz))).ne'
     exact hc.aestronglyMeasurable) (Eventually.of_forall (P_bound hz))
 
@@ -103,9 +103,9 @@ theorem lintegral_exp_schwarzIntegral_sq_le {u : ℝ → ℝ} (hu : LogIntegrabl
       ENNReal.ofReal (P ((x : ℂ)+(y : ℂ)*I) t * Real.exp (2*u t))))
       (volume.prod volume) := by
     have hc : Continuous (fun p : ℝ×ℝ ↦ y/(Real.pi*((p.2-p.1)^2+y^2))) := by
-      apply Continuous.div continuous_const (by fun_prop)
-      intro p
-      positivity
+      have hden : Continuous fun p : ℝ×ℝ ↦ Real.pi*((p.2-p.1)^2+y^2) := by fun_prop
+      have hne : ∀ p : ℝ×ℝ, Real.pi*((p.2-p.1)^2+y^2) ≠ 0 := fun p ↦ by positivity
+      exact continuous_const.div hden hne
     have hp : AEStronglyMeasurable (fun p : ℝ×ℝ ↦ P ((p.1 : ℂ)+(y : ℂ)*I) p.2)
         (volume.prod volume) := by
       convert hc.aestronglyMeasurable using 1

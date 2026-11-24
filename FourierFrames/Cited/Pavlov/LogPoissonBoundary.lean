@@ -12,7 +12,7 @@ private lemma exists_local_factor {A : ℂ → ℂ} (hA : Differentiable ℂ A)
     (hnz : ∀ z ∈ FF.UHP, A z ≠ 0) (a : ℝ) :
     ∃ m : ℕ, ∃ B : ℂ → ℂ, AnalyticAt ℂ B (a : ℂ) ∧ B a ≠ 0 ∧
       ∀ᶠ z in 𝓝 (a : ℂ), A z = (z-(a : ℂ))^m*B z := by
-  apply (hA.analyticAt (a : ℂ)).exists_eventuallyEq_pow_smul_nonzero_iff.mpr
+  apply (hA.analyticAt (a : ℂ)).exists_eventuallyEq_pow_smul_ne_zero_iff.mpr
   intro hzero
   have han : AnalyticOnNhd ℂ A univ := fun z _ ↦ hA.analyticAt z
   have heq := han.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ (mem_univ (a : ℂ)) hzero
