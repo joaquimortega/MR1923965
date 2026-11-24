@@ -136,9 +136,13 @@ theorem above_sum (h : RegData ψ t C M) {z : ℂ} (hz0 : z ≠ 0) (S : Finset �
 
 /-! ### Constants and index terms -/
 
+/-- Constant of the estimate for cells far below `‖z‖`. -/
 def a1 (C : ℝ) : ℝ := 4 + 2 * (1 + C) * Real.log (1 + C)
+/-- Constant of the estimate for cells far above `‖z‖`. -/
 def a2 (C : ℝ) : ℝ := 2 * Real.log (1 + C) + 2
+/-- Constant of the estimate for cells comparable to `‖z‖` and far from `z`. -/
 def c1 (C : ℝ) : ℝ := 2 * rho1 C * (1 + C) ^ 3 + (3 + rho1 C)
+/-- Constant of the estimate for the cells near `z`. -/
 def cnear (ψ : ℝ → ℝ) (t : ℕ → ℝ) (C K : ℝ) : ℝ :=
   max 0 (2 * K + Real.log (K0 C + 1) + Real.log (Real.pi / (2 * cAngle ψ t C)))
 
@@ -151,27 +155,33 @@ def IsNear (ψ : ℝ → ℝ) (t : ℕ → ℝ) (C : ℝ) (z : ℂ) (n : ℕ) : 
   ‖z - rCentre ψ t (n + 1)‖ < K0 C * cellLen t (n + 1)
 
 open Classical in
+/-- Index term for cells far below `‖z‖`. -/
 def Tbelow (t : ℕ → ℝ) (C : ℝ) (z : ℂ) (n : ℕ) : ℝ :=
   if t (n + 1) ≤ ‖z‖ / 2 then a1 C * (cellLen t (n + 1) / ‖z‖) else 0
 
 open Classical in
+/-- Index term for cells far above `‖z‖`. -/
 def Tabove (t : ℕ → ℝ) (C : ℝ) (z : ℂ) (n : ℕ) : ℝ :=
   if 1 ≤ n ∧ 2 * ‖z‖ ≤ t n then a2 C * (cellLen t (n + 1) / t n ^ 2 * ‖z‖) else 0
 
 open Classical in
+/-- Index term for the cell near `z`. -/
 def Tnearw (ψ : ℝ → ℝ) (t : ℕ → ℝ) (C K : ℝ) (z : ℂ) (n : ℕ) : ℝ :=
   if IsMid t z n ∧ t (n + 1) < 2 * ‖z‖ ∧ IsNear ψ t C z n then cnear ψ t C K else 0
 
 open Classical in
+/-- Index term for the cells comparable to `‖z‖` and far from `z`. -/
 def Tfarw (ψ : ℝ → ℝ) (t : ℕ → ℝ) (C : ℝ) (z : ℂ) (n : ℕ) : ℝ :=
   if IsMid t z n ∧ t (n + 1) < 2 * ‖z‖ ∧ ¬ IsNear ψ t C z n then
     c1 C * (cellLen t (n + 1) ^ 2 / ‖z - rCentre ψ t (n + 1)‖ ^ 2) else 0
 
 open Classical in
+/-- Index term for the cell near `z` when the next cell is far above. -/
 def Tone (ψ : ℝ → ℝ) (t : ℕ → ℝ) (C K : ℝ) (z : ℂ) (n : ℕ) : ℝ :=
   if IsMid t z n ∧ 2 * ‖z‖ ≤ t (n + 1) then cnear ψ t C K + c1 C / K0 C ^ 2 else 0
 
 open Classical in
+/-- Imaginary-part term of the cells that are not near `z`. -/
 def Ty (ψ : ℝ → ℝ) (t : ℕ → ℝ) (C : ℝ) (z : ℂ) (n : ℕ) : ℝ :=
   if IsMid t z n ∧ ¬ IsNear ψ t C z n then
     2 * (cellLen t (n + 1) * z.im / ‖z - rCentre ψ t (n + 1)‖ ^ 2) else 0
@@ -335,9 +345,9 @@ theorem pointwise (h : RegData ψ t C M) (hK : DensBound ψ t K) {z : ℂ} (hz :
       rcases Nat.eq_zero_or_pos n with rfl | hpos
       · exact absurd (near_of_first h hmid) hnear
       · exact hpos
-    obtain ⟨hz1, hz2⟩ := mid_bounds h hn1 hmid
+    obtain ⟨hz1, -⟩ := mid_bounds h hn1 hmid
     have hfar : K0 C * cellLen t (n + 1) ≤ ‖z - rCentre ψ t (n + 1)‖ := not_lt.1 hnear
-    have hj := h.abs_cellTerm_far (n := n + 1) (by omega) hz hz1 hz2 hfar
+    have hj := h.abs_cellTerm_far (n := n + 1) (by omega) hz hz1 hfar
     have e3 : Tnearw ψ t C K z n = 0 := by simp [Tnearw, hnear]
     have e6 : Ty ψ t C z n = 2 * (cellLen t (n + 1) * z.im / ‖z - rCentre ψ t (n + 1)‖ ^ 2) := by
       simp [Ty, hmid, hnear]

@@ -19,11 +19,14 @@ open scoped ENNReal NNReal FourierTransform ComplexConjugate SchwartzMap
 noncomputable section
 namespace FF.Pavlov
 
+/-- `L²(ℝ)` with values in `ℂ`. -/
 abbrev C2 := Lp ℂ 2 (volume : Measure ℝ)
 
+/-- The conjugate Poisson kernel `t / (π (t² + y²))`. -/
 def conjugatePoissonKernel (y t : ℝ) : ℝ :=
   t / (Real.pi * (t ^ 2 + y ^ 2))
 
+/-- The Fourier multiplier of the conjugate Poisson operator at height `y`. -/
 def conjugatePoissonSymbol (y ξ : ℝ) : ℂ :=
   if ξ < 0 then Complex.I * (Real.exp (-(2 * Real.pi * y * |ξ|)) : ℂ)
   else if 0 < ξ then -Complex.I * (Real.exp (-(2 * Real.pi * y * |ξ|)) : ℂ)
@@ -100,6 +103,7 @@ lemma conjugatePoissonSymbol_memLp_top {y : ℝ} (hy : 0 < y) :
   memLp_top_of_bound (conjugatePoissonSymbol_measurable y).aestronglyMeasurable 1
     (.of_forall (conjugatePoissonSymbol_norm_le hy))
 
+/-- The conjugate Poisson operator at height `y`, as a Fourier multiplier on `L²(ℝ)`. -/
 def conjugatePoissonOperator (y : ℝ) (hy : 0 < y) : C2 →L[ℂ] C2 :=
   MeasureTheory.Lp.fourierMultiplierCLM ℂ
     ((conjugatePoissonSymbol_memLp_top hy).toLp (conjugatePoissonSymbol y))

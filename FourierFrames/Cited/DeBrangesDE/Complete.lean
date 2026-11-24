@@ -44,7 +44,7 @@ theorem exists_exhaustion (D : DBData E φ) (α : ℝ) :
     linarith [Nat.le_ceil |(γ : ℝ)|]
 
 /-- Partial sums along an exhaustion converge to the `tsum`. -/
-theorem tendsto_sum_exhaustion {ι M : Type*} [AddCommMonoid M] [TopologicalSpace M] [T2Space M]
+theorem tendsto_sum_exhaustion {ι M : Type*} [AddCommMonoid M] [TopologicalSpace M]
     {f : ι → M} (hf : Summable f) {F : ℕ → Finset ι} (hF : Monotone F) (hex : ∀ i, ∃ n, i ∈ F n) :
     Tendsto (fun n ↦ ∑ i ∈ F n, f i) atTop (𝓝 (∑' i, f i)) :=
   hf.hasSum.comp (Filter.tendsto_atTop_finset_of_monotone hF hex)

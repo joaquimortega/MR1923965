@@ -186,9 +186,11 @@ theorem dyadic_def (a b : ℝ) (n k : ℕ) : dyadic a b n k = Ico (cl a b n k) (
 theorem cr_sub_cl (a b : ℝ) (n k : ℕ) : cr a b n k - cl a b n k = (b - a) / 2 ^ n := by
   unfold cr cl; ring
 
+/-- The stopping condition of the Calderón–Zygmund decomposition at level `2M`. -/
 def czStop (h : ℝ → ℝ) (a b M : ℝ) (n k : ℕ) : Prop :=
   1 ≤ n ∧ 2 * M * ((b - a) / 2 ^ n) < czG h a b n k
 
+/-- The selected (maximal stopping) dyadic intervals of the decomposition. -/
 def czSel (h : ℝ → ℝ) (a b M : ℝ) (n k : ℕ) : Prop :=
   k < 2 ^ n ∧ czStop h a b M n k ∧ ∀ j, 1 ≤ j → j < n → ¬ czStop h a b M j (k / 2 ^ (n - j))
 

@@ -46,12 +46,12 @@ theorem RegData.abs_cellTerm_above (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ 
 
 /-- Cells comparable to `|z|` and at distance `≥ K₀ d_n`. -/
 theorem RegData.abs_cellTerm_far (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : ℂ}
-    (hz : 0 ≤ z.im) (hz1 : ‖z‖ ≤ rho1 C * rCentre ψ t n) (hz2 : rCentre ψ t n ≤ rho1 C * ‖z‖)
+    (hz : 0 ≤ z.im) (hz1 : ‖z‖ ≤ rho1 C * rCentre ψ t n)
     (hfar : K0 C * cellLen t n ≤ ‖z - rCentre ψ t n‖) :
     |cellTerm ψ t C n z| ≤
       (2 * rho1 C * (1 + C) ^ 3 + (3 + rho1 C)) * (cellLen t n ^ 2 / ‖z - rCentre ψ t n‖ ^ 2)
         + 2 * (cellLen t n * z.im / ‖z - rCentre ψ t n‖ ^ 2) := by
-  exact D1.abs_cellTerm_far_aux h hn hz hz1 hz2 hfar
+  exact D1.abs_cellTerm_far_aux h hn hz hz1 hfar
 
 /-- Cells at distance `< K₀ d_n` (needs `DensBound`). Also valid for `n = 1`. -/
 theorem RegData.abs_cellTerm_near (h : RegData ψ t C M) (hK : DensBound ψ t K) {n : ℕ}

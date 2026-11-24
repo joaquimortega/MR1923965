@@ -28,10 +28,12 @@ def cardinal (G : ℂ → ℂ) (γ : ℝ) (z : ℂ) : ℂ :=
 
 /-- A real generator obtained by retaining the exact sampling norm in Theorem C. -/
 structure GeneratingData (Γ : Set ℝ) where
+  /-- The Hermite–Biehler generating function. -/
   E : ℂ → ℂ
   strictHB : IsStrictHB E
   eqPW : HEEqPW E
   sample_norm : ∀ f : ℂ → ℂ, MemPW f → heNormSq E f = sampleSum Γ f
+  /-- The real entire function `E + E^*`. -/
   G : ℂ → ℂ
   G_eq : G = fun z ↦ E z + fstar E z
   entire : Differentiable ℂ G
@@ -177,6 +179,7 @@ theorem GeneratingData.uniform_cardinal_norm (d : GeneratingData Γ) :
 
 /-- A real generator together with its PW cardinal functions and uniform norm. -/
 structure CardinalData (Γ : Set ℝ) extends GeneratingData Γ where
+  /-- A uniform bound for the norms of the cardinal functions. -/
   normBound : ℝ
   normBound_pos : 0 < normBound
   cardinal_norm : ∀ γ ∈ Γ, (pwNormSq (cardinal G γ)).toReal ≤ normBound
@@ -295,10 +298,13 @@ theorem sampling_relatively_dense {Γ : Set ℝ} (hΓ : IsSeparated Γ) (hs : Is
 
 /-- An increasing integer enumeration with uniformly bounded positive gaps. -/
 structure Grid (Γ : Set ℝ) where
+  /-- The increasing enumeration of `Γ`. -/
   point : ℤ → ℝ
   strictMono : StrictMono point
   range_eq : Set.range point = Γ
+  /-- A lower bound for the gaps. -/
   lower : ℝ
+  /-- An upper bound for the gaps. -/
   upper : ℝ
   lower_pos : 0 < lower
   lower_le_upper : lower ≤ upper

@@ -236,7 +236,6 @@ theorem B_far (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) {ρ₁ : ℝ} (hρ
 /-- Far cells (with `ρ₁ = 2 (1 + C)`, `K₀ = 8 + 2 ρ₁` unfolded). -/
 theorem abs_cellTerm_far_aux (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : ℂ}
     (hz : 0 ≤ z.im) (hz1 : ‖z‖ ≤ 2 * (1 + C) * rCentre ψ t n)
-    (hz2 : rCentre ψ t n ≤ 2 * (1 + C) * ‖z‖)
     (hfar : (8 + 2 * (2 * (1 + C))) * cellLen t n ≤ ‖z - (rCentre ψ t n : ℂ)‖) :
     |cellTerm ψ t C n z| ≤
       (2 * (2 * (1 + C)) * (1 + C) ^ 3 + (3 + 2 * (1 + C))) *
