@@ -1,5 +1,17 @@
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
 import FourierFrames.Cited.Pavlov.SchwarzBoundary
 import FourierFrames.Cited.Pavlov.LogPoissonKernel
+
+/-!
+# Boundary behaviour of the logarithmic Poisson defect
+
+For an entire function `A` without zeros in the upper half-plane, the Poisson integral of `log|A|`
+differs from `log|A|` by a defect that tends to `0` at every real boundary point.
+-/
 
 open MeasureTheory Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate

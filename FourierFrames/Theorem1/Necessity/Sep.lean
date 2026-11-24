@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
 import FourierFrames.PW.Basic
 
 /-! Helper lemmas on separated sets: summability of `1/(1+λ²)` over a separated set. -/

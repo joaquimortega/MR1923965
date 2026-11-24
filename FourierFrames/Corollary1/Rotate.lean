@@ -1,4 +1,16 @@
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
 import FourierFrames.HB.DeBranges
+
+/-!
+# Unimodular rotation in `HE`
+
+Multiplying a function by a unimodular constant preserves membership in the de Branges space
+`HE`, its norm, and the identification `HE = PW`.
+-/
 
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate

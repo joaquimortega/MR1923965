@@ -1,5 +1,17 @@
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
 import FourierFrames.Theorem1.Sufficiency
 import FourierFrames.Corollary1.Rotate
+
+/-!
+# Reproducing kernel orthogonality in `HE`
+
+The norm of `HE` as a real integral and an orthogonality lemma for kernel functions of `HE`,
+used in Corollary 1.
+-/
 
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate

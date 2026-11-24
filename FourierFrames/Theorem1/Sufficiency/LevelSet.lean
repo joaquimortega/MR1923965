@@ -1,5 +1,17 @@
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
 import FourierFrames.HB.DeBranges
 import FourierFrames.PW.PlancherelPolya
+
+/-!
+# Level sets of the phase in the sufficiency of Theorem 1
+
+Termwise estimates, separation and the sampling inequality for the shifted level sets of the
+phase of a Hermite–Biehler function.
+-/
 
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate

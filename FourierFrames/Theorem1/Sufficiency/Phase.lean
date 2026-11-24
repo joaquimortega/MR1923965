@@ -1,6 +1,18 @@
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
 import FourierFrames.HB.DeBranges
 import FourierFrames.PW.PlancherelPolya
 import FourierFrames.Theorem1.Sufficiency.LevelSet
+
+/-!
+# Phase translation estimates
+
+Translation of sample sums, finiteness of phase level sets on bounded intervals, and the phase
+properties used in the sufficiency of Theorem 1.
+-/
 
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate

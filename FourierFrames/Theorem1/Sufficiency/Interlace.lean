@@ -1,4 +1,16 @@
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
 import FourierFrames.PW.PlancherelPolya
+
+/-!
+# Interlacing of shifted phase level sets
+
+Two points of a shifted level set whose indices differ by at least `2` are `δ`-separated, so the
+shifted level sets of a separated one are separated.
+-/
 
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate

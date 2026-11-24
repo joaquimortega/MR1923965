@@ -1,5 +1,17 @@
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
 import FourierFrames.Cited.Pavlov.Schwarz
 import FourierFrames.Cited.DeBrangesDE.Cauchy
+
+/-!
+# Boundary limits of the Schwarz integral
+
+The Poisson kernel of the upper half-plane and the boundary limit of the real part of the Schwarz
+integral of a logarithmically integrable function at points of continuity.
+-/
 
 open MeasureTheory Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate

@@ -1,5 +1,17 @@
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
 import FourierFrames.PW.PlancherelPolya
 import FourierFrames.Theorem1.Sufficiency.Interlace
+
+/-!
+# Limit step in the sufficiency of Theorem 1
+
+Finite-sample approximations of `sampleSum` and the passage to the limit for level sets of a phase
+function.
+-/
 
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate

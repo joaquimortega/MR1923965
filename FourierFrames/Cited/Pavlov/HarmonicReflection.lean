@@ -1,7 +1,19 @@
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
 import FourierFrames.Cited.DeBrangesDE.EntireHerglotz
 import FourierFrames.Cited.DeBrangesFC
 import TauCeti.Analysis.PDE.PoissonIntegral.Ball
 import TauCeti.Analysis.InnerProductSpace.Laplacian.Comparison
+
+/-!
+# Odd harmonic reflection
+
+Continuous harmonic data on the upper half-plane vanishing on the real axis extend by odd
+reflection to a harmonic function on `ℂ`.
+-/
 
 open Set Complex InnerProductSpace Metric Topology
 open scoped ComplexConjugate

@@ -26,6 +26,10 @@ leanOptions = { autoImplicit = true, relaxedAutoImplicit = true }
 
 [[lean_lib]]
 name = "FourierFrames"
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = true
+weak.linter.unusedVariables.analyzeTactics = true
+weak.linter.style.longFile = 1500
 
 # Self-contained statements file and its solution, checked by `comparator` (see comparator/).
 # Compatibility target for the former phase-2 scaffold (now proved).
