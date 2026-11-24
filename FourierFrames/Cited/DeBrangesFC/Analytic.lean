@@ -36,8 +36,8 @@ theorem eq_of_eq_off_finite {f g : ℂ → ℂ} (hf : Differentiable ℂ f) (hg 
 /-- Identity theorem in the form used twice: entire functions that agree on `ℂ₊` are equal. -/
 theorem eq_of_eqOn_upper {f g : ℂ → ℂ} (hf : Differentiable ℂ f) (hg : Differentiable ℂ g)
     (h : ∀ z : ℂ, 0 < z.im → f z = g z) : f = g :=
-  eq_of_eqOn_open hf hg (isOpen_lt continuous_const Complex.continuous_im) (z₀ := I)
-    (by simp) fun z hz ↦ h z hz
+  have hU : IsOpen {z : ℂ | 0 < z.im} := isOpen_lt continuous_const Complex.continuous_im
+  eq_of_eqOn_open hf hg hU (z₀ := I) (by simp) fun z hz ↦ h z hz
 
 theorem sub_conj_ne_zero {ζ : ℂ} (hζ : ζ.im ≠ 0) : ζ - conj ζ ≠ 0 := by
   rw [Complex.sub_conj]
@@ -73,7 +73,7 @@ theorem lintegral_line_le_liminf {F : ℕ → ℂ → ℂ} {G : ℂ → ℂ}
   have hpt : ∀ x : ℝ, liminf (fun n ↦ ‖F n ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2) atTop =
       ‖G ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2 := fun x ↦
     (((ENNReal.continuous_pow 2).tendsto _).comp
-      ((continuous_enorm.tendsto _).comp (hlim x))).liminf_eq
+      ((continuous_eNorm.tendsto _).comp (hlim x))).liminf_eq
   calc ∫⁻ x : ℝ, ‖G ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2
       = ∫⁻ x : ℝ, liminf (fun n ↦ ‖F n ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2) atTop := by
         simp_rw [hpt]

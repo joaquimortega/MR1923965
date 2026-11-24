@@ -20,7 +20,7 @@ variable {μ : Measure ℝ} {E : ℂ → ℂ}
 theorem IsIsometricMeasure.memLp (hμ : IsIsometricMeasure μ E) (hE : IsHB E)
     {f : ℂ → ℂ} (hf : MemHE E f) : MemLp (fun t : ℝ ↦ f t / E t) 2 μ := by
   unfold MemLp
-  rw [eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num) (by norm_num)
+  rw [eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num)
     (measurable_div_real hE hf.1).aestronglyMeasurable]
   simpa only [ENNReal.toReal_ofNat, ENNReal.rpow_two, hμ f hf] using
     hf.heNormSq_lt_top_of_isHB hE

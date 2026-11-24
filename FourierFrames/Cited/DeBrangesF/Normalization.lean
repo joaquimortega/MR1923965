@@ -48,7 +48,7 @@ theorem measurable_normalizedKernelDensity {E : ℂ → ℂ} (hE : IsHB E) :
     Measurable (fun t : ℝ ↦ ‖deBrangesKernel E I t / E t‖ₑ ^ 2 /
       ENNReal.ofReal (deBrangesKernel E I I).re) := by
   have hm := measurable_div_real hE (differentiable_deBrangesKernel hE.1 I)
-  exact (hm.enorm.pow_const 2).div_const _
+  exact (hm.eNorm.pow_const 2).div_const _
 
 /-- Normalizing an isometric measure at `i` gives a probability measure. -/
 theorem normalizedKernelMeasure_probability {μ : Measure ℝ} {E : ℂ → ℂ}
@@ -61,7 +61,7 @@ theorem normalizedKernelMeasure_probability {μ : Measure ℝ} {E : ℂ → ℂ}
   change (∫⁻ t : ℝ, ‖deBrangesKernel E I t / E t‖ₑ ^ 2 *
     (ENNReal.ofReal (deBrangesKernel E I I).re)⁻¹ ∂μ) = 1
   rw [lintegral_mul_const _
-    ((measurable_div_real hE.1 (differentiable_deBrangesKernel hE.1.1 I)).enorm.pow_const 2)]
+    ((measurable_div_real hE.1 (differentiable_deBrangesKernel hE.1.1 I)).eNorm.pow_const 2)]
   rw [hμ _ (memHE_deBrangesKernel hE.1 h0 I), heNormSq_kernel_i hE.1 h0]
   exact ENNReal.mul_inv_cancel (by simpa using (kernel_i_re_pos hE))
     ENNReal.ofReal_ne_top

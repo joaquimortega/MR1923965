@@ -21,8 +21,8 @@ def poissonWeightedMeasure (μ : Measure ℝ) : Measure ℝ :=
 
 lemma measurable_poissonWeight :
     Measurable (fun t : ℝ ↦ ENNReal.ofReal (1 / (Real.pi * (1 + t ^ 2)))) := by
-  exact (measurable_const.div (measurable_const.mul
-    (measurable_const.add (measurable_id.pow_const 2)))).ennreal_ofReal
+  have h : Measurable fun t : ℝ ↦ 1 / (Real.pi * (1 + t ^ 2)) := by fun_prop
+  exact h.ennreal_ofReal
 
 lemma poissonWeight_integrable {μ : Measure ℝ}
     (hm : ∫⁻ t, ENNReal.ofReal (1 / (1 + t ^ 2)) ∂μ < ∞) :

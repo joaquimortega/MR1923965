@@ -40,13 +40,13 @@ theorem shifted_finite_sampling {Γ : Set ℝ} (hΓ : IsSeparated Γ) (y : ℝ) 
   intro t f hf
   have hsum : (∑ j ∈ t, ‖f ((j : ℂ) + (y : ℂ) * I)‖ₑ^2) ≤
       sampleSum Γ (fun z ↦ f (z + (y : ℂ) * I)) :=
-    ENNReal.sum_le_tsum t
+    sum_le_tsum t
   have h := hsum.trans (hC Γ hsep f hf)
   have hfin : (C : ℝ≥0∞) * pwNormSq f ≠ ⊤ :=
     ENNReal.mul_ne_top ENNReal.coe_ne_top (pwNormSq_ne_top hf)
   have hr := ENNReal.toReal_mono hfin h
   rw [ENNReal.toReal_sum (fun _ _ ↦ by simp), ENNReal.toReal_mul] at hr
-  simp only [ENNReal.toReal_pow, toReal_enorm, ENNReal.coe_toReal] at hr
+  simp only [ENNReal.toReal_pow, toReal_eNorm, ENNReal.coe_toReal] at hr
   exact hr.trans (by gcongr; norm_num)
 
 /-- Off the real nodes, synthesis is a finite Cauchy sum times the generator. -/

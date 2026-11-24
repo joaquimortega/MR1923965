@@ -98,11 +98,11 @@ theorem norm_heInner_sq_le_of_isHB (hE : IsHB E) {f g : ℂ → ℂ} (hf : MemHE
   have hmg := measurable_div_real hE hg.1
   have h1 : ‖heInner E f g‖ₑ ≤ ∫⁻ t : ℝ, ‖f t / E t‖ₑ * ‖g t / E t‖ₑ := by
     unfold heInner
-    refine (enorm_integral_le_lintegral_enorm _).trans (le_of_eq ?_)
+    refine (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq ?_)
     refine lintegral_congr fun t ↦ ?_
-    rw [heInner_integrand_eq, enorm_mul, ← enorm_norm (conj _), Complex.norm_conj, enorm_norm]
+    rw [heInner_integrand_eq, eNorm_mul, ← eNorm_norm (conj _), Complex.norm_conj, eNorm_norm]
   have h2 := ENNReal.lintegral_mul_le_Lp_mul_Lq volume Real.HolderConjugate.two_two
-    hmf.enorm.aemeasurable hmg.enorm.aemeasurable
+    hmf.eNorm.aemeasurable hmg.eNorm.aemeasurable
   simp only [Pi.mul_apply] at h2
   have h3 : ‖heInner E f g‖ₑ ^ 2 ≤ heNormSq E f * heNormSq E g := by
     have := ENNReal.pow_le_pow_left (n := 2) (h1.trans h2)

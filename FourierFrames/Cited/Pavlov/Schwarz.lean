@@ -63,26 +63,43 @@ theorem schwarzIntegral_differentiableAt {u : ℝ → ℝ} (hu : LogIntegrable u
       linarith
   have hm : AEStronglyMeasurable (fun t : ℝ ↦ (u t : ℂ)) volume :=
     Complex.continuous_ofReal.comp_aestronglyMeasurable hu.aestronglyMeasurable
+  have hk : ∀ w : ℂ, Measurable (fun t : ℝ ↦ Herglotz.kernel t w) := fun w ↦ by
+    unfold Herglotz.kernel; fun_prop
+  have hk' : Measurable (fun t : ℝ ↦ (((t : ℂ) - z)⁻¹ ^ 2)) := by fun_prop
+  have hder : ∀ᵐ t : ℝ ∂volume, ∀ w ∈ Metric.ball z (min 1 r),
+      HasDerivAt (fun w : ℂ ↦ Herglotz.kernel t w * (u t : ℂ))
+        ((((t : ℂ) - w)⁻¹ ^ 2) * (u t : ℂ)) w :=
+    Eventually.of_forall fun t w hw ↦
+      (Herglotz.hasDerivAt_kernel t (hr.trans_le (hball w hw).1)).mul_const (u t : ℂ)
+  have hFm : ∀ᶠ w in nhds z, AEStronglyMeasurable
+      (fun t : ℝ ↦ Herglotz.kernel t w * (u t : ℂ)) volume :=
+    Eventually.of_forall fun w ↦ (hk w).aestronglyMeasurable.mul hm
+  have hFi : Integrable (fun t : ℝ ↦ Herglotz.kernel t z * (u t : ℂ)) volume :=
+    schwarzKernel_integrable hu hz
+  have hF'm : AEStronglyMeasurable (fun t : ℝ ↦ (((t : ℂ) - z)⁻¹ ^ 2) * (u t : ℂ)) volume :=
+    hk'.aestronglyMeasurable.mul hm
+  have hbd : ∀ᵐ t : ℝ ∂volume, ∀ w ∈ Metric.ball z (min 1 r),
+      ‖(((t : ℂ) - w)⁻¹ ^ 2) * (u t : ℂ)‖ ≤ ((1 + R ^ 2) * r⁻¹ ^ 2 + 2 * R * r⁻¹ + 1) *
+        (|u t| / (1 + t ^ 2)) := by
+    refine Eventually.of_forall fun t w hw ↦ ?_
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    have hb := mul_le_mul_of_nonneg_right
+      (Herglotz.norm_inv_sq_le hr (hball w hw).1 (hball w hw).2 t) (abs_nonneg (u t))
+    convert hb using 1; ring
+  have hbi : Integrable (fun t : ℝ ↦ ((1 + R ^ 2) * r⁻¹ ^ 2 + 2 * R * r⁻¹ + 1) *
+      (|u t| / (1 + t ^ 2))) volume := hu.abs_weight.const_mul _
   have hd := hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := fun w (t : ℝ) ↦ Herglotz.kernel t w * (u t : ℂ))
     (F' := fun w (t : ℝ) ↦ (((t : ℂ) - w)⁻¹ ^ 2) * (u t : ℂ))
     (s := Metric.ball z (min 1 r))
     (bound := fun t : ℝ ↦ ((1 + R ^ 2) * r⁻¹ ^ 2 + 2 * R * r⁻¹ + 1) *
       (|u t| / (1 + t ^ 2)))
-    (Metric.ball_mem_nhds z (lt_min zero_lt_one hr))
-    (Eventually.of_forall fun w ↦
-      (by unfold Herglotz.kernel; fun_prop : Measurable (fun t : ℝ ↦ Herglotz.kernel t w)).aestronglyMeasurable.mul hm)
-    (schwarzKernel_integrable hu hz)
-    ((by fun_prop : Measurable (fun t : ℝ ↦ (((t : ℂ) - z)⁻¹ ^ 2))).aestronglyMeasurable.mul hm)
-    (Eventually.of_forall fun t w hw ↦ ?_)
-    (hu.abs_weight.const_mul _)
-    (Eventually.of_forall fun t w hw ↦
-      (Herglotz.hasDerivAt_kernel t (hr.trans_le (hball w hw).1)).mul_const (u t : ℂ))
-  · exact hd.2.differentiableAt.const_mul (-I / Real.pi)
-  · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-    have hb := mul_le_mul_of_nonneg_right
-      (Herglotz.norm_inv_sq_le hr (hball w hw).1 (hball w hw).2 t) (abs_nonneg (u t))
-    convert hb using 1; ring
+    (Metric.ball_mem_nhds z (lt_min zero_lt_one hr)) hFm hFi hF'm hbd hbi hder
+  have h3 := hd.2.differentiableAt.const_mul (-I / Real.pi)
+  have e : schwarzIntegral u = fun w : ℂ ↦
+      (-I / Real.pi) * ∫ t : ℝ, Herglotz.kernel t w * (u t : ℂ) := rfl
+  rw [e]
+  exact h3
 
 theorem differentiableOn_schwarzIntegral {u : ℝ → ℝ} (hu : LogIntegrable u) :
     DifferentiableOn ℂ (schwarzIntegral u) UHP :=
