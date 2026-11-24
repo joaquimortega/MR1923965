@@ -571,7 +571,9 @@ theorem measurable_multPeanoH {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m
   have h1 : Measurable fun p : ℝ × ℤ ↦ multPeanoLoc m p.2 p.1 :=
     measurable_from_prod_countable_left fun j ↦ (continuous_multPeanoLoc hw j).measurable
   have h2 : Measurable (multIdx m) := (continuous_multPrim hw).measurable.floor
-  exact h1.comp (measurable_id.prodMk h2)
+  -- elaborating the composition without the expected type avoids a slow unification
+  have h3 := h1.comp (measurable_id'.prodMk h2)
+  exact h3
 
 /-- On `I_j` the global and the local kernels agree. -/
 theorem multPeanoH_eq {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {j : ℤ} {x : ℝ}

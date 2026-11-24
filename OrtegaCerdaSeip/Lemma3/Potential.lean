@@ -338,8 +338,9 @@ theorem abs_multErr_logDist_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight 
     positivity
   set g'' : ℝ → ℝ := fun t ↦ (z.im ^ 2 - (t - z.re) ^ 2) / ((t - z.re) ^ 2 + z.im ^ 2) ^ 2
   have hcont : ContinuousOn g'' (Icc (multPt m j) (multPt m (j + 1))) := by
-    apply ContinuousOn.div (by fun_prop) (by fun_prop)
-    intro t ht; exact pow_ne_zero 2 (hq t ht)
+    have hnum : Continuous fun t : ℝ ↦ z.im ^ 2 - (t - z.re) ^ 2 := by fun_prop
+    have hden : Continuous fun t : ℝ ↦ ((t - z.re) ^ 2 + z.im ^ 2) ^ 2 := by fun_prop
+    exact hnum.continuousOn.div hden.continuousOn fun t ht ↦ pow_ne_zero 2 (hq t ht)
   have hint : IntervalIntegrable g'' volume (multPt m j) (multPt m (j + 1)) :=
     (hcont.mono (by rw [uIcc_of_le hx])).intervalIntegrable
   refine (abs_multErr_le hw j (g' := fun t ↦ (t - z.re) / ((t - z.re) ^ 2 + z.im ^ 2))
@@ -442,8 +443,10 @@ theorem summable_multLinCoeff {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m
     simp only [indicator_of_notMem this, sub_zero, one_mul]
   set g'' : ℝ → ℝ := fun t ↦ 2 * t / (t ^ 2) ^ 2
   have hcont : ContinuousOn g'' (Icc (multPt m j) (multPt m (j + 1))) := by
-    apply ContinuousOn.div (by fun_prop) (by fun_prop)
-    intro t ht; exact pow_ne_zero 2 (pow_ne_zero 2 (h0 t ht))
+    have hnum : Continuous fun t : ℝ ↦ 2 * t := by fun_prop
+    have hden : Continuous fun t : ℝ ↦ (t ^ 2) ^ 2 := by fun_prop
+    exact hnum.continuousOn.div hden.continuousOn fun t ht ↦
+      pow_ne_zero 2 (pow_ne_zero 2 (h0 t ht))
   have hint : IntervalIntegrable g'' volume (multPt m j) (multPt m (j + 1)) :=
     (hcont.mono (by rw [uIcc_of_le hx])).intervalIntegrable
   rw [hc]
@@ -671,9 +674,11 @@ theorem multErr_logDist_eq_integral {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWe
         ((z.im ^ 2 - (t - z.re) ^ 2) / ((t - z.re) ^ 2 + z.im ^ 2) ^ 2) := by
   have hq : ∀ t : ℝ, (t - z.re) ^ 2 + z.im ^ 2 ≠ 0 := fun t ↦ by positivity
   have hx : multPt m j ≤ multPt m (j + 1) := (multPt_lt_succ hw j).le
+  have hnum : Continuous fun t : ℝ ↦ z.im ^ 2 - (t - z.re) ^ 2 := by fun_prop
+  have hden : Continuous fun t : ℝ ↦ ((t - z.re) ^ 2 + z.im ^ 2) ^ 2 := by fun_prop
   have hcont : Continuous fun t : ℝ ↦
       (z.im ^ 2 - (t - z.re) ^ 2) / ((t - z.re) ^ 2 + z.im ^ 2) ^ 2 :=
-    Continuous.div (by fun_prop) (by fun_prop) fun t ↦ pow_ne_zero 2 (hq t)
+    hnum.div hden fun t ↦ pow_ne_zero 2 (hq t)
   rw [multErr_eq_integral_peano hw j (g' := fun t ↦ (t - z.re) / ((t - z.re) ^ 2 + z.im ^ 2))
     (fun t _ ↦ hasDerivAt_logDist z (hq t)) (fun t _ ↦ hasDerivAt_logDist_deriv z (hq t))
     (hcont.intervalIntegrable _ _)]
@@ -912,9 +917,12 @@ theorem multErr_log_eq_neg_integral {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWe
       have hden : ((t - (0 : ℂ).re) ^ 2 + (0 : ℂ).im ^ 2) ^ 2 ≠ 0 := by
         simp only [Complex.zero_re, Complex.zero_im, sub_zero]
         positivity
+      have hre : Continuous fun z : ℂ ↦ (t - z.re) ^ 2 :=
+        (continuous_const.sub Complex.continuous_re).pow 2
+      have him : Continuous fun z : ℂ ↦ z.im ^ 2 := Complex.continuous_im.pow 2
       have : ContinuousAt (fun z : ℂ ↦ multPeanoH m t *
           ((z.im ^ 2 - (t - z.re) ^ 2) / ((t - z.re) ^ 2 + z.im ^ 2) ^ 2)) 0 :=
-        continuousAt_const.mul (ContinuousAt.div (by fun_prop) (by fun_prop) hden)
+        continuousAt_const.mul ((him.sub hre).continuousAt.div ((hre.add him).pow 2).continuousAt hden)
       exact this.tendsto.comp hl
   rw [multErr_log_eq m j]
   exact tendsto_nhds_unique hL (hR.congr' hid.symm)

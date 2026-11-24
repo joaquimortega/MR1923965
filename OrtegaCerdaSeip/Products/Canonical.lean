@@ -307,7 +307,7 @@ theorem canonicalProd_eq_mul {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData
   have hm2 := multipliable_genusOneFactor (h.mono (sdiff_subset (t := {a}))) z
   unfold canonicalProd
   conv_lhs => rw [hZ]
-  rw [Multipliable.tprod_union_disjoint disjoint_sdiff_right hm1 hm2,
+  rw [Multipliable.tprod_union_of_disjoint disjoint_sdiff_right hm1 hm2,
     tprod_singleton a (fun b ↦ genusOneFactor b (c b) z)]
 
 /-- The zeros are simple: `P'(a) = −a⁻¹ e^{a c_a} P_{Z∖{a}}(a) ≠ 0`. -/
@@ -392,7 +392,7 @@ theorem canonicalProd_union {Z W : Set ℂ} {c : ℂ → ℂ} (hZ : IsGenusOneDa
     (hW : IsGenusOneData W c) (hd : Disjoint Z W) (z : ℂ) :
     canonicalProd (Z ∪ W) c z = canonicalProd Z c z * canonicalProd W c z := by
   unfold canonicalProd
-  exact Multipliable.tprod_union_disjoint (f := fun b ↦ genusOneFactor b (c b) z) hd
+  exact Multipliable.tprod_union_of_disjoint (f := fun b ↦ genusOneFactor b (c b) z) hd
     (multipliable_genusOneFactor hZ z) (multipliable_genusOneFactor hW z)
 
 /-- Conjugation symmetry: `P(z̄) = conj P(z)` if `Z` and `c` are symmetric.  For `Z ⊆ ℝ` and real
