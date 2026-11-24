@@ -36,7 +36,7 @@ theorem continuous_line {g : ℂ → ℂ} (hd : DifferentiableOn ℂ g {z : ℂ 
 
 theorem measurable_line_sq {g : ℂ → ℂ} (hd : DifferentiableOn ℂ g {z : ℂ | 0 < z.im}) {y : ℝ}
     (hy : 0 < y) : Measurable fun x : ℝ ↦ ‖g ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2 :=
-  ((continuous_line hd hy).measurable.enorm).pow_const 2
+  ((continuous_line hd hy).measurable.eNorm).pow_const 2
 
 /-- Elementary inequality `‖a + b‖ₑ² ≤ 2 ‖a‖ₑ² + 2 ‖b‖ₑ²`. -/
 theorem enorm_add_sq_le (a b : ℂ) :
@@ -71,7 +71,7 @@ theorem IsH2Upper.const_mul {g : ℂ → ℂ} (hg : IsH2Upper g) (c : ℂ) :
   refine ⟨hd.const_mul c, ‖c‖₊ ^ 2 * C, fun y hy ↦ ?_⟩
   calc ∫⁻ x : ℝ, ‖c * g ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2
       = ∫⁻ x : ℝ, ‖c‖ₑ ^ 2 * ‖g ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2 := by
-        congr 1; funext x; rw [enorm_mul, mul_pow]
+        congr 1; funext x; rw [eNorm_mul, mul_pow]
     _ = ‖c‖ₑ ^ 2 * ∫⁻ x : ℝ, ‖g ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2 :=
         lintegral_const_mul _ (measurable_line_sq hd hy)
     _ ≤ _ := by
@@ -93,7 +93,7 @@ theorem IsH2Upper.mul_bounded {g B : ℂ → ℂ} (hg : IsH2Upper g)
   obtain ⟨hd, C, h1⟩ := hg
   refine ⟨hB.mul hd, C, fun y hy ↦ le_trans (lintegral_mono fun x ↦ ?_) (h1 y hy)⟩
   have hB' := hB1 ((x : ℂ) + (y : ℂ) * I) (by simpa using hy)
-  rw [enorm_mul]
+  rw [eNorm_mul]
   have : ‖B ((x : ℂ) + (y : ℂ) * I)‖ₑ ≤ 1 := by
     rw [← ofReal_norm]; exact ENNReal.ofReal_le_one.mpr hB'
   calc (‖B ((x : ℂ) + (y : ℂ) * I)‖ₑ * ‖g ((x : ℂ) + (y : ℂ) * I)‖ₑ) ^ 2
@@ -154,7 +154,7 @@ theorem enorm_sq_le_of_lines {G : ℂ → ℂ} {c : ℂ} {r : ℝ} (hr : 0 < r)
     have := abs_lt.mp (lt_of_le_of_lt h1 hz)
     show c.im - r < z.im ∧ z.im < c.im + r
     constructor <;> linarith [this.1, this.2]
-  have hFm : Measurable fun z ↦ ‖G' z‖ₑ ^ 2 := (hm.enorm).pow_const 2
+  have hFm : Measurable fun z ↦ ‖G' z‖ₑ ^ 2 := (hm.eNorm).pow_const 2
   have h1 : ∫⁻ z in ball c r, ‖G' z‖ₑ ^ 2 ≤ ENNReal.ofReal (2 * r) * K := by
     calc ∫⁻ z in ball c r, ‖G' z‖ₑ ^ 2
         ≤ ∫⁻ z in {z : ℂ | z.im ∈ Ioo (c.im - r) (c.im + r)}, ‖G' z‖ₑ ^ 2 :=

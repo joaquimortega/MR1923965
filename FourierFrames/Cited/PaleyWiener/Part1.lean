@@ -224,7 +224,7 @@ theorem tsum_enorm_sq_ft_add_intCast {g : ℝ → ℂ} (hg : L2pi g) (x : ℝ) :
 theorem lintegral_enorm_sq_eq_lintegral_tsum {F : ℝ → ℂ} (hF : Measurable F) :
     ∫⁻ x : ℝ, ‖F x‖ₑ ^ 2 = ∫⁻ x in Ico (0 : ℝ) 1, ∑' k : ℤ, ‖F (x + k)‖ₑ ^ 2 := by
   set G : ℝ → ℝ≥0∞ := fun x ↦ ‖F x‖ₑ ^ 2 with hG
-  have hGm : Measurable G := (hF.enorm).pow_const 2
+  have hGm : Measurable G := (hF.eNorm).pow_const 2
   have h1 : ∫⁻ x : ℝ, G x = ∑' k : ℤ, ∫⁻ x in Ico (k : ℝ) (k + 1), G x := by
     rw [← lintegral_iUnion (fun k ↦ measurableSet_Ico) (pairwise_disjoint_Ico_intCast ℝ)]
     rw [iUnion_Ico_intCast, Measure.restrict_univ]
@@ -255,11 +255,11 @@ theorem pwNormSq_ft {g : ℝ → ℂ} (hg : L2pi g) :
 theorem memLp_ft_real {g : ℝ → ℂ} (hg : L2pi g) : MemLp (fun x : ℝ ↦ ft g x) 2 := by
   have hc : Continuous (fun x : ℝ ↦ ft g x) :=
     (differentiable_ft hg).continuous.comp Complex.continuous_ofReal
-  rw [MemLp, eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num) (by norm_num)
+  rw [MemLp, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num)
     hc.aestronglyMeasurable]
   have h := pwNormSq_ft hg
   have hfin : ∫⁻ t in Ioc (-Real.pi) Real.pi, ‖g t‖ₑ ^ 2 < ⊤ := by
-    have := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top (by norm_num : (2 : ℝ≥0∞) ≠ 0)
+    have := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (by norm_num : (2 : ℝ≥0∞) ≠ 0)
       (by norm_num : (2 : ℝ≥0∞) ≠ ⊤) hg
     simpa using this
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_ofNat]

@@ -334,7 +334,7 @@ theorem tendsto_eLpNorm_mul_gauss {f : ℝ → ℂ} (hf : MemLp f 2) :
     exact h3
   have hfin : ∫⁻ x, ‖f x‖ₑ ^ (2 : ℝ) ≠ ∞ := by
     have := hf.eLpNorm_lt_top
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hf.aestronglyMeasurable] at this
     simp only [ENNReal.toReal_ofNat] at this
     exact (ENNReal.rpow_lt_top_iff_of_pos (by norm_num)).1 this |>.ne
@@ -342,19 +342,19 @@ theorem tendsto_eLpNorm_mul_gauss {f : ℝ → ℂ} (hf : MemLp f 2) :
     have := tendsto_lintegral_of_dominated_convergence' (μ := volume)
       (F := fun n x ↦ ‖G n x‖ₑ ^ (2 : ℝ)) (f := fun _ ↦ 0)
       (fun x ↦ ‖f x‖ₑ ^ (2 : ℝ))
-      (fun n ↦ ((hmeas n).enorm.pow_const _))
-      (fun n ↦ Eventually.of_forall fun x ↦ ENNReal.rpow_le_rpow (enorm_le_iff_norm_le.2 (hbound n x))
+      (fun n ↦ ((hmeas n).eNorm.pow_const _))
+      (fun n ↦ Eventually.of_forall fun x ↦ ENNReal.rpow_le_rpow (eNorm_le_iff_norm_le.2 (hbound n x))
         (by norm_num))
       hfin
       (Eventually.of_forall fun x ↦ by
-        have := ((hlim x).enorm).ennrpow_const (2 : ℝ)
+        have := ((hlim x).eNorm).ennrpow_const (2 : ℝ)
         simpa using this)
     simpa using this
   have h := (ENNReal.continuous_rpow_const (y := 1 / 2)).tendsto 0 |>.comp hL
   rw [ENNReal.zero_rpow_of_pos (by norm_num)] at h
   refine h.congr fun n ↦ ?_
   simp only [Function.comp]
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top (hmeas n)]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top (hmeas n)]
   simp [ENNReal.toReal_ofNat]
 
 /-- The Fourier transform of `f e^{-η·²}` in the form of `norm_integral_gauss_mul_le`. -/

@@ -67,7 +67,8 @@ lemma intervalIntegrable_dev_weight {a₁ : ℝ} {u v : ℝ} (hu : 0 ≤ u) (hv 
   have h1 : IntervalIntegrable (fun x ↦ a₁ * dev x ^ 2) volume u v :=
     (intervalIntegrable_dev_sq u v).const_mul a₁
   have h2 : ContinuousOn (fun x : ℝ ↦ (x + 1 / 2)⁻¹) (Set.uIcc u v) := by
-    refine ContinuousOn.inv₀ (by fun_prop) (fun x hx ↦ ?_)
+    have hc : ContinuousOn (fun x : ℝ ↦ x + 1 / 2) (Set.uIcc u v) := by fun_prop
+    refine hc.inv₀ (fun x hx ↦ ?_)
     have : 0 ≤ x := by
       rcases le_total u v with h | h
       · rw [Set.uIcc_of_le h] at hx; linarith [hx.1]

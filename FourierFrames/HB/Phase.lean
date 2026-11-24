@@ -262,7 +262,7 @@ theorem IsHB.phaseDeriv_pos_or_eventuallyEq {E : ℂ → ℂ} (hE : IsHB E) {x :
     filter_upwards [h, hEne] with z hz hEz
     rw [sub_eq_zero, div_eq_iff hEz] at hz
     exact hz
-  obtain ⟨n, g, hga, hg0, hfg⟩ := (AnalyticAt.exists_eventuallyEq_pow_smul_nonzero_iff hfa').mpr hnev
+  obtain ⟨n, g, hga, hg0, hfg⟩ := (AnalyticAt.exists_eventuallyEq_pow_smul_ne_zero_iff hfa').mpr hnev
   have hfx : fstar E x / E x - c = 0 := by
     rw [fstar_ofReal]; simp [hc]
   have hn : 1 ≤ n := by

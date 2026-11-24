@@ -148,7 +148,7 @@ theorem integrableOn_and_integral_abs_le_of_cover {f : ℝ → ℝ} {s : ℕ →
       intro k
       exact (ofReal_integral_eq_lintegral_ofReal (hi k).abs
         (Eventually.of_forall fun _ ↦ abs_nonneg _)).symm
-    _ ≤ _ := ENNReal.tsum_le_tsum (fun k ↦ ENNReal.ofReal_le_ofReal (hbound k))
+    _ ≤ _ := tsum_le_tsum (fun k ↦ ENNReal.ofReal_le_ofReal (hbound k))
 
 /-- Every point outside the doubled interval belongs to a dyadic far shell. -/
 lemma bmoCenteredShell_cover {c r : ℝ} (hr : 0 < r) :

@@ -54,7 +54,7 @@ theorem exists_ge_add_neg_le_one {H : ℝ → ℝ≥0∞} (hH : Measurable H) (h
 theorem enorm_intervalIntegral_le {f : ℝ → ℂ} {Y : ℝ} (hY : 0 ≤ Y) :
     ‖∫ y in (0 : ℝ)..Y, f y‖ₑ ≤ ∫⁻ y in Ioc (0 : ℝ) Y, ‖f y‖ₑ := by
   rw [intervalIntegral.integral_of_le hY]
-  exact enorm_integral_le_lintegral_enorm _
+  exact eNorm_integral_le_lintegral_eNorm _
 
 /-- The rectangle identity on `[-R, R] × [0, Y]`. -/
 theorem rect_identity {G : ℂ → ℂ} {Y : ℝ} (hY : 0 < Y)

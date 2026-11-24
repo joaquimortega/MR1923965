@@ -227,10 +227,14 @@ theorem Sfac_local (hF : Differentiable ℂ F) (h : ∃ z, F z ≠ 0) {a : ℝ} 
     · simp only [hS₁]
       refine mul_ne_zero (pow_ne_zero _ (mul_ne_zero (by simpa using ha0') (Complex.exp_ne_zero _)))
         (mul_ne_zero (pow_ne_zero _ ha0') ?_)
-      exact hLU.tprod_ne_zero _ (fun k ↦ by
+      have hfac : ∀ k : Zr F, (if k = a' then (1 : ℂ) else facF F k (a : ℂ)) ≠ 0 := by
+        intro k
         by_cases hk : k = a'
         · simp [hk]
-        · simp only [hk, ite_false]; exact facF_ne_zero_of_ne hF h hk)
+        · have h3 := facF_ne_zero_of_ne hF h (a := a') hk
+          simp only [hk, ite_false]
+          exact h3
+      exact hLU.tprod_ne_zero _ hfac
     · unfold Sfac
       rw [hsplit z]
       simp only [hS₁, facF, elemFactor]

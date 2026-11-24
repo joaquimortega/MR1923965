@@ -283,7 +283,7 @@ theorem czSel_length {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM 
   have h2 : ∑' p : CzIdx h a b M, ENNReal.ofReal (2 * M * (cr a b p.1.1 p.1.2 - cl a b p.1.1 p.1.2)) ≤
       ENNReal.ofReal (M * (b - a)) := by
     calc _ ≤ ∑' p : CzIdx h a b M, ∫⁻ x in dyadic a b p.1.1 p.1.2, ENNReal.ofReal (osc h a b x) :=
-          ENNReal.tsum_le_tsum h1
+          tsum_le_tsum h1
       _ = ∫⁻ x in ⋃ p : CzIdx h a b M, dyadic a b p.1.1 p.1.2, ENNReal.ofReal (osc h a b x) :=
           (lintegral_iUnion (fun p ↦ measurableSet_dyadic _ _ _ _) hdisj _).symm
       _ ≤ ∫⁻ x in Ico a b, ENNReal.ofReal (osc h a b x) := by
@@ -446,7 +446,7 @@ theorem jn_iter {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM : 0 <
   induction k with
   | zero =>
     intro a b hab
-    calc _ ≤ volume (Ioc a b) := measure_mono (fun t ht ↦ ht.1)
+    calc _ ≤ volume (Ioc a b) := measure_mono (Set.sep_subset _ _)
       _ = ENNReal.ofReal ((1 / 2) ^ 0 * (b - a)) := by simp
   | succ k ih =>
     intro a b hab
@@ -484,7 +484,7 @@ theorem jn_iter {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM : 0 <
           (measure_union_le _ _).trans (by gcongr; exact measure_iUnion_le _)
       _ = ∑' i, volume (F i) := by rw [hZ, zero_add]
       _ ≤ ∑' i, ENNReal.ofReal ((1 / 2) ^ k * (b' i - a' i)) :=
-          ENNReal.tsum_le_tsum fun i ↦ ih _ _ (hbd i).2.1
+          tsum_le_tsum fun i ↦ ih _ _ (hbd i).2.1
       _ = ENNReal.ofReal ((1 / 2) ^ k) * ∑' i, ENNReal.ofReal (b' i - a' i) := by
           rw [← ENNReal.tsum_mul_left]
           refine tsum_congr fun i ↦ ?_

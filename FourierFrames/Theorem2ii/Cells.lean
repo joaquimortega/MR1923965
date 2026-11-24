@@ -24,7 +24,7 @@ lemma tsum_cells_le {A : Set ℝ} (hA0 : A ⊆ Ici 0) {N : ℕ}
     (φ : ℝ → ℝ≥0∞) (H : ℕ → ℝ≥0∞) (hH : ∀ l ∈ A, φ l ≤ H ⌊l⌋₊) (T : ℝ≥0∞)
     (hT : ∀ J : Finset ℕ, ∑ j ∈ J, H j ≤ T) :
     ∑' l : A, φ l ≤ N * T := by
-  rw [ENNReal.tsum_eq_iSup_sum]
+  rw [tsum_eq_iSup_sum]
   refine iSup_le fun F ↦ ?_
   classical
   have hcard : ∀ j : ℕ, (F.filter (fun x : A ↦ ⌊(x : ℝ)⌋₊ = j)).card ≤ N := by

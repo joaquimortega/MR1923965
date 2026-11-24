@@ -53,12 +53,12 @@ theorem MemL2pi.integrableOn_mul_exp {g : ℝ → ℂ} (hg : MemL2pi g) (z : ℂ
 
 theorem lintegral_enorm_sq_lt_top_of_memLp {α : Type*} {m : MeasurableSpace α} {μ : Measure α}
     {f : α → ℂ} (hf : MemLp f 2 μ) : ∫⁻ x, ‖f x‖ₑ ^ 2 ∂μ < ∞ := by
-  have := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top (by norm_num) (by norm_num) hf.eLpNorm_lt_top
+  have := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (by norm_num) (by norm_num) hf.eLpNorm_lt_top
   simpa using this
 
 theorem memLp_two_of_lintegral {α : Type*} {m : MeasurableSpace α} {μ : Measure α}
     {f : α → ℂ} (hm : AEStronglyMeasurable f μ) (h : ∫⁻ x, ‖f x‖ₑ ^ 2 ∂μ < ∞) : MemLp f 2 μ := by
-  rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num) (by norm_num) hm]
+  rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num) hm]
   simpa using h
 
 theorem l2piSq_ne_top {g : ℝ → ℂ} (hg : MemL2pi g) : l2piSq g ≠ ⊤ :=
@@ -119,7 +119,7 @@ theorem norm_exp_I_mul_le (z : ℂ) {t : ℝ} (ht : t ∈ Ioc (-Real.pi) Real.pi
 theorem lintegral_enorm_le_sqrt {g : ℝ → ℂ} (hg : MemL2pi g) :
     (∫⁻ t in Ioc (-Real.pi) Real.pi, ‖g t‖ₑ).toReal ≤ Real.sqrt (2 * Real.pi * (l2piSq g).toReal) := by
   have hm : AEMeasurable (fun t ↦ ‖g t‖ₑ) (volume.restrict (Ioc (-Real.pi) Real.pi)) :=
-    (MemLp.aestronglyMeasurable hg).enorm
+    (MemLp.aestronglyMeasurable hg).eNorm
   have hH := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume.restrict (Ioc (-Real.pi) Real.pi))
     (Real.HolderConjugate.two_two) hm (aemeasurable_const (b := (1 : ℝ≥0∞)))
   have h2 : (Real.pi - -Real.pi) = 2 * Real.pi := by ring
@@ -146,7 +146,7 @@ theorem norm_pwFT_le {g : ℝ → ℂ} (hg : MemL2pi g) (z : ℂ) :
       ENNReal.ofReal B * ∫⁻ t in Ioc (-Real.pi) Real.pi, ‖g t‖ₑ := by
     rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     refine setLIntegral_mono' measurableSet_Ioc fun t ht ↦ ?_
-    rw [ofReal_norm, enorm_mul]
+    rw [ofReal_norm, eNorm_mul]
     rw [mul_comm]
     gcongr
     rw [← ofReal_norm]
@@ -228,11 +228,11 @@ theorem l2piSq_eq_of_pwFT_eq {g h : ℝ → ℂ} (hg : MemL2pi g) (hh : MemL2pi 
     exact (mul_eq_zero.1 h0.symm).resolve_left hpos
   unfold l2piSq at hz
   rw [lintegral_eq_zero_iff' (by
-    have := (MemLp.aestronglyMeasurable hd).enorm
+    have := (MemLp.aestronglyMeasurable hd).eNorm
     exact this.pow_const 2)] at hz
   refine lintegral_congr_ae ?_
   filter_upwards [hz] with t ht
-  simp only [Pi.zero_apply, pow_eq_zero_iff (two_ne_zero), enorm_eq_zero, sub_eq_zero] at ht
+  simp only [Pi.zero_apply, pow_eq_zero_iff (two_ne_zero), eNorm_eq_zero, sub_eq_zero] at ht
   rw [ht]
 
 /-- Locally uniform limits (along any filter) of functions of `PW` with a uniform bound
@@ -253,9 +253,9 @@ theorem memPW_of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] [l.IsCountablyGe
           symm
           apply Tendsto.liminf_eq
           exact ((ENNReal.continuous_pow 2).tendsto _).comp
-            ((continuous_enorm.tendsto _).comp (hlim x))
+            ((continuous_eNorm.tendsto _).comp (hlim x))
       _ ≤ liminf (fun i ↦ ∫⁻ x : ℝ, ‖F i (x : ℂ)‖ₑ ^ 2) l :=
-          lintegral_liminf_le fun i ↦ ((hFcont i).measurable.enorm).pow_const 2
+          lintegral_liminf_le fun i ↦ ((hFcont i).measurable.eNorm).pow_const 2
   have hlim_le : liminf (fun i ↦ pwNormSq (F i)) l ≤ M :=
     liminf_le_of_frequently_le' (Eventually.of_forall hM).frequently
   refine ⟨⟨hd, ?_, ?_⟩, hfat⟩
@@ -525,7 +525,7 @@ theorem MemPW.eq_zero_of_pwNormSq_eq_zero {f : ℂ → ℂ} (hf : MemPW f) (h : 
     f = 0 := by
   have hc : Continuous (fun x : ℝ ↦ f (x : ℂ)) := hf.1.continuous.comp Complex.continuous_ofReal
   unfold pwNormSq at h
-  rw [lintegral_eq_zero_iff (hc.measurable.enorm.pow_const 2)] at h
+  rw [lintegral_eq_zero_iff (hc.measurable.eNorm.pow_const 2)] at h
   have h0 : ∀ x : ℝ, f (x : ℂ) = 0 := by
     have : (fun x : ℝ ↦ f (x : ℂ)) = fun _ ↦ 0 := by
       refine (hc.ae_eq_iff_eq (volume : Measure ℝ) continuous_const).1 ?_

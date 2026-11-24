@@ -34,7 +34,9 @@ theorem continuousOn_poissonKernel_sphere {u : ℂ} {R : ℝ} (hu : ‖u‖ < R)
   have h1 : ‖(ζ - 0) - (u - 0)‖ ^ 2 ≠ 0 := by
     simpa [sub_eq_zero] using hne
   show ContinuousAt (fun z ↦ (‖z - 0‖ ^ 2 - ‖u - 0‖ ^ 2) / ‖(z - 0) - (u - 0)‖ ^ 2) ζ
-  exact ContinuousAt.div (by fun_prop) (by fun_prop) h1
+  have hnum : ContinuousAt (fun z : ℂ ↦ ‖z - 0‖ ^ 2 - ‖u - 0‖ ^ 2) ζ := by fun_prop
+  have hden : ContinuousAt (fun z : ℂ ↦ ‖(z - 0) - (u - 0)‖ ^ 2) ζ := by fun_prop
+  exact hnum.div hden h1
 
 /-- Poisson formula for the odd function `Im h`: for `|w| < R`,
 `2 Im h(w) = ⨍_{|ζ|=R} (P(w,ζ) - P(w̄,ζ)) Im h(ζ)`, because `Im h(w̄) = - Im h(w)`. -/
@@ -144,7 +146,9 @@ theorem continuousOn_pickKer {R : ℝ} {w : ℂ} (hw : ‖w‖ < R) :
   have h1 : ‖ζ - w‖ ^ 2 * ‖ζ - conj w‖ ^ 2 ≠ 0 := by
     apply mul_ne_zero <;> simpa [sub_eq_zero]
   show ContinuousAt (fun ζ ↦ (R ^ 2 - ‖w‖ ^ 2) / (‖ζ - w‖ ^ 2 * ‖ζ - conj w‖ ^ 2)) ζ
-  exact ContinuousAt.div (by fun_prop) (by fun_prop) h1
+  have hnum : ContinuousAt (fun _ : ℂ ↦ R ^ 2 - ‖w‖ ^ 2) ζ := continuousAt_const
+  have hden : ContinuousAt (fun ζ : ℂ ↦ ‖ζ - w‖ ^ 2 * ‖ζ - conj w‖ ^ 2) ζ := by fun_prop
+  exact hnum.div hden h1
 
 /-- `Im h(w)/Im w = 2 ⨍_{|ζ| = R} k_w(ζ) Im ζ Im h(ζ)` for nonreal `w`, `|w| < R`. -/
 theorem im_div_im_eq_circleAverage {h : ℂ → ℂ} (hd : Differentiable ℂ h)
@@ -206,8 +210,11 @@ theorem im_div_im_le {h : ℂ → ℂ} (hd : Differentiable ℂ h)
   have hlim : Filter.Tendsto κ Filter.atTop (nhds 1) := by
     have ht : Filter.Tendsto (fun R : ℝ ↦ r / R) Filter.atTop (nhds 0) :=
       tendsto_const_nhds.div_atTop Filter.tendsto_id
+    have hgn : ContinuousAt (fun t : ℝ ↦ (1 + t) ^ 4) 0 := by fun_prop
+    have hgd : ContinuousAt (fun t : ℝ ↦ (1 - t) ^ 4 * (1 - t ^ 2)) 0 := by fun_prop
+    have hg0 : (1 - (0 : ℝ)) ^ 4 * (1 - (0 : ℝ) ^ 2) ≠ 0 := by norm_num
     have hg : ContinuousAt (fun t : ℝ ↦ (1 + t) ^ 4 / ((1 - t) ^ 4 * (1 - t ^ 2))) 0 :=
-      ContinuousAt.div (by fun_prop) (by fun_prop) (by norm_num)
+      hgn.div hgd hg0
     have h1 := hg.tendsto.comp ht
     norm_num at h1
     refine h1.congr' ?_

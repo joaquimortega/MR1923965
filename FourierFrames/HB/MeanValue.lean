@@ -113,7 +113,7 @@ theorem area_ge_of_measurable {G : ℂ → ℂ} (hm : Measurable G) {c : ℂ} {r
     (hG : DifferentiableOn ℂ G (closedBall c r)) :
     ENNReal.ofReal (Real.pi * r ^ 2) * ‖G c‖ₑ ^ 2 ≤ ∫⁻ z in ball c r, ‖G z‖ₑ ^ 2 := by
   set F : ℂ → ℝ≥0∞ := fun z ↦ ‖G z‖ₑ ^ 2 with hF
-  have hFm : Measurable F := (hm.enorm).pow_const 2
+  have hFm : Measurable F := (hm.eNorm).pow_const 2
   set f : ℂ → ℝ≥0∞ := fun w ↦ (ball c r).indicator F (c + w) with hf
   have h1 : ∫⁻ z in ball c r, F z = ∫⁻ w, f w := by
     rw [← lintegral_indicator measurableSet_ball]
@@ -155,7 +155,7 @@ theorem area_ge_of_measurable {G : ℂ → ℂ} (hm : Measurable G) {c : ℂ} {r
     exact circle_lintegral_ge hρ.1 hρ.2.le hG
   calc ENNReal.ofReal (Real.pi * r ^ 2) * ‖G c‖ₑ ^ 2
       = ∫⁻ ρ in Ioo (0:ℝ) r, ENNReal.ofReal ρ * (ENNReal.ofReal (2 * Real.pi) * F c) := by
-        have hFc : F c ≠ ⊤ := ENNReal.pow_ne_top enorm_ne_top
+        have hFc : F c ≠ ⊤ := ENNReal.pow_ne_top eNorm_ne_top
         rw [lintegral_mul_const' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hFc),
           lintegral_Ioo_ofReal_id hr, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
         congr 2
