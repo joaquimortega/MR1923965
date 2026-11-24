@@ -29,7 +29,7 @@ theorem sampleSum_split_aux (Λ : Set ℝ) (f : ℂ → ℂ) (R : ℝ) :
     sampleSum Λ f =
       sampleSum (Λ ∩ {x : ℝ | |x| < R}) f + sampleSum (Λ ∩ {x : ℝ | R ≤ |x|}) f := by
   rw [sampleSum_eq_tsum_indicator, sampleSum_eq_tsum_indicator, sampleSum_eq_tsum_indicator,
-    ← ENNReal.tsum_add]
+    ← tsum_add]
   congr 1
   ext x
   by_cases hΛ : x ∈ Λ <;> by_cases hR : |x| < R <;>
@@ -87,7 +87,7 @@ theorem levelSet_limit_aux (hPW : PaleyWienerThm) {ψ : ℝ → ℝ} (hψc : Con
   set e : ℝ ≃o ℝ := hψm.orderIsoOfSurjective ψ hψs with he
   have he_apply : ∀ x, e x = ψ x := fun x ↦ rfl
   have hgc : Continuous fun x : ℝ ↦ ‖f (x : ℂ)‖ₑ ^ 2 :=
-    (ENNReal.continuous_pow 2).comp (hf.1.continuous.comp Complex.continuous_ofReal).enorm
+    (ENNReal.continuous_pow 2).comp (hf.1.continuous.comp Complex.continuous_ofReal).eNorm
   set T := sampleSum (phaseLevel ψ (Real.pi / 2)) f with hT
   have main : ∀ η : ℝ≥0∞, η ≠ 0 → pwNormSq f ≤ C₀ * (T + 2 * η) := by
     intro η hη
@@ -123,7 +123,7 @@ theorem levelSet_limit_aux (hPW : PaleyWienerThm) {ψ : ℝ → ℝ} (hψc : Con
       apply ne_of_lt
       apply ENNReal.sum_lt_top.mpr
       intro k _
-      exact ENNReal.pow_lt_top (enorm_lt_top)
+      exact ENNReal.pow_lt_top (eNorm_lt_top)
     -- convergence of the finite sums
     have hconv : Tendsto (fun n ↦ ∑ k ∈ K, ‖f (u n k : ℂ)‖ₑ ^ 2) atTop
         (𝓝 (∑ k ∈ K, ‖f (x k : ℂ)‖ₑ ^ 2)) := by

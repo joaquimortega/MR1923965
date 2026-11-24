@@ -26,8 +26,8 @@ theorem l2pi_mul_t_aux {g : ℝ → ℂ} :
   rw [l2piSq, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   refine setLIntegral_mono' measurableSet_Ioc fun t ht => ?_
   have h1 : ‖I * (t : ℂ) * g t‖ₑ ^ 2 = ENNReal.ofReal (t ^ 2) * ‖g t‖ₑ ^ 2 := by
-    rw [enorm_mul, enorm_mul, mul_pow]
-    have : ‖I‖ₑ = 1 := by simp [enorm]
+    rw [eNorm_mul, eNorm_mul, mul_pow]
+    have : ‖I‖ₑ = 1 := by simp [eNorm]
     rw [this, one_mul, enorm_ofReal_eq,
       ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
   rw [h1]
@@ -152,16 +152,16 @@ theorem enorm_sq_sub_le {f : ℂ → ℂ} (hf : MemPW f) (γ δ : ℝ) :
       · rw [abs_of_nonneg h0]; exact hx.2
       · rw [Real.volume_Ioc, abs_of_nonneg h0]; congr 1; ring
       · rw [hftc, intervalIntegral.integral_of_le (by linarith)]
-        exact enorm_integral_le_lintegral_enorm _
+        exact eNorm_integral_le_lintegral_eNorm _
     · refine ⟨Ioc (γ + δ) γ, fun x hx ↦ ⟨?_, ?_⟩, ?_, ?_⟩
       · rw [abs_of_nonpos h0]; linarith [hx.1]
       · rw [abs_of_nonpos h0]; linarith [hx.2]
       · rw [Real.volume_Ioc, abs_of_nonpos h0]; congr 1; ring
       · rw [hftc, intervalIntegral.integral_symm, intervalIntegral.integral_of_le (by linarith),
-          enorm_neg]
-        exact enorm_integral_le_lintegral_enorm _
+          eNorm_neg]
+        exact eNorm_integral_le_lintegral_eNorm _
   have hmeas : AEMeasurable (fun x ↦ ‖φ x‖ₑ) (volume.restrict J) :=
-    hcont.measurable.enorm.aemeasurable
+    hcont.measurable.eNorm.aemeasurable
   calc ‖f ((γ + δ : ℝ) : ℂ) - f (γ : ℂ)‖ₑ ^ 2 ≤ (∫⁻ x in J, ‖φ x‖ₑ) ^ 2 := by gcongr
     _ ≤ volume J * ∫⁻ x in J, ‖φ x‖ₑ ^ 2 := lintegral_sq_le J hmeas
     _ ≤ _ := by
@@ -277,7 +277,7 @@ theorem tsum_sub_le (hPW : PaleyWienerThm) {d : ℝ} (hd : 0 < d) {Γ : Set ℝ}
       ENNReal.ofReal (Real.pi ^ 2 * L * (2 * L / d + 1)) * pwNormSq f := by
   have hcont : Continuous fun x : ℝ ↦ deriv f (x : ℂ) :=
     ((hf.1.contDiff (n := 1)).continuous_deriv le_rfl).comp Complex.continuous_ofReal
-  have hφ : Measurable fun x : ℝ ↦ ‖deriv f (x : ℂ)‖ₑ ^ 2 := hcont.measurable.enorm.pow_const 2
+  have hφ : Measurable fun x : ℝ ↦ ‖deriv f (x : ℂ)‖ₑ ^ 2 := hcont.measurable.eNorm.pow_const 2
   have h1 : ∀ γ : Γ, ‖f (((γ : ℝ) + δ γ : ℝ) : ℂ) - f ((γ : ℝ) : ℂ)‖ₑ ^ 2 ≤
       ENNReal.ofReal L * ∫⁻ x in Icc ((γ : ℝ) - L) ((γ : ℝ) + L), ‖deriv f (x : ℂ)‖ₑ ^ 2 := by
     intro γ
@@ -287,7 +287,7 @@ theorem tsum_sub_le (hPW : PaleyWienerThm) {d : ℝ} (hd : 0 < d) {Γ : Set ℝ}
   calc ∑' γ : Γ, ‖f (((γ : ℝ) + δ γ : ℝ) : ℂ) - f ((γ : ℝ) : ℂ)‖ₑ ^ 2
       ≤ ∑' γ : Γ, ENNReal.ofReal L *
           ∫⁻ x in Icc ((γ : ℝ) - L) ((γ : ℝ) + L), ‖deriv f (x : ℂ)‖ₑ ^ 2 :=
-        ENNReal.tsum_le_tsum h1
+        tsum_le_tsum h1
     _ = ENNReal.ofReal L * ∑' γ : Γ,
           ∫⁻ x in Icc ((γ : ℝ) - L) ((γ : ℝ) + L), ‖deriv f (x : ℂ)‖ₑ ^ 2 := ENNReal.tsum_mul_left
     _ ≤ ENNReal.ofReal L * (ENNReal.ofReal (2 * L / d + 1) * pwNormSq (deriv f)) := by
@@ -322,8 +322,8 @@ theorem tsum_enorm_sq_add_le {ι : Type*} (a b : ι → ℂ) :
       ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (norm_nonneg _),
       ENNReal.ofReal_pow (norm_nonneg _), ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm,
       ofReal_norm, ofReal_norm, ENNReal.ofReal_ofNat] at this
-  calc ∑' i, ‖a i + b i‖ₑ ^ 2 ≤ ∑' i, (2 * ‖a i‖ₑ ^ 2 + 2 * ‖b i‖ₑ ^ 2) := ENNReal.tsum_le_tsum h
-    _ = _ := by rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
+  calc ∑' i, ‖a i + b i‖ₑ ^ 2 ≤ ∑' i, (2 * ‖a i‖ₑ ^ 2 + 2 * ‖b i‖ₑ ^ 2) := tsum_le_tsum h
+    _ = _ := by rw [tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
 
 /-! ## Main result -/
 
@@ -374,7 +374,7 @@ theorem dsPerturbation_of_paleyWiener (hPW : PaleyWienerThm) : DSPerturbation :=
     have h2 : ∑' γ : Γ, ‖f ((γ : ℝ) : ℂ) - f (((γ : ℝ) + δ γ : ℝ) : ℂ)‖ₑ ^ 2 = D := by
       rw [hD]
       refine tsum_congr fun γ ↦ ?_
-      rw [enorm_sub_rev]
+      rw [eNorm_sub_rev]
     rw [h2, ← hSdef] at h1
     have h3 : 4 * ((a4 : ℝ≥0∞) * N) ≤ 2 * ∑' γ : Γ, ‖f (((γ : ℝ) + δ γ : ℝ) : ℂ)‖ₑ ^ 2 +
         2 * ((a4 : ℝ≥0∞) * N) := by

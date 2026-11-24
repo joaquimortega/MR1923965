@@ -13,7 +13,7 @@ noncomputable def pwLp {f : ℂ → ℂ} (hf : MemPW f) : Lp ℂ 2 (volume : Mea
 
 theorem norm_pwLp_sq {f : ℂ → ℂ} (hf : MemPW f) : ‖pwLp hf‖ ^ 2 = (pwNormSq f).toReal := by
   unfold pwLp
-  rw [Lp.norm_toLp, eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) hf.2.2.aestronglyMeasurable]
+  rw [Lp.norm_toLp, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hf.2.2.aestronglyMeasurable]
   have h2 : ∀ x : ℝ, ‖f x‖ₑ ^ ((2 : ℝ≥0∞).toReal) = ‖f x‖ₑ ^ 2 := by
     intro x
     rw [ENNReal.toReal_ofNat, ENNReal.rpow_two]

@@ -59,7 +59,7 @@ theorem levelSet_ineq_aux (hE : TheoremE) {E : ℂ → ℂ}
     unfold orthWeight
     rw [hpd, norm_mul]
     have e1 : ‖(G x * f x : ℂ)‖ₑ ^ 2 = ENNReal.ofReal (‖G x‖ ^ 2) * ‖f x‖ₑ ^ 2 := by
-      rw [enorm_mul, mul_pow, ← ofReal_norm, ENNReal.ofReal_pow (norm_nonneg _)]
+      rw [eNorm_mul, mul_pow, ← ofReal_norm, ENNReal.ofReal_pow (norm_nonneg _)]
     have hpE : 0 < phaseDeriv E x := by
       have := hc1le x
       by_contra h
@@ -70,7 +70,7 @@ theorem levelSet_ineq_aux (hE : TheoremE) {E : ℂ → ℂ}
     exact mul_le_mul' (ENNReal.ofReal_le_ofReal hle) le_rfl
   have hsum : heNormSq E f ≤ ENNReal.ofReal (Real.pi / c1) * sampleSum (phaseLevel ψ α) f := by
     rw [← hnorm, hTE, sampleSum, ← ENNReal.tsum_mul_left]
-    exact ENNReal.tsum_le_tsum hterm
+    exact tsum_le_tsum hterm
   have hlow : (c : ℝ≥0∞) * pwNormSq f ≤ heNormSq E f := (hcC f hf).1
   have hcinv : (c : ℝ≥0∞)⁻¹ * (c * pwNormSq f) = pwNormSq f := by
     rw [← mul_assoc, ENNReal.inv_mul_cancel (by exact_mod_cast hc0) ENNReal.coe_ne_top, one_mul]
@@ -180,7 +180,7 @@ theorem levelSet_cis_aux (hE : TheoremE) {E : ℂ → ℂ}
   have hlt : ∑' x : phaseLevel φ α, orthWeight E x * ‖a x‖ₑ ^ 2 < ∞ := by
     calc ∑' x : phaseLevel φ α, orthWeight E x * ‖a x‖ₑ ^ 2
         ≤ ∑' x : phaseLevel φ α, ENNReal.ofReal (Real.pi / c1) * ‖a x‖ₑ ^ 2 :=
-          ENNReal.tsum_le_tsum fun x ↦ mul_le_mul' (orthWeight_le hc1 hc1le x) le_rfl
+          tsum_le_tsum fun x ↦ mul_le_mul' (orthWeight_le hc1 hc1le x) le_rfl
       _ = ENNReal.ofReal (Real.pi / c1) * ∑' x : phaseLevel φ α, ‖a x‖ₑ ^ 2 :=
           ENNReal.tsum_mul_left
       _ < ∞ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top ha
@@ -192,7 +192,7 @@ theorem levelSet_cis_aux (hE : TheoremE) {E : ℂ → ℂ}
   have hHE : MemHE E (g - f) := (hEPW.1 _).mpr hgf
   have hzero : heNormSq E (g - f) = 0 := by
     rw [hTE.1 _ hHE]
-    apply ENNReal.tsum_eq_zero.mpr
+    apply tsum_eq_zero_iff.mpr
     intro x
     have : (g - f) (x : ℝ) = 0 := by
       simp only [Pi.sub_apply]

@@ -95,7 +95,7 @@ theorem lintegral_real_le_of_isH2 {G : ℂ → ℂ} (hd : DifferentiableOn ℂ G
         exact (Complex.continuous_ofReal.tendsto' (0 : ℝ) 0 (by simp)).comp h0
       simpa using (tendsto_const_nhds (x := (t : ℂ))).add (this.mul_const I)
     have h2 := (hcont t).tendsto.comp h1
-    have h3 : Continuous fun z : ℂ ↦ ‖z‖ₑ ^ 2 := (ENNReal.continuous_pow 2).comp continuous_enorm
+    have h3 : Continuous fun z : ℂ ↦ ‖z‖ₑ ^ 2 := (ENNReal.continuous_pow 2).comp continuous_eNorm
     exact (h3.tendsto _).comp h2
   calc ∫⁻ t : ℝ, ‖G (t : ℂ)‖ₑ ^ 2 = ∫⁻ t : ℝ, liminf (fun n ↦ Fn n t) atTop :=
         lintegral_congr fun t ↦ (hlim t).liminf_eq.symm
@@ -261,7 +261,7 @@ theorem norm_sq_le_of_memHE {E f : ℂ → ℂ} (hE : IsHB E) {c C : ℝ} (hc : 
 
 theorem memLp_two_of_lintegral_lt_top {g : ℝ → ℂ} (hg : Continuous g)
     (h : ∫⁻ x : ℝ, ‖g x‖ₑ ^ 2 < ⊤) : MemLp g 2 := by
-  rw [memLp_iff, eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
+  rw [memLp_iff, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
     hg.aestronglyMeasurable]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_ofNat]
   exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) h.ne

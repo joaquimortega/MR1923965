@@ -30,7 +30,7 @@ theorem sampleSum_split (Λ : Set ℝ) (f : ℂ → ℂ) (R : ℝ) :
     sampleSum Λ f =
       sampleSum (Λ ∩ {x : ℝ | |x| < R}) f + sampleSum (Λ ∩ {x : ℝ | R ≤ |x|}) f := by
   rw [sampleSum_eq_tsum_indicator, sampleSum_eq_tsum_indicator, sampleSum_eq_tsum_indicator,
-    ← ENNReal.tsum_add]
+    ← tsum_add]
   congr 1
   ext x
   by_cases hΛ : x ∈ Λ <;> by_cases hR : |x| < R <;>

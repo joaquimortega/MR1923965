@@ -236,7 +236,7 @@ theorem HEEqPW.phaseDeriv_mul_sq_ge (hE : TheoremE) {E : ℂ → ℂ}
     have h1 := hTE.1 f hfH
     have h2 : orthWeight E x₀ * ‖f x₀‖ₑ ^ 2 ≤ heNormSq E f := by
       rw [h1]
-      exact ENNReal.le_tsum (f := fun γ : phaseLevel φ (φ x₀) ↦ orthWeight E γ * ‖f γ‖ₑ ^ 2)
+      exact le_tsum (f := fun γ : phaseLevel φ (φ x₀) ↦ orthWeight E γ * ‖f γ‖ₑ ^ 2)
         ⟨x₀, hmem⟩
     have h3 := (hnorm f hf).2
     have hw : orthWeight E x₀ = ENNReal.ofReal (Real.pi / κ x₀) := rfl

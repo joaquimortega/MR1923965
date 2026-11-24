@@ -180,13 +180,16 @@ def aBound (M R : ℝ) (t : ℝ) : ℝ :=
 
 theorem integrable_aBound (M : ℝ) {R : ℝ} (hR : 0 ≤ R) : Integrable (aBound M R) := by
   have hT : 0 < 2 * R + 2 := by linarith
-  unfold aBound
-  refine Integrable.add ?_ ?_
-  · rw [integrable_indicator_iff measurableSet_Icc]
+  have h1 : Integrable ((Icc (-(2 * R + 2)) (2 * R + 2)).indicator
+      (fun t : ℝ ↦ (Real.log (2 * R + 2 + R) + |Real.log ‖(t : ℂ) - 0‖| + R) * M)) := by
+    rw [integrable_indicator_iff measurableSet_Icc]
     exact ((((integrableOn_const (by simp)).add ((integrableOn_log_norm_sub 0 (2 * R + 2)).abs)).add
       (integrableOn_const (by simp)))).mul_const M
-  · rw [integrable_indicator_iff measurableSet_Icc.compl]
+  have h2 : Integrable (((Icc (-(2 * R + 2)) (2 * R + 2))ᶜ).indicator
+      (fun t : ℝ ↦ M * R ^ 2 * (t ^ 2)⁻¹)) := by
+    rw [integrable_indicator_iff measurableSet_Icc.compl]
     exact (far_inv_sq hT).1.const_mul _
+  exact h1.add h2
 
 theorem potKernel_zero (z : ℂ) : potKernel z 0 = 0 := by
   simp [potKernel]
@@ -457,8 +460,8 @@ theorem tail_eLpNorm {g : ℝ → ℝ} (hg : Measurable g) {M : ℝ} (hM : ∀ t
     rw [e]; exact this.le
   have hmeas : Measurable (bF g z) := measurable_bF hg z
   set S : Set ℝ := {t | C₀.toNNReal ≤ ‖bF g z t‖₊} with hS
-  have hSm : MeasurableSet S := measurableSet_le measurable_const hmeas.nnnorm
-  rw [eLpNorm_one_eq_lintegral_enorm (hmeas.indicator hSm).aestronglyMeasurable]
+  have hSm : MeasurableSet S := measurableSet_le measurable_const hmeas.nnNorm
+  rw [eLpNorm_one_eq_lintegral_eNorm (hmeas.indicator hSm).aestronglyMeasurable]
   have hint : Integrable (fun t ↦ M * sing z.re a t) := (integrable_sing z.re ha0.le).const_mul M
   calc ∫⁻ t, ‖S.indicator (bF g z) t‖ₑ ≤ ∫⁻ t, ENNReal.ofReal (M * sing z.re a t) := by
         refine lintegral_mono_ae ?_
@@ -468,7 +471,7 @@ theorem tail_eLpNorm {g : ℝ → ℝ} (hg : Measurable g) {M : ℝ} (hM : ∀ t
         · rw [indicator_of_mem hts]
           have hCle : C₀ ≤ |bF g z t| := by
             have h' := NNReal.coe_le_coe.mpr hts
-            rw [hCcoe, coe_nnnorm, Real.norm_eq_abs] at h'
+            rw [hCcoe, coe_nnNorm, Real.norm_eq_abs] at h'
             exact h'
           have := abs_bF_le_sing hM hzR (hC := hC₀log) hC₀pos hM0 htx hCle
           rw [← ofReal_norm, Real.norm_eq_abs]

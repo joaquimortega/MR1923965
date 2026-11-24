@@ -31,7 +31,7 @@ theorem enorm_sq_mul_exp (g : ℝ → ℂ) (y t : ℝ) :
       ENNReal.ofReal (Real.exp (-(2 * y * t))) * ‖g t‖ₑ ^ 2 := by
   have he : ‖((Real.exp (-(y * t)) : ℝ) : ℂ)‖ₑ = ENNReal.ofReal (Real.exp (-(y * t))) := by
     rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
-  rw [enorm_mul, mul_pow, mul_comm, he,
+  rw [eNorm_mul, mul_pow, mul_comm, he,
     ← ENNReal.ofReal_pow (Real.exp_pos _).le, ← Real.exp_nat_mul]
   congr 3
   push_cast; ring
@@ -147,7 +147,7 @@ theorem enorm_sq_mul_exp_I_pi (w : ℂ) (u : ℂ) :
     rw [← ofReal_norm, Complex.norm_exp]
     congr 2
     simp
-  rw [enorm_mul, mul_pow, mul_comm, he, ← ENNReal.ofReal_pow (Real.exp_pos _).le,
+  rw [eNorm_mul, mul_pow, mul_comm, he, ← ENNReal.ofReal_pow (Real.exp_pos _).le,
     ← Real.exp_nat_mul]
   congr 3
   push_cast; ring
@@ -325,7 +325,7 @@ theorem pw_eval_lower : ∃ c : ℝ≥0, 0 < c ∧ ∀ x : ℝ, ∃ f : ℂ → 
   refine ⟨(N.toNNReal)⁻¹, by simpa using pos_iff_ne_zero.2 hNn, fun x ↦ ?_⟩
   refine ⟨fun z ↦ pwBump (z - x), memPW_pwBump.comp_sub_ofReal x, ?_, ?_, ?_⟩
   · rw [pwNormSq_comp_sub_ofReal, ← hN]
-    simp only [sub_self, pwBump_zero, enorm_one, one_pow]
+    simp only [sub_self, pwBump_zero, eNorm_one, one_pow]
     rw [ENNReal.coe_inv hNn, ENNReal.coe_toNNReal hNt]
     exact (ENNReal.inv_mul_cancel hN0 hNt).le
   · rw [pwNormSq_comp_sub_ofReal]; exact hN0

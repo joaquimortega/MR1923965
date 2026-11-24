@@ -12,7 +12,7 @@ theorem isH2Upper_unit_mul {c : ℂ} (hc : ‖c‖ = 1) {g : ℂ → ℂ} (hg : 
   refine ⟨C, fun y hy ↦ ?_⟩
   refine le_trans (le_of_eq ?_) (hC y hy)
   congr 1; ext x
-  rw [enorm_mul, ← ofReal_norm, hc]; simp
+  rw [eNorm_mul, ← ofReal_norm, hc]; simp
 
 theorem memHE_unit_mul {c : ℂ} (hc : ‖c‖ = 1) {E f : ℂ → ℂ} (hf : MemHE E f) :
     MemHE (fun z ↦ c * E z) f := by

@@ -48,17 +48,23 @@ def potF' (g : ℝ → ℝ) (z : ℂ) (t : ℝ) : ℂ :=
 
 theorem measurable_potF (g : ℝ → ℝ) (hg : Measurable g) (z : ℂ) : Measurable (potF g z) := by
   unfold potF
-  refine Measurable.mul (Measurable.add ?_ ?_) (Complex.measurable_ofReal.comp hg)
-  · exact Complex.measurable_log.comp (measurable_const.sub
-      (measurable_const.div Complex.measurable_ofReal))
-  · exact (Complex.measurable_ofReal.comp measurable_chi).mul
-      (measurable_const.div Complex.measurable_ofReal)
+  have hc : Measurable fun t : ℝ ↦ (t : ℂ) := Complex.measurable_ofReal
+  have hd : Measurable fun t : ℝ ↦ z / (t : ℂ) := measurable_const.div hc
+  have hchi : Measurable fun t : ℝ ↦ (chi t : ℂ) := Complex.measurable_ofReal.comp measurable_chi
+  have hg' : Measurable fun t : ℝ ↦ (g t : ℂ) := Complex.measurable_ofReal.comp hg
+  have hl : Measurable fun t : ℝ ↦ Complex.log (1 - z / (t : ℂ)) :=
+    Complex.measurable_log.comp (measurable_const.sub hd)
+  exact (hl.add (hchi.mul hd)).mul hg'
 
 theorem measurable_potF' (g : ℝ → ℝ) (hg : Measurable g) (z : ℂ) : Measurable (potF' g z) := by
   unfold potF'
-  refine Measurable.mul (Measurable.add ?_ ?_) (Complex.measurable_ofReal.comp hg)
-  · exact measurable_const.div (measurable_const.sub Complex.measurable_ofReal)
-  · exact (Complex.measurable_ofReal.comp measurable_chi).div Complex.measurable_ofReal
+  have hc : Measurable fun t : ℝ ↦ (t : ℂ) := Complex.measurable_ofReal
+  have hchi : Measurable fun t : ℝ ↦ (chi t : ℂ) := Complex.measurable_ofReal.comp measurable_chi
+  have hg' : Measurable fun t : ℝ ↦ (g t : ℂ) := Complex.measurable_ofReal.comp hg
+  have h1 : Measurable fun t : ℝ ↦ 1 / (z - (t : ℂ)) :=
+    (measurable_const (a := (1 : ℂ))).div ((measurable_const (a := z)).sub hc)
+  have h2 : Measurable fun t : ℝ ↦ (chi t : ℂ) / (t : ℂ) := hchi.div hc
+  exact (h1.add h2).mul hg'
 
 theorem hasDerivAt_potF (g : ℝ → ℝ) {z : ℂ} (hz : 0 < z.im) {t : ℝ} (ht : t ≠ 0) :
     HasDerivAt (fun w ↦ potF g w t) (potF' g z t) z := by
@@ -94,12 +100,15 @@ def potFBound (M δ R : ℝ) (t : ℝ) : ℝ :=
 
 theorem integrable_potFBound (M δ : ℝ) {R : ℝ} (hR : 0 ≤ R) : Integrable (potFBound M δ R) := by
   have hT : 0 < 2 * R + 2 := by linarith
-  unfold potFBound
-  refine Integrable.add ?_ ?_
-  · rw [integrable_indicator_iff measurableSet_Icc]
+  have h1 : Integrable ((Icc (-(2 * R + 2)) (2 * R + 2)).indicator
+      (fun _ : ℝ ↦ M * (1 / δ + 1))) := by
+    rw [integrable_indicator_iff measurableSet_Icc]
     exact integrableOn_const (by simp)
-  · rw [integrable_indicator_iff measurableSet_Icc.compl]
+  have h2 : Integrable (((Icc (-(2 * R + 2)) (2 * R + 2))ᶜ).indicator
+      (fun t : ℝ ↦ M * (2 * R) * (t ^ 2)⁻¹)) := by
+    rw [integrable_indicator_iff measurableSet_Icc.compl]
     exact (far_inv_sq hT).1.const_mul _
+  exact h1.add h2
 
 theorem norm_potF'_le {g : ℝ → ℝ} {M : ℝ} (hM : ∀ t, |g t| ≤ M) {δ R : ℝ} (hδ : 0 < δ)
     {z : ℂ} (hz : δ ≤ z.im) (hzR : ‖z‖ ≤ R) (t : ℝ) :

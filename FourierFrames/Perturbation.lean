@@ -101,24 +101,24 @@ theorem sampleSum_const_mul (Λ : Set ℝ) (c : ℂ) (f : ℂ → ℂ) :
   unfold sampleSum
   rw [← ENNReal.tsum_mul_left]
   congr 1; ext x
-  simp [enorm_mul, mul_pow]
+  simp [eNorm_mul, mul_pow]
 
 theorem pwNormSq_const_mul (c : ℂ) (f : ℂ → ℂ) :
     pwNormSq (fun z ↦ c * f z) = ‖c‖ₑ ^ 2 * pwNormSq f := by
   unfold pwNormSq
-  rw [← lintegral_const_mul' _ _ (ENNReal.pow_ne_top enorm_ne_top)]
+  rw [← lintegral_const_mul' _ _ (ENNReal.pow_ne_top eNorm_ne_top)]
   congr 1; ext x
-  simp [enorm_mul, mul_pow]
+  simp [eNorm_mul, mul_pow]
 
 theorem sampleSum_eq_zero_of_forall {Λ : Set ℝ} {f : ℂ → ℂ} (h : ∀ x ∈ Λ, f x = 0) :
     sampleSum Λ f = 0 := by
   unfold sampleSum
-  simp only [ENNReal.tsum_eq_zero]
+  simp only [tsum_eq_zero_iff]
   intro x; simp [h x x.2]
 
 theorem enorm_sq_le_sampleSum {Λ : Set ℝ} (f : ℂ → ℂ) {p : ℝ} (hp : p ∈ Λ) :
     ‖f (p : ℂ)‖ₑ ^ 2 ≤ sampleSum Λ f :=
-  ENNReal.le_tsum (f := fun x : Λ ↦ ‖f ((x : ℝ) : ℂ)‖ₑ ^ 2) ⟨p, hp⟩
+  le_tsum (f := fun x : Λ ↦ ‖f ((x : ℝ) : ℂ)‖ₑ ^ 2) ⟨p, hp⟩
 
 /-- Reduction of a lower sampling bound to normalised functions. -/
 theorem exists_lower_of_normalized {Λ : Set ℝ}
@@ -192,7 +192,7 @@ theorem isSampling_replace_point (hPW : PaleyWienerThm) {Γ : Set ℝ} (hsep : I
       intro p hp
       have h1 : Tendsto (fun n ↦ ‖f (φ n) (p : ℂ)‖ₑ ^ 2) atTop (𝓝 (‖g p‖ₑ ^ 2)) :=
         ((ENNReal.continuous_pow 2).tendsto _).comp
-          ((continuous_enorm.tendsto _).comp ((TendstoLocallyUniformly.tendstoLocallyUniformlyOn hlu (s := univ)).tendsto_at (mem_univ (p : ℂ))))
+          ((continuous_eNorm.tendsto _).comp ((TendstoLocallyUniformly.tendstoLocallyUniformlyOn hlu (s := univ)).tendsto_at (mem_univ (p : ℂ))))
       have h2 : Tendsto (fun n ↦ ‖f (φ n) (p : ℂ)‖ₑ ^ 2) atTop (𝓝 0) :=
         tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hT' (fun n ↦ bot_le)
           (fun n ↦ enorm_sq_le_sampleSum _ hp)
@@ -242,7 +242,7 @@ theorem isSampling_replace_point (hPW : PaleyWienerThm) {Γ : Set ℝ} (hsep : I
     have hTa : Tendsto (fun n : ℕ ↦ ‖f (φ n) (a : ℂ)‖ₑ ^ 2) atTop (𝓝 0) := by
       have h1 : Tendsto (fun n ↦ ‖f (φ n) (a : ℂ)‖ₑ ^ 2) atTop (𝓝 (‖g a‖ₑ ^ 2)) :=
         ((ENNReal.continuous_pow 2).tendsto _).comp
-          ((continuous_enorm.tendsto _).comp ((TendstoLocallyUniformly.tendstoLocallyUniformlyOn hlu (s := univ)).tendsto_at (mem_univ (a : ℂ))))
+          ((continuous_eNorm.tendsto _).comp ((TendstoLocallyUniformly.tendstoLocallyUniformlyOn hlu (s := univ)).tendsto_at (mem_univ (a : ℂ))))
       simpa [hg0] using h1
     have hsum := hT'.add hTa
     rw [add_zero] at hsum
@@ -439,7 +439,7 @@ theorem IsSampling.of_perturbation (hPW : PaleyWienerThm) (hDS : DSPerturbation)
       · exact ⟨hx, fun h ↦ hx' (Or.inl h)⟩
     · rintro ⟨hx, hx'⟩
       exact ⟨Or.inr hx, fun h ↦ h.elim hx' (hGM' x hx)⟩
-  have hGc : G.ncard = Nr.ncard := (hinj.mono (fun x hx ↦ hx.1)).ncard_image
+  have hGc : G.ncard = Nr.ncard := (hinj.mono (show Nr ⊆ Γ from fun x hx ↦ hx.1)).ncard_image
   have c1 := Set.ncard_inter_add_ncard_sdiff_eq_ncard Nr G hNfin
   have c2 := Set.ncard_inter_add_ncard_sdiff_eq_ncard G Nr hGfin
   rw [inter_comm] at c2

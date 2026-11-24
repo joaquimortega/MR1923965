@@ -92,7 +92,7 @@ theorem translate_lower_bound_aux (hE : TheoremE) {E : ℂ → ℂ}
   have h2 : heNormSq E (fun z ↦ g (z - t)) ≤
       ENNReal.ofReal (Real.pi / c1) * sampleSum (phaseLevel φ α) (fun z ↦ g (z - t)) := by
     rw [hTE.1 _ hHE, sampleSum, ← ENNReal.tsum_mul_left]
-    exact ENNReal.tsum_le_tsum fun x ↦ mul_le_mul' (orthWeight_le hc1 hc1le x) le_rfl
+    exact tsum_le_tsum fun x ↦ mul_le_mul' (orthWeight_le hc1 hc1le x) le_rfl
   have h3 := h1.trans h2
   have h4 : ENNReal.ofReal (Real.pi / c1) * sampleSum (phaseLevel φ α) (fun z ↦ g (z - t)) ≤
       ENNReal.ofReal (Real.pi / c1) * ε₀ := mul_le_mul' le_rfl hcon.le

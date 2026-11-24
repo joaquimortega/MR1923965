@@ -111,7 +111,7 @@ theorem pw_complete (hPW : PaleyWienerThm) {f : ℕ → ℂ → ℂ} (hf : ∀ n
     filter_upwards [Filter.eventually_ge_atTop N] with n hn
     have := (hN n hn).2
     unfold pwNormSq at this ⊢
-    simpa [enorm_sub_rev] using this
+    simpa [eNorm_sub_rev] using this
 
 /-- **Normal families.** A norm-bounded sequence in `PW` has a subsequence converging locally
 uniformly to some `g ∈ PW`, and `‖g‖² ≤ liminf ‖f_n‖²` (even `≤ lim ‖f_{φ n}‖²` along the

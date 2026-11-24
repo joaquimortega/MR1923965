@@ -76,7 +76,7 @@ theorem enorm_sq_le_lintegral_ball {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (hr : 0 < r) :
     ‖f c‖ₑ ^ 2 ≤ ENNReal.ofReal (1 / (Real.pi * r ^ 2)) * ∫⁻ z in ball c r, ‖f z‖ₑ ^ 2 := by
   set h : ℂ → ℝ≥0∞ := fun z ↦ ‖f z‖ₑ ^ 2 with hh
-  have hhm : Measurable h := (hf.continuous.measurable.enorm).pow_const 2
+  have hhm : Measurable h := (hf.continuous.measurable.eNorm).pow_const 2
   set F : ℂ → ℝ≥0∞ := (ball (0 : ℂ) r).indicator (fun z ↦ h (c + z)) with hF
   have hFm : Measurable F := (hhm.comp (measurable_const.add measurable_id)).indicator measurableSet_ball
   -- Step A
@@ -186,7 +186,7 @@ theorem lintegral_strip_le (hPW : PaleyWienerThm) {f : ℂ → ℂ} (hf : MemPW 
   have hS : MeasurableSet S :=
     measurableSet_lt (continuous_abs.comp Complex.continuous_im).measurable measurable_const
   set G : ℂ → ℝ≥0∞ := fun z ↦ ‖f z‖ₑ ^ 2 with hG
-  have hGm : Measurable G := (hf.1.continuous.measurable.enorm).pow_const 2
+  have hGm : Measurable G := (hf.1.continuous.measurable.eNorm).pow_const 2
   have hm : Measurable (fun p : ℝ × ℝ ↦ S.indicator G (Complex.measurableEquivRealProd.symm p)) :=
     (hGm.indicator hS).comp Complex.measurableEquivRealProd.symm.measurable
   rw [← lintegral_indicator hS,
@@ -242,14 +242,14 @@ assembly). -/
 theorem sampleSum_mono {Λ₁ Λ₂ : Set ℝ} (h : Λ₁ ⊆ Λ₂) (f : ℂ → ℂ) :
     sampleSum Λ₁ f ≤ sampleSum Λ₂ f := by
   rw [sampleSum_eq_tsum_indicator, sampleSum_eq_tsum_indicator]
-  exact ENNReal.tsum_le_tsum fun x ↦ Set.indicator_le_indicator_of_subset h (by intro; positivity) x
+  exact tsum_le_tsum fun x ↦ Set.indicator_le_indicator_of_subset h (by intro; positivity) x
 
 /-- Subadditivity of the sampling sum (used for `Λ_α = Λ' ∪ Λ''`, p. 796). -/
 theorem sampleSum_union_le (Λ₁ Λ₂ : Set ℝ) (f : ℂ → ℂ) :
     sampleSum (Λ₁ ∪ Λ₂) f ≤ sampleSum Λ₁ f + sampleSum Λ₂ f := by
   rw [sampleSum_eq_tsum_indicator, sampleSum_eq_tsum_indicator, sampleSum_eq_tsum_indicator,
-    ← ENNReal.tsum_add]
-  refine ENNReal.tsum_le_tsum fun x ↦ ?_
+    ← tsum_add]
+  refine tsum_le_tsum fun x ↦ ?_
   by_cases h1 : x ∈ Λ₁ <;> by_cases h2 : x ∈ Λ₂ <;> simp [Set.indicator, h1, h2]
 
 /-- The core packing argument: a `δ`-separated set whose `δ/2`-discs all lie in a region `T`. -/
@@ -259,7 +259,7 @@ theorem sampleSum_le_lintegral {δ : ℝ} (hδ : 0 < δ) {Λ : Set ℝ} (hΛ : I
     sampleSum Λ f ≤ ENNReal.ofReal (1 / (Real.pi * (δ / 2) ^ 2)) * ∫⁻ z in T, ‖f z‖ₑ ^ 2 := by
   have hr : 0 < δ / 2 := by positivity
   unfold sampleSum
-  rw [ENNReal.tsum_eq_iSup_sum]
+  rw [tsum_eq_iSup_sum]
   refine iSup_le fun s ↦ ?_
   have hdisj : (↑s : Set Λ).PairwiseDisjoint (fun x : Λ ↦ ball (((x : ℝ)) : ℂ) (δ / 2)) := by
     intro x _ y _ hxy
@@ -318,7 +318,7 @@ theorem tendsto_strip_tail (hPW : PaleyWienerThm) {f : ℂ → ℂ} (hf : MemPW 
   have hSm : MeasurableSet S :=
     measurableSet_lt (continuous_abs.comp Complex.continuous_im).measurable measurable_const
   set G : ℂ → ℝ≥0∞ := fun z ↦ ‖f z‖ₑ ^ 2 with hG
-  have hGm : Measurable G := (hf.1.continuous.measurable.enorm).pow_const 2
+  have hGm : Measurable G := (hf.1.continuous.measurable.eNorm).pow_const 2
   have hAm : ∀ R : ℝ, MeasurableSet {z : ℂ | R ≤ |z.re|} := fun R ↦
     measurableSet_le measurable_const (continuous_abs.comp Complex.continuous_re).measurable
   have heq : ∀ R : ℝ, ∫⁻ z in {z : ℂ | |z.im| < r ∧ R ≤ |z.re|}, G z =

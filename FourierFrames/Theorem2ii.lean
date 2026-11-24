@@ -1009,11 +1009,12 @@ theorem sampleSum_testFn_le {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi ψ) (h0 : 
       exact_mod_cast this
     have : testFn a₁ a₂ ((x : ℝ) : ℂ) = 0 := by
       rw [hxk]; exact testFn_eq_zero_of_nonpos (by linarith) h₂ k hk0
-    simp only [hφ, this, enorm_zero]
+    simp only [hφ, this, eNorm_zero]
     norm_num
   -- region 1
   have T1 : ∑' l : ↑(Λ ∩ Ioo 0 (2 * a₁ + 3)), φ l ≤ N * ENNReal.ofReal ((J₀ + 1 : ℕ) * (4 * K)) := by
-    refine cells (inter_subset_left) (fun l hl ↦ le_of_lt hl.2.1)
+    refine cells (inter_subset_left)
+      (fun l (hl : l ∈ Λ ∩ Ioo 0 (2 * a₁ + 3)) ↦ le_of_lt hl.2.1)
       (fun j ↦ if j ∈ Finset.range (J₀ + 1) then ENNReal.ofReal (4 * K) else 0) _ ?_ ?_
     · intro l hl
       have hmem : ⌊l⌋₊ ∈ Finset.range (J₀ + 1) := by
@@ -1110,10 +1111,10 @@ theorem sampleSum_testFn_le {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi ψ) (h0 : 
       ∑' l : ↑(Λ ∩ Iic 0), φ l + ∑' l : ↑(Λ ∩ Ioo 0 (2 * a₁ + 3)), φ l +
       ∑' l : ↑(Λ ∩ Icc (2 * a₁ + 3) (a₂ - 3)), φ l + ∑' l : ↑(Λ ∩ Ioi (a₂ - 3)), φ l := by
     unfold sampleSum
-    refine (ENNReal.tsum_mono_subtype φ hcover).trans ?_
-    refine (ENNReal.tsum_union_le φ _ _).trans (add_le_add ?_ le_rfl)
-    refine (ENNReal.tsum_union_le φ _ _).trans (add_le_add ?_ le_rfl)
-    exact ENNReal.tsum_union_le φ _ _
+    refine (tsum_mono_subtype φ hcover).trans ?_
+    refine (tsum_union_le φ _ _).trans (add_le_add ?_ le_rfl)
+    refine (tsum_union_le φ _ _).trans (add_le_add ?_ le_rfl)
+    exact tsum_union_le φ _ _
   have hL : 1 ≤ Real.log (a₂ / a₁) := by
     rw [Real.le_log_iff_exp_le (by positivity), le_div_iff₀ ha₁]
     have := Real.exp_one_lt_d9

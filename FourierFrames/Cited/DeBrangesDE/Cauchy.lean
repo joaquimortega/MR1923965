@@ -146,7 +146,7 @@ theorem IsH2Cont.exists_side_seq {F : ℂ → ℂ} (hF : IsH2Cont F) {Y : ℝ} :
     hF.continuousOn.measurable_piecewise continuousOn_const
       (isClosed_le continuous_const Complex.continuous_im).measurableSet
   set g : ℂ → ℝ≥0∞ := fun z ↦ ‖F' z‖ₑ ^ 2 with hg
-  have hgm : Measurable g := hm.enorm.pow_const 2
+  have hgm : Measurable g := hm.eNorm.pow_const 2
   have hgF : ∀ (x y : ℝ), 0 ≤ y → g ((x : ℂ) + (y : ℂ) * I) = ‖F ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2 := by
     intro x y hy
     simp only [hg, hF']
@@ -202,11 +202,11 @@ theorem integral_eq_integral_line_of_sides {G : ℂ → ℂ} {Y : ℝ} (hY : 0 <
       linear_combination hr
     rw [hDn]
     calc _ ≤ ‖I • (∫ y in (0 : ℝ)..Y, G (((-R n : ℝ) : ℂ) + (y : ℂ) * I))‖ₑ +
-          ‖I • (∫ y in (0 : ℝ)..Y, G ((R n : ℂ) + (y : ℂ) * I))‖ₑ := enorm_sub_le
+          ‖I • (∫ y in (0 : ℝ)..Y, G ((R n : ℂ) + (y : ℂ) * I))‖ₑ := eNorm_sub_le
       _ = ‖∫ y in (0 : ℝ)..Y, G (((-R n : ℝ) : ℂ) + (y : ℂ) * I)‖ₑ +
           ‖∫ y in (0 : ℝ)..Y, G ((R n : ℂ) + (y : ℂ) * I)‖ₑ := by
         have hI : ‖(I : ℂ)‖ₑ = 1 := by rw [← ofReal_norm, Complex.norm_I, ENNReal.ofReal_one]
-        rw [enorm_smul, enorm_smul, hI, one_mul, one_mul]
+        rw [eNorm_smul, eNorm_smul, hI, one_mul, one_mul]
       _ ≤ (∫⁻ y in Ioc (0 : ℝ) Y, ‖G (((-R n : ℝ) : ℂ) + (y : ℂ) * I)‖ₑ) +
           ∫⁻ y in Ioc (0 : ℝ) Y, ‖G ((R n : ℂ) + (y : ℂ) * I)‖ₑ :=
         add_le_add (enorm_intervalIntegral_le hY.le) (enorm_intervalIntegral_le hY.le)
@@ -214,7 +214,7 @@ theorem integral_eq_integral_line_of_sides {G : ℂ → ℂ} {Y : ℝ} (hY : 0 <
         rw [add_comm]
         exact le_lintegral_add _ _
   have h0lim : Tendsto D atTop (𝓝 0) := by
-    rw [tendsto_zero_iff_enorm_tendsto_zero]
+    rw [tendsto_zero_iff_eNorm_tendsto_zero]
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hside
       (fun n ↦ zero_le) hbound
   exact sub_eq_zero.mp (tendsto_nhds_unique hlim h0lim)
@@ -796,7 +796,7 @@ theorem IsH2Cont.lintegral_line_le {F : ℂ → ℂ} (hF : IsH2Cont F) {y : ℝ}
   have hPm : Measurable fun p : ℝ × ℝ ↦ ENNReal.ofReal (P p.1 p.2) :=
     ENNReal.measurable_ofReal.comp (by fun_prop)
   have hFm : Measurable fun t : ℝ ↦ ‖F (t : ℂ)‖ₑ :=
-    (hF.continuousOn.comp_continuous Complex.continuous_ofReal (fun t ↦ by simp)).measurable.enorm
+    (hF.continuousOn.comp_continuous Complex.continuous_ofReal (fun t ↦ by simp)).measurable.eNorm
   have hint : ∀ x, ∫⁻ t, ENNReal.ofReal (P x t) = 1 := fun x ↦ lintegral_poissonKernel x hy
   have hint' : ∀ t, ∫⁻ x, ENNReal.ofReal (P x t) = 1 := by
     intro t
@@ -815,8 +815,8 @@ theorem IsH2Cont.lintegral_line_le {F : ℂ → ℂ} (hF : IsH2Cont F) {y : ℝ}
     rw [hre, him] at hpo
     have h1 : ‖F ((x : ℂ) + (y : ℂ) * I)‖ₑ ≤ ∫⁻ t, ENNReal.ofReal (P x t) * ‖F (t : ℂ)‖ₑ := by
       rw [hpo]
-      refine (enorm_integral_le_lintegral_enorm _).trans (le_of_eq (lintegral_congr fun t ↦ ?_))
-      rw [enorm_mul, ← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+      refine (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq (lintegral_congr fun t ↦ ?_))
+      rw [eNorm_mul, ← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
     have h2 := sq_lintegral_mul_le (hPm.comp (measurable_const.prodMk measurable_id)) hFm (hint x)
     exact (pow_le_pow_left₀ zero_le h1 2).trans h2
   have hm2 : Measurable fun p : ℝ × ℝ ↦ ENNReal.ofReal (P p.1 p.2) * ‖F (p.2 : ℂ)‖ₑ ^ 2 :=
