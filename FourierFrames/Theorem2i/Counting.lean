@@ -35,7 +35,7 @@ theorem one_le_M (h : RegData ψ t C M) : 1 ≤ M := by
   have hs := h.sum_le (t 1) h1
   have hmem : (1 : ℕ) ∈ {n : ℕ | 1 ≤ n ∧ t 1 / 2 < t n ∧ t n < 2 * t 1} :=
     ⟨le_rfl, by linarith, by linarith⟩
-  have h2 := le_trans (ENNReal.le_tsum (f := fun n : {n : ℕ | 1 ≤ n ∧ t 1 / 2 < t n ∧
+  have h2 := le_trans (le_tsum (f := fun n : {n : ℕ | 1 ≤ n ∧ t 1 / 2 < t n ∧
       t n < 2 * t 1} => ENNReal.ofReal ((t n - t (n - 1)) ^ 2 /
         ((t 1 - t n) ^ 2 + (t n - t (n - 1)) ^ 2))) ⟨1, hmem⟩) hs
   have h3 : (t 1 - t 0) ^ 2 / ((t 1 - t 1) ^ 2 + (t 1 - t 0) ^ 2) = 1 := by
@@ -60,7 +60,7 @@ theorem finset_sum_le (h : RegData ψ t C M) {x : ℝ} (hx : 0 < x) (F : Finset 
       exact (Finset.sum_subtype_of_mem (p := fun n => n ∈ S) (fun n => ENNReal.ofReal (g n))
         (fun n hn => hF n hn)).symm
     rw [e]
-    refine le_trans (ENNReal.sum_le_tsum (f := fun s : S => ENNReal.ofReal (g s.1)) _) ?_
+    refine le_trans (sum_le_tsum (f := fun s : S => ENNReal.ofReal (g s.1)) _) ?_
     exact hs
   exact (ENNReal.ofReal_le_ofReal_iff (by linarith)).mp hsub
 

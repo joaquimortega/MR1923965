@@ -235,7 +235,7 @@ theorem sum_w_le {t : ℕ → ℝ} {M : ℝ}
     simp [hW]
   rw [e1]
   have h1 : ∑ k ∈ G.subtype p, ENNReal.ofReal (W k.1) ≤ ENNReal.ofReal M :=
-    (ENNReal.sum_le_tsum _).trans (hsum x hx)
+    (sum_le_tsum _).trans (hsum x hx)
   rw [Finset.sum_subtype_of_mem (fun k => ENNReal.ofReal (W k)) hGp,
     ← ENNReal.ofReal_sum_of_nonneg (fun k _ => hWn k)] at h1
   have h2 : ENNReal.ofReal (∑ k ∈ G, W k) ≤ ENNReal.ofReal (max M 0) :=

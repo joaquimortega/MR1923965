@@ -69,7 +69,9 @@ theorem RegData.finset_sum_far_im_le (h : RegData ψ t C M) {z : ℂ} {k : ℝ} 
   have hPnn : ∀ s, 0 ≤ P s := fun s => by simp only [hP]; positivity
   have hPc : Continuous P := by
     simp only [hP]
-    refine Continuous.div continuous_const (by fun_prop) fun s => by positivity
+    have hden : Continuous fun s : ℝ ↦ (s - z.re) ^ 2 + z.im ^ 2 := by fun_prop
+    have hne : ∀ s : ℝ, (s - z.re) ^ 2 + z.im ^ 2 ≠ 0 := fun s => by positivity
+    exact continuous_const.div hden hne
   have hterm : ∀ n ∈ F, cellLen t n * z.im / ‖z - (rCentre ψ t n : ℂ)‖ ^ 2 ≤
       81 / 64 * ∫ s in cell t n, P s := by
     intro n hn

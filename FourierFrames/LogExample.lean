@@ -1921,7 +1921,7 @@ theorem eq_zero_of_pwNormSq_eq_zero {f : ℂ → ℂ} (hf : MemPW f) (h : pwNorm
     ∀ z, f z = 0 := by
   have hcont : Continuous (fun x : ℝ ↦ f x) := hf.1.continuous.comp Complex.continuous_ofReal
   have hmeas : Measurable (fun x : ℝ ↦ ‖f x‖ₑ ^ 2) := by
-    exact hcont.measurable.enorm.pow_const 2
+    exact hcont.measurable.eNorm.pow_const 2
   have h1 := (lintegral_eq_zero_iff hmeas).1 h
   have h2 : (fun x : ℝ ↦ f x) =ᵐ[volume] (fun _ ↦ (0 : ℂ)) := by
     filter_upwards [h1] with x hx
@@ -1986,8 +1986,8 @@ theorem sampling_cis_of_zero_set (hPW : PaleyWienerThm) (hE : TheoremE) {E : ℂ
     intro f hf
     rw [hnorm f (hEPW.1 f |>.2 hf), sampleSum, ← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left]
     constructor
-    · exact ENNReal.tsum_le_tsum fun γ ↦ by gcongr; exact (hw _).1
-    · exact ENNReal.tsum_le_tsum fun γ ↦ by gcongr; exact (hw _).2
+    · exact tsum_le_tsum fun γ ↦ by gcongr; exact (hw _).1
+    · exact tsum_le_tsum fun γ ↦ by gcongr; exact (hw _).2
   refine ⟨⟨c1 / wu, C1 / wl, by positivity, fun f hf ↦ ⟨?_, ?_⟩⟩, ?_⟩
   · have h1 := (hnE f hf).1
     have h2 := (hsumle f hf).2
@@ -2006,7 +2006,7 @@ theorem sampling_cis_of_zero_set (hPW : PaleyWienerThm) (hE : TheoremE) {E : ℂ
   · intro a ha
     have hfin : ∑' γ : ↑(phaseLevel φ (Real.pi / 2)), orthWeight E γ * ‖a γ‖ₑ ^ 2 < ∞ := by
       calc _ ≤ ∑' γ : ↑(phaseLevel φ (Real.pi / 2)), (wu : ℝ≥0∞) * ‖a γ‖ₑ ^ 2 :=
-            ENNReal.tsum_le_tsum fun γ ↦ by gcongr; exact (hw _).2
+            tsum_le_tsum fun γ ↦ by gcongr; exact (hw _).2
         _ = wu * ∑' γ : ↑(phaseLevel φ (Real.pi / 2)), ‖a γ‖ₑ ^ 2 := ENNReal.tsum_mul_left
         _ < ∞ := ENNReal.mul_lt_top ENNReal.coe_lt_top ha
     obtain ⟨f, hf, hfa⟩ := hinterp a hfin
@@ -2015,7 +2015,7 @@ theorem sampling_cis_of_zero_set (hPW : PaleyWienerThm) (hE : TheoremE) {E : ℂ
     have hd : MemPW (f - g) := ((hEPW.1 f).1 hf).sub hg
     have hz : sampleSum (phaseLevel φ (Real.pi / 2)) (f - g) = 0 := by
       unfold sampleSum
-      refine ENNReal.tsum_eq_zero.2 fun γ ↦ ?_
+      refine tsum_eq_zero_iff.2 fun γ ↦ ?_
       have := hfa γ γ.2
       have h2 := hga γ γ.2
       simp [this, h2]

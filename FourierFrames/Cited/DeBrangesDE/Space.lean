@@ -74,7 +74,7 @@ theorem heNormSq_fstar (f : ℂ → ℂ) : heNormSq E (fstar f) = heNormSq E f :
   funext t
   have : ‖fstar f t / E t‖ = ‖f t / E t‖ := by
     rw [fstar_ofReal, norm_div, norm_div, Complex.norm_conj]
-  rw [← enorm_norm, this, enorm_norm]
+  rw [← eNorm_norm, this, eNorm_norm]
 
 /-! ## 4.2 The sesquilinear form -/
 
@@ -199,15 +199,15 @@ theorem norm_heInner_sq_le {f g : ℂ → ℂ} (hf : MemHE E f) (hg : MemHE E g)
   have hmg := measurable_div_real hE hg.1
   have h1 : ‖heInner E f g‖ₑ ≤ ∫⁻ t : ℝ, ‖f t / E t‖ₑ * ‖g t / E t‖ₑ := by
     unfold heInner
-    refine (enorm_integral_le_lintegral_enorm _).trans (le_of_eq ?_)
+    refine (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq ?_)
     refine lintegral_congr fun t ↦ ?_
-    rw [← enorm_norm, ← enorm_mul, ← enorm_norm (f t / E t * (g t / E t))]
+    rw [← eNorm_norm, ← eNorm_mul, ← eNorm_norm (f t / E t * (g t / E t))]
     congr 1
     rw [norm_div, norm_mul, Complex.norm_conj, Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg (by positivity), norm_mul, norm_div, norm_div]
     ring
   have h2 := ENNReal.lintegral_mul_le_Lp_mul_Lq volume Real.HolderConjugate.two_two
-    hmf.enorm.aemeasurable hmg.enorm.aemeasurable
+    hmf.eNorm.aemeasurable hmg.eNorm.aemeasurable
   simp only [Pi.mul_apply] at h2
   have h3 : ‖heInner E f g‖ₑ ^ 2 ≤ heNormSq E f * heNormSq E g := by
     have := ENNReal.pow_le_pow_left (n := 2) (h1.trans h2)
@@ -302,11 +302,11 @@ theorem lintegral_enorm_sq_le_of_tendsto {α : Type*} [MeasurableSpace α] {μ :
     ∫⁻ x, ‖g x‖ₑ ^ 2 ∂μ ≤ C := by
   have hpt : ∀ x, Filter.liminf (fun m ↦ ‖G m x‖ₑ ^ 2) atTop = ‖g x‖ₑ ^ 2 := fun x ↦
     (((ENNReal.continuous_pow 2).tendsto _).comp
-      ((continuous_enorm.tendsto _).comp (hlim x))).liminf_eq
+      ((continuous_eNorm.tendsto _).comp (hlim x))).liminf_eq
   calc ∫⁻ x, ‖g x‖ₑ ^ 2 ∂μ = ∫⁻ x, Filter.liminf (fun m ↦ ‖G m x‖ₑ ^ 2) atTop ∂μ := by
         simp_rw [hpt]
     _ ≤ Filter.liminf (fun m ↦ ∫⁻ x, ‖G m x‖ₑ ^ 2 ∂μ) atTop :=
-        lintegral_liminf_le fun m ↦ ((hG m).enorm).pow_const 2
+        lintegral_liminf_le fun m ↦ ((hG m).eNorm).pow_const 2
     _ ≤ C := Filter.liminf_le_of_frequently_le' hC.frequently
 
 include hE h0 in
@@ -395,10 +395,10 @@ theorem memHE_of_cauchy (f : ℕ → ℂ → ℂ) (hf : ∀ n, MemHE E (f n))
       ENNReal.mul_ne_top (by norm_num) ENNReal.ofReal_ne_top⟩
   have hbound : ∀ n ≥ N1, heNormSq E (f n) ≤ B := by
     intro n hn
-    have hm1 := (measurable_div_real hE (hf N1).1).enorm.pow_const 2
+    have hm1 := (measurable_div_real hE (hf N1).1).eNorm.pow_const 2
     have hm2 : Measurable fun t : ℝ ↦ ‖(f n t - f N1 t) / E t‖ₑ ^ 2 :=
       (measurable_div_real hE (f := fun z ↦ f n z - f N1 z)
-        ((hf n).1.sub (hf N1).1)).enorm.pow_const 2
+        ((hf n).1.sub (hf N1).1)).eNorm.pow_const 2
     calc heNormSq E (f n)
         ≤ ∫⁻ t : ℝ, (2 * ‖f N1 t / E t‖ₑ ^ 2 + 2 * ‖(f n t - f N1 t) / E t‖ₑ ^ 2) := by
           refine lintegral_mono fun t ↦ ?_

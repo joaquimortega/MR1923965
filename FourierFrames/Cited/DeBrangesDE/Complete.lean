@@ -50,7 +50,7 @@ theorem heNormSq_sub_comm (f g : ℂ → ℂ) :
   unfold heNormSq
   refine lintegral_congr fun t ↦ ?_
   show ‖(f t - g t) / E t‖ₑ ^ 2 = ‖(g t - f t) / E t‖ₑ ^ 2
-  rw [← neg_sub, neg_div, enorm_neg]
+  rw [← neg_sub, neg_div, eNorm_neg]
 
 /-- For `F n ⊆ F m`: `‖s_{F m} - s_{F n}‖² = Σ_{F m \ F n} wt |a|²`. -/
 theorem heNormSq_partialSum_sub (D : DBData E φ) (a : ℝ → ℂ) {F G : Finset (phaseLevel φ α)}
@@ -162,8 +162,12 @@ theorem exists_series_limit (D : DBData E φ) {a : ℝ → ℂ}
     obtain ⟨n₀, hn₀⟩ := hex ⟨γ, hγ⟩
     have h1 : ∀ᶠ n in atTop, s n γ = a γ := by
       filter_upwards [eventually_ge_atTop n₀] with n hn
-      exact partialSum_level D a (hF hn hn₀)
-    exact tendsto_nhds_unique (hpt γ) (tendsto_const_nhds.congr' (h1.mono fun n h ↦ h.symm))
+      have h4 : (⟨γ, hγ⟩ : phaseLevel φ α) ∈ F n := hF hn hn₀
+      have h5 := partialSum_level D a h4
+      exact h5
+    have h2 : Filter.Tendsto (fun n ↦ s n γ) atTop (nhds (a γ)) :=
+      tendsto_const_nhds.congr' (h1.mono fun n h ↦ h.symm)
+    exact tendsto_nhds_unique (hpt γ) h2
   · -- norm
     have h1 := hinner g hg
     have hval : ∀ γ : phaseLevel φ α, conj (a γ) * (wt E γ : ℂ) * g γ =
