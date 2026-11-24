@@ -99,7 +99,6 @@ lemma lambda_cell_count {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi ψ) {B : ℝ} 
     (hj : ∀ x ∈ F, j ≤ x ∧ x < j + 1) : F.card ≤ ⌊1 + B⌋₊ + 1 := by
   have hmap : ∀ x ∈ F, ⌊(x - j) * (1 + B)⌋₊ ∈ Finset.range (⌊1 + B⌋₊ + 1) := by
     intro x hx
-    have h1 := (hj x hx).1
     have h2 := (hj x hx).2
     rw [Finset.mem_range, Nat.lt_succ_iff]
     exact Nat.floor_le_floor (by nlinarith)
@@ -129,7 +128,6 @@ lemma harm_sum_le {x₀ : ℝ} (hx₀ : 0 < x₀) (n : ℕ) :
   | zero => simp
   | succ n ih =>
     rw [Finset.sum_range_succ]
-    have hp : 0 < x₀ + n := by positivity
     have h1 : 1 / (x₀ + ((n + 1 : ℕ) : ℝ)) ≤ Real.log ((x₀ + ((n + 1 : ℕ) : ℝ)) / (x₀ + n)) := by
       have := Real.one_sub_inv_le_log_of_pos (show 0 < (x₀ + ((n + 1 : ℕ) : ℝ)) / (x₀ + n) by
         positivity)
@@ -207,7 +205,7 @@ lemma sumH_tail (J : Finset ℕ) (J₁ : ℕ) (g : ℕ → ℝ) (hg : ∀ j, 0 �
     (hT : ∀ M, ∑ j ∈ Finset.Ico J₁ M, g j ≤ T) :
     ∑ j ∈ J, (if J₁ ≤ j then ENNReal.ofReal (g j) else 0) ≤ ENNReal.ofReal T := by
   classical
-  set M := J.sup id + 1 with hM
+  set M := J.sup id + 1
   have hsub : J.filter (fun j ↦ J₁ ≤ j) ⊆ Finset.Ico J₁ M := by
     intro j hj
     rw [Finset.mem_filter] at hj

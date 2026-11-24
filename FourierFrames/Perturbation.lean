@@ -43,7 +43,8 @@ theorem IsSeparated.isClosed {Λ : Set ℝ} (h : IsSeparated Λ) : IsClosed Λ :
   by_contra hxΛ
   obtain ⟨a, ha, hax⟩ := Metric.mem_closure_iff.mp hx (δ / 2) (by positivity)
   have hr : 0 < dist x a := dist_pos.mpr (fun h ↦ hxΛ (h ▸ ha))
-  obtain ⟨b, hb, hbx⟩ := Metric.mem_closure_iff.mp hx (min (δ / 2) (dist x a)) (lt_min (by positivity) hr)
+  obtain ⟨b, hb, hbx⟩ :=
+    Metric.mem_closure_iff.mp hx (min (δ / 2) (dist x a)) (lt_min (by positivity) hr)
   have hba : b ≠ a := by
     rintro rfl
     exact absurd hbx (not_lt.mpr (min_le_right _ _))
@@ -134,7 +135,7 @@ theorem exists_lower_of_normalized {Λ : Set ℝ}
   by_cases h0 : pwNormSq f = 0
   · simp [h0]
   have htop := pwNormSq_ne_top hf
-  set N := pwNormSq f with hN
+  set N := pwNormSq f
   have hNr : 0 < N.toReal := ENNReal.toReal_pos h0 htop
   set c : ℂ := (((Real.sqrt N.toReal)⁻¹ : ℝ) : ℂ) with hc
   have hc2 : ‖c‖ₑ ^ 2 * N = 1 := by
@@ -146,7 +147,8 @@ theorem exists_lower_of_normalized {Λ : Set ℝ}
       rw [inv_pow, Real.sq_sqrt hNr.le]
     rw [this]
     have e := ENNReal.ofReal_toReal htop
-    calc ENNReal.ofReal N.toReal⁻¹ * N = ENNReal.ofReal N.toReal⁻¹ * ENNReal.ofReal N.toReal := by rw [e]
+    calc ENNReal.ofReal N.toReal⁻¹ * N
+        = ENNReal.ofReal N.toReal⁻¹ * ENNReal.ofReal N.toReal := by rw [e]
       _ = 1 := by
         rw [← ENNReal.ofReal_mul (by positivity), inv_mul_cancel₀ hNr.ne', ENNReal.ofReal_one]
   have hcf : MemPW (fun z ↦ c * f z) := hf.const_mul c
@@ -159,23 +161,70 @@ theorem exists_lower_of_normalized {Λ : Set ℝ}
 
 
 
-/-- **Replacing one point.**  If `Γ` is a separated sampling set, `a ∈ Γ` and `b ∉ Γ`, then
-`(Γ \ {a}) ∪ {b}` is a (separated) sampling set. -/
+/-- If `g ∈ PW` vanishes on `(Γ \ {a}) ∪ {b}`, where `Γ` is sampling, `b ∉ Γ`, then `g = 0`. -/
+private theorem eq_zero_of_replace_vanishing {Γ : Set ℝ} {A B : ℝ≥0} (hA : 0 < A)
+    (hAB : ∀ f : ℂ → ℂ, MemPW f → A * pwNormSq f ≤ sampleSum Γ f ∧ sampleSum Γ f ≤ B * pwNormSq f)
+    {a b : ℝ} (hb : b ∉ Γ) {g : ℂ → ℂ} (hg : MemPW g)
+    (hpt : ∀ p : ℝ, p ∈ (insert b (Γ \ {a}) : Set ℝ) → g p = 0) : ∀ z, g z = 0 := by
+  have hbΓ' : b ∈ (insert b (Γ \ {a}) : Set ℝ) := Or.inl rfl
+  have hsub : Γ \ {a} ⊆ (insert b (Γ \ {a}) : Set ℝ) := fun x hx ↦ Or.inr hx
+  have hh : MemPW (fun z ↦ dslope g (b : ℂ) z * (z - (a : ℂ))) :=
+    hg.mul_div_sub (by simpa using hpt b hbΓ') (a : ℂ)
+  have hvan : ∀ x ∈ Γ, (fun z ↦ dslope g (b : ℂ) z * (z - (a : ℂ))) (x : ℂ) = 0 := by
+    intro x hx
+    by_cases hxa : x = a
+    · simp [hxa]
+    · have hxΓ' : x ∈ (insert b (Γ \ {a}) : Set ℝ) := hsub ⟨hx, hxa⟩
+      have hxb : (x : ℂ) ≠ (b : ℂ) := by
+        intro h; exact hb (by have := Complex.ofReal_injective h; rwa [this] at hx)
+      simp only
+      rw [dslope_of_ne _ hxb, slope_def_field, hpt x hxΓ', hpt b hbΓ']
+      simp
+  have h0 : sampleSum Γ (fun z ↦ dslope g (b : ℂ) z * (z - (a : ℂ))) = 0 :=
+    sampleSum_eq_zero_of_forall hvan
+  have h1 := (hAB _ hh).1
+  rw [h0] at h1
+  have h2 : pwNormSq (fun z ↦ dslope g (b : ℂ) z * (z - (a : ℂ))) = 0 := by
+    have : (A : ℝ≥0∞) ≠ 0 := by exact_mod_cast hA.ne'
+    simpa [this] using h1
+  have h3 := hh.eq_zero_of_pwNormSq_eq_zero h2
+  have hz : ∀ z : ℂ, z ≠ (a : ℂ) → g z = 0 := by
+    intro z hz
+    by_cases hzb : z = (b : ℂ)
+    · rw [hzb]; simpa using hpt b hbΓ'
+    · have := congrFun h3 z
+      simp only [Pi.zero_apply] at this
+      rw [dslope_of_ne _ hzb, slope_def_field] at this
+      have hza : z - (a : ℂ) ≠ 0 := sub_ne_zero.mpr hz
+      have hzb' : z - (b : ℂ) ≠ 0 := sub_ne_zero.mpr hzb
+      have hgb : g (b : ℂ) = 0 := by simpa using hpt b hbΓ'
+      rw [hgb] at this
+      simpa [hza, hzb'] using this
+  intro z
+  by_cases hza : z = (a : ℂ)
+  · have h1 : Tendsto g (𝓝[≠] (a : ℂ)) (𝓝 (g (a : ℂ))) :=
+      (hg.1.continuous.tendsto _).mono_left nhdsWithin_le_nhds
+    have h2 : Tendsto g (𝓝[≠] (a : ℂ)) (𝓝 0) :=
+      tendsto_const_nhds.congr' (eventually_nhdsWithin_of_forall fun w hw ↦ (hz w hw).symm)
+    rw [hza]; exact tendsto_nhds_unique h1 h2
+  · exact hz z hza
+
+/-- **Replacing one point.**  If `Γ` is a separated sampling set and `b ∉ Γ` (`a` any point),
+then `(Γ \ {a}) ∪ {b}` is a (separated) sampling set. -/
 theorem isSampling_replace_point (hPW : PaleyWienerThm) {Γ : Set ℝ} (hsep : IsSeparated Γ)
-    (hs : IsSampling Γ) {a b : ℝ} (ha : a ∈ Γ) (hb : b ∉ Γ) :
+    (hs : IsSampling Γ) {a b : ℝ} (hb : b ∉ Γ) :
     IsSampling (insert b (Γ \ {a})) := by
   obtain ⟨A, B, hA, hAB⟩ := hs
-  set Γ' := (Insert.insert b (Γ \ {a}) : Set ℝ) with hΓ'
+  set Γ' := (Insert.insert b (Γ \ {a}) : Set ℝ)
   have hsep' : IsSeparated Γ' := by
     obtain ⟨δ, hδ, hδs⟩ := hsep
     exact (IsSeparated.insert ⟨δ, hδ, IsSepBy.mono (hδs : IsSepBy δ Γ) le_rfl sdiff_subset⟩
       (fun h ↦ hb h.1))
   obtain ⟨δ', hδ', hs'⟩ := hsep'
   obtain ⟨C, hC⟩ := plancherelPolya hPW hδ'
-  have hba : b ≠ a := fun h ↦ hb (h ▸ ha)
   have hsub : Γ \ {a} ⊆ Γ' := fun x hx ↦ Or.inr hx
-  have hbΓ' : b ∈ Γ' := Or.inl rfl
-  have hlow : ∃ A' : ℝ≥0, 0 < A' ∧ ∀ f : ℂ → ℂ, MemPW f → (A' : ℝ≥0∞) * pwNormSq f ≤ sampleSum Γ' f := by
+  have hlow : ∃ A' : ℝ≥0, 0 < A' ∧ ∀ f : ℂ → ℂ, MemPW f →
+      (A' : ℝ≥0∞) * pwNormSq f ≤ sampleSum Γ' f := by
     apply exists_lower_of_normalized
     by_contra hcon
     push Not at hcon
@@ -197,57 +246,21 @@ theorem isSampling_replace_point (hPW : PaleyWienerThm) {Γ : Set ℝ} (hsep : I
       intro p hp
       have h1 : Tendsto (fun n ↦ ‖f (φ n) (p : ℂ)‖ₑ ^ 2) atTop (𝓝 (‖g p‖ₑ ^ 2)) :=
         ((ENNReal.continuous_pow 2).tendsto _).comp
-          ((continuous_eNorm.tendsto _).comp ((TendstoLocallyUniformly.tendstoLocallyUniformlyOn hlu (s := univ)).tendsto_at (mem_univ (p : ℂ))))
+          ((continuous_eNorm.tendsto _).comp
+            ((TendstoLocallyUniformly.tendstoLocallyUniformlyOn hlu
+              (s := univ)).tendsto_at (mem_univ (p : ℂ))))
       have h2 : Tendsto (fun n ↦ ‖f (φ n) (p : ℂ)‖ₑ ^ 2) atTop (𝓝 0) :=
         tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hT' (fun n ↦ bot_le)
           (fun n ↦ enorm_sq_le_sampleSum _ hp)
       have := tendsto_nhds_unique h1 h2
       simpa using this
-    have hg0 : ∀ z, g z = 0 := by
-      have hh : MemPW (fun z ↦ dslope g (b : ℂ) z * (z - (a : ℂ))) :=
-        hg.mul_div_sub (by simpa using hpt b hbΓ') (a : ℂ)
-      have hvan : ∀ x ∈ Γ, (fun z ↦ dslope g (b : ℂ) z * (z - (a : ℂ))) (x : ℂ) = 0 := by
-        intro x hx
-        by_cases hxa : x = a
-        · simp [hxa]
-        · have hxΓ' : x ∈ Γ' := hsub ⟨hx, hxa⟩
-          have hxb : (x : ℂ) ≠ (b : ℂ) := by
-            intro h; exact hb (by have := Complex.ofReal_injective h; rwa [this] at hx)
-          simp only
-          rw [dslope_of_ne _ hxb, slope_def_field, hpt x hxΓ', hpt b hbΓ']
-          simp
-      have h0 : sampleSum Γ (fun z ↦ dslope g (b : ℂ) z * (z - (a : ℂ))) = 0 :=
-        sampleSum_eq_zero_of_forall hvan
-      have h1 := (hAB _ hh).1
-      rw [h0] at h1
-      have h2 : pwNormSq (fun z ↦ dslope g (b : ℂ) z * (z - (a : ℂ))) = 0 := by
-        have : (A : ℝ≥0∞) ≠ 0 := by exact_mod_cast hA.ne'
-        simpa [this] using h1
-      have h3 := hh.eq_zero_of_pwNormSq_eq_zero h2
-      have hz : ∀ z : ℂ, z ≠ (a : ℂ) → g z = 0 := by
-        intro z hz
-        by_cases hzb : z = (b : ℂ)
-        · rw [hzb]; simpa using hpt b hbΓ'
-        · have := congrFun h3 z
-          simp only [Pi.zero_apply] at this
-          rw [dslope_of_ne _ hzb, slope_def_field] at this
-          have hza : z - (a : ℂ) ≠ 0 := sub_ne_zero.mpr hz
-          have hzb' : z - (b : ℂ) ≠ 0 := sub_ne_zero.mpr hzb
-          have hgb : g (b : ℂ) = 0 := by simpa using hpt b hbΓ'
-          rw [hgb] at this
-          simpa [hza, hzb'] using this
-      intro z
-      by_cases hza : z = (a : ℂ)
-      · have h1 : Tendsto g (𝓝[≠] (a : ℂ)) (𝓝 (g (a : ℂ))) :=
-          (hg.1.continuous.tendsto _).mono_left nhdsWithin_le_nhds
-        have h2 : Tendsto g (𝓝[≠] (a : ℂ)) (𝓝 0) :=
-          tendsto_const_nhds.congr' (eventually_nhdsWithin_of_forall fun w hw ↦ (hz w hw).symm)
-        rw [hza]; exact tendsto_nhds_unique h1 h2
-      · exact hz z hza
+    have hg0 : ∀ z, g z = 0 := eq_zero_of_replace_vanishing hA hAB hb hg hpt
     have hTa : Tendsto (fun n : ℕ ↦ ‖f (φ n) (a : ℂ)‖ₑ ^ 2) atTop (𝓝 0) := by
       have h1 : Tendsto (fun n ↦ ‖f (φ n) (a : ℂ)‖ₑ ^ 2) atTop (𝓝 (‖g a‖ₑ ^ 2)) :=
         ((ENNReal.continuous_pow 2).tendsto _).comp
-          ((continuous_eNorm.tendsto _).comp ((TendstoLocallyUniformly.tendstoLocallyUniformlyOn hlu (s := univ)).tendsto_at (mem_univ (a : ℂ))))
+          ((continuous_eNorm.tendsto _).comp
+            ((TendstoLocallyUniformly.tendstoLocallyUniformlyOn hlu
+              (s := univ)).tendsto_at (mem_univ (a : ℂ))))
       simpa [hg0] using h1
     have hsum := hT'.add hTa
     rw [add_zero] at hsum
@@ -282,7 +295,7 @@ theorem isSampling_of_replace_finite (hPW : PaleyWienerThm) {Γ Γ' : Set ℝ}
   intro n
   induction n with
   | zero =>
-    intro Γ hsep hs hD hD' h1 h2
+    intro Γ _ hs hD hD' h1 h2
     rw [Set.ncard_eq_zero hD] at h1
     rw [Set.ncard_eq_zero hD'] at h2
     have : Γ = Γ' := Set.Subset.antisymm (Set.sdiff_eq_empty.mp h1)
@@ -292,7 +305,7 @@ theorem isSampling_of_replace_finite (hPW : PaleyWienerThm) {Γ Γ' : Set ℝ}
     intro Γ hsep hs hD hD' h1 h2
     obtain ⟨a, haΓ, haΓ'⟩ := Set.nonempty_of_ncard_ne_zero (s := Γ \ Γ') (by omega)
     obtain ⟨b, hbΓ', hbΓ⟩ := Set.nonempty_of_ncard_ne_zero (s := Γ' \ Γ) (by omega)
-    have hΓ₁ := isSampling_replace_point hPW hsep hs haΓ hbΓ
+    have hΓ₁ := isSampling_replace_point hPW hsep hs (a := a) hbΓ
     have hsep₁ : IsSeparated (Insert.insert b (Γ \ {a}) : Set ℝ) := by
       obtain ⟨δ, hδ, hδs⟩ := hsep
       exact IsSeparated.insert ⟨δ, hδ, IsSepBy.mono (hδs : IsSepBy δ Γ) le_rfl sdiff_subset⟩
@@ -343,6 +356,39 @@ theorem isSeparated_image_far {Γ : Set ℝ} {η : ℝ} (hη : 0 < η) (hΓ : Is
           gcongr; exact abs_sub _ _
   linarith
 
+/-- Finite replacement: `(Nr ∪ M)` sampling, `Nr` finite and replaced by the same number of points
+`G` disjoint from `M` gives `M ∪ G` sampling. -/
+private theorem isSampling_union_of_replace (hPW : PaleyWienerThm) {Nr M G : Set ℝ}
+    (hNfin : Nr.Finite) (hGfin : G.Finite) (hsepΓ₁ : IsSeparated (Nr ∪ M))
+    (hS₁ : IsSampling (Nr ∪ M)) (hNM : ∀ x ∈ Nr, x ∉ M) (hGM' : ∀ x ∈ G, x ∉ M)
+    (hGc : G.ncard = Nr.ncard) : IsSampling (M ∪ G) := by
+  have e1 : (Nr ∪ M) \ (M ∪ G) = Nr \ G := by
+    ext x
+    simp only [Set.mem_sdiff, mem_union]
+    constructor
+    · rintro ⟨hx | hx, hx'⟩
+      · exact ⟨hx, fun h ↦ hx' (Or.inr h)⟩
+      · exact absurd (Or.inl hx) hx'
+    · rintro ⟨hx, hx'⟩
+      exact ⟨Or.inl hx, fun h ↦ h.elim (hNM x hx) hx'⟩
+  have e2 : (M ∪ G) \ (Nr ∪ M) = G \ Nr := by
+    ext x
+    simp only [Set.mem_sdiff, mem_union]
+    constructor
+    · rintro ⟨hx | hx, hx'⟩
+      · exact absurd (Or.inr hx) hx'
+      · exact ⟨hx, fun h ↦ hx' (Or.inl h)⟩
+    · rintro ⟨hx, hx'⟩
+      exact ⟨Or.inr hx, fun h ↦ h.elim hx' (hGM' x hx)⟩
+  have c1 := Set.ncard_inter_add_ncard_sdiff_eq_ncard Nr G hNfin
+  have c2 := Set.ncard_inter_add_ncard_sdiff_eq_ncard G Nr hGfin
+  rw [inter_comm] at c2
+  refine isSampling_of_replace_finite hPW hsepΓ₁ hS₁ ?_ ?_ ?_
+  · rw [e1]; exact hNfin.sdiff
+  · rw [e2]; exact hGfin.sdiff
+  · rw [e1, e2]; omega
+
+
 /-- **Perturbation lemma** (p. 800; Duffin–Schaeffer + finite modification). -/
 theorem IsSampling.of_perturbation (hPW : PaleyWienerThm) (hDS : DSPerturbation) {Γ : Set ℝ}
     (hsep : IsSeparated Γ) (hs : IsSampling Γ) {δ : ℝ → ℝ}
@@ -370,7 +416,7 @@ theorem IsSampling.of_perturbation (hPW : PaleyWienerThm) (hDS : DSPerturbation)
     · rintro (h | h) <;> exact h.1
   set δ₁ : ℝ → ℝ := fun x ↦ if |x| < R then 0 else δ x with hδ₁
   set M : Set ℝ := T '' Fr with hM
-  set G : Set ℝ := T '' Nr with hG
+  set G : Set ℝ := T '' Nr
   have hNF : ∀ x ∈ Nr, ∀ y ∈ Fr, x ≠ T y := by
     intro x hx y hy hxy
     have h1 : |y - x| ≤ η / 4 := by
@@ -396,7 +442,9 @@ theorem IsSampling.of_perturbation (hPW : PaleyWienerThm) (hDS : DSPerturbation)
     congr 1
     · ext x; simp only [mem_image]
       constructor
-      · rintro ⟨y, hy, rfl⟩; simp [hδ₁, hy.2]; exact hy
+      · rintro ⟨y, hy, rfl⟩
+        have h' : δ₁ y = 0 := by simp [hδ₁, hy.2]
+        simpa [h'] using hy
       · intro hx; exact ⟨x, hx, by simp [hδ₁, hx.2]⟩
     · ext x; simp only [hM, mem_image]
       constructor
@@ -419,39 +467,13 @@ theorem IsSampling.of_perturbation (hPW : PaleyWienerThm) (hDS : DSPerturbation)
   have hsepΓ₁ : IsSeparated (Nr ∪ M) := by
     rw [union_comm]; exact IsSeparated.union_finite hMsep hNfin
   have hGfin : G.Finite := hNfin.image T
-  have hsepΓ' : IsSeparated (M ∪ G) := IsSeparated.union_finite hMsep hGfin
   have hNM : ∀ x ∈ Nr, x ∉ M := by
     rintro x hx ⟨y, hy, hxy⟩
     exact hNF x hx y hy hxy.symm
   have hGM' : ∀ x ∈ G, x ∉ M := by
     rintro _ ⟨x, hx, rfl⟩ ⟨y, hy, hxy⟩
     exact hGM x hx y hy hxy.symm
-  have e1 : (Nr ∪ M) \ (M ∪ G) = Nr \ G := by
-    ext x
-    simp only [Set.mem_sdiff, mem_union]
-    constructor
-    · rintro ⟨hx | hx, hx'⟩
-      · exact ⟨hx, fun h ↦ hx' (Or.inr h)⟩
-      · exact absurd (Or.inl hx) hx'
-    · rintro ⟨hx, hx'⟩
-      exact ⟨Or.inl hx, fun h ↦ h.elim (hNM x hx) hx'⟩
-  have e2 : (M ∪ G) \ (Nr ∪ M) = G \ Nr := by
-    ext x
-    simp only [Set.mem_sdiff, mem_union]
-    constructor
-    · rintro ⟨hx | hx, hx'⟩
-      · exact absurd (Or.inr hx) hx'
-      · exact ⟨hx, fun h ↦ hx' (Or.inl h)⟩
-    · rintro ⟨hx, hx'⟩
-      exact ⟨Or.inr hx, fun h ↦ h.elim hx' (hGM' x hx)⟩
   have hGc : G.ncard = Nr.ncard := (hinj.mono (show Nr ⊆ Γ from fun x hx ↦ hx.1)).ncard_image
-  have c1 := Set.ncard_inter_add_ncard_sdiff_eq_ncard Nr G hNfin
-  have c2 := Set.ncard_inter_add_ncard_sdiff_eq_ncard G Nr hGfin
-  rw [inter_comm] at c2
-  refine isSampling_of_replace_finite hPW hsepΓ₁ hS₁ ?_ ?_ ?_
-  · rw [e1]; exact hNfin.sdiff
-  · rw [e2]; exact hGfin.sdiff
-  · rw [e1, e2]; omega
-
+  exact isSampling_union_of_replace hPW hNfin hGfin hsepΓ₁ hS₁ hNM hGM' hGc
 
 end FF

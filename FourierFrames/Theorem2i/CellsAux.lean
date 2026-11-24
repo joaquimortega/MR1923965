@@ -60,7 +60,8 @@ theorem logsub_intervalIntegrable (z : ℂ) (R : ℝ) :
       conv_lhs => rw [hz']
       rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, Real.log_abs]
     rw [e]
-    have := (intervalIntegral.intervalIntegrable_log' (a := 0 - z.re) (b := R - z.re)).comp_sub_right
+    have := (intervalIntegral.intervalIntegrable_log' (a := 0 - z.re)
+      (b := R - z.re)).comp_sub_right
       z.re
     simpa using this
   · apply Continuous.intervalIntegrable
@@ -68,8 +69,7 @@ theorem logsub_intervalIntegrable (z : ℂ) (R : ℝ) :
     intro s h0
     have := (norm_eq_zero.1 h0)
     have := congrArg Complex.im this
-    simp at this
-    exact hz this
+    exact hz (by simpa using this)
 
 theorem log_one_sub_div_integrableOn (z : ℂ) {R : ℝ} (hR : 0 ≤ R) :
     IntegrableOn (fun s : ℝ => Real.log ‖1 - z / (s : ℂ)‖) (Ioc 0 R) := by
@@ -112,11 +112,11 @@ theorem RegData.integrableOn_linPart (h : RegData ψ t C M) (z : ℂ) {R : ℝ} 
       (1 - (Icc (-1 : ℝ) 1).indicator 1 s) * (z / s).re * deriv ψ s).aestronglyMeasurable
   · filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
     by_cases h1 : s ≤ 1
-    · have : s ∈ Icc (-1 : ℝ) 1 := ⟨by linarith [hs.1], h1⟩
-      simp [this]
-      positivity
+    · have h0 : (1 - (Icc (-1 : ℝ) 1).indicator (1 : ℝ → ℝ) s) = 0 := by
+        rw [indicator_of_mem (show s ∈ Icc (-1 : ℝ) 1 from ⟨by linarith [hs.1], h1⟩)]; simp
+      rw [h0, zero_mul, zero_mul, norm_zero]
+      exact mul_nonneg (norm_nonneg _) hB0
     · have : s ∉ Icc (-1 : ℝ) 1 := fun h' => h1 h'.2
-      have hs1 : 1 < s := lt_of_not_ge h1
       simp only [this, not_false_eq_true, indicator_of_notMem, sub_zero, one_mul,
         Real.norm_eq_abs]
       rw [abs_mul]
@@ -128,9 +128,7 @@ theorem RegData.integrableOn_linPart (h : RegData ψ t C M) (z : ℂ) {R : ℝ} 
 
 theorem RegData.integrableOn_upsiInt_Ioc (h : RegData ψ t C M) (z : ℂ) {R : ℝ} (hR : 0 ≤ R) :
     IntegrableOn (upsiInt ψ z) (Ioc 0 R) := by
-  obtain ⟨B, hB0, hB⟩ := h.exists_bound_deriv
-  have hD : IntegrableOn (deriv ψ) (Ioc 0 R) :=
-    (h.continuous_deriv.continuousOn.integrableOn_Icc).mono_set Ioc_subset_Icc_self
+  obtain ⟨B, _, hB⟩ := h.exists_bound_deriv
   have h1 : IntegrableOn (fun s : ℝ => Real.log ‖1 - z / (s : ℂ)‖ * deriv ψ s) (Ioc 0 R) :=
     (log_one_sub_div_integrableOn z hR).mul_bdd h.continuous_deriv.aestronglyMeasurable
       (c := B) (Filter.Eventually.of_forall fun s => by simpa using hB s)
@@ -141,8 +139,8 @@ theorem RegData.integrableOn_upsiInt_Ioc (h : RegData ψ t C M) (z : ℂ) {R : �
 /-- Tail estimate. -/
 theorem RegData.integrableOn_upsiInt_Ioi (h : RegData ψ t C M) (z : ℂ) :
     IntegrableOn (upsiInt ψ z) (Ioi (max 1 (2 * ‖z‖))) := by
-  obtain ⟨B, hB0, hB⟩ := h.exists_bound_deriv
-  set S := max 1 (2 * ‖z‖) with hS
+  obtain ⟨B, _, hB⟩ := h.exists_bound_deriv
+  set S := max 1 (2 * ‖z‖)
   have hS1 : 1 ≤ S := le_max_left _ _
   have hS2 : 2 * ‖z‖ ≤ S := le_max_right _ _
   have hint : IntegrableOn (fun s : ℝ => (‖z‖ ^ 2 * B) * s ^ (-2 : ℝ)) (Ioi S) :=
@@ -174,7 +172,7 @@ theorem RegData.integrableOn_upsiInt_Ioi (h : RegData ψ t C M) (z : ℂ) :
 
 theorem RegData.integrable_upsiInt (h : RegData ψ t C M) (z : ℂ) :
     Integrable (upsiInt ψ z) := by
-  set S := max 1 (2 * ‖z‖) with hS
+  set S := max 1 (2 * ‖z‖)
   have hS0 : 0 ≤ S := le_trans zero_le_one (le_max_left _ _)
   have h1 := h.integrableOn_upsiInt_Ioc z hS0
   have h2 := h.integrableOn_upsiInt_Ioi z

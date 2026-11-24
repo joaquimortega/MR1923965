@@ -109,7 +109,7 @@ theorem generating_cell_bounds (g : Grid Γ) (d : CardinalData Γ) :
     lt_min (mul_pos hc hε) hc, lt_of_lt_of_le hC (le_max_right _ _), ?_⟩
   intro k x hx
   have hs := hbd k x hx ε (by rw [abs_of_pos hε])
-  have ht := hbd k x hx 0 (by simp; exact hε.le)
+  have ht := hbd k x hx 0 (by simp only [abs_zero]; exact hε.le)
   simp only [Complex.ofReal_zero, zero_mul, add_zero] at ht
   have hnlo : ε ≤ ‖(x : ℂ)+(ε : ℂ)*I-(g.point k : ℂ)‖ := by
     simpa [abs_of_pos hε] using
@@ -118,11 +118,12 @@ theorem generating_cell_bounds (g : Grid Γ) (d : CardinalData Γ) :
     calc
       _ = ‖((x-g.point k : ℝ) : ℂ)+(ε : ℂ)*I‖ := by congr 1; push_cast; ring
       _ ≤ ‖((x-g.point k : ℝ) : ℂ)‖+‖(ε : ℂ)*I‖ := norm_add_le _ _
-      _ = |x-g.point k|+ε := by simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one, abs_of_pos hε]
+      _ = |x-g.point k|+ε := by
+          simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one,
+          abs_of_pos hε]
       _ ≤ R := by dsimp [R]; linarith [g.abs_sub_center_le hx]
   have hDs := norm_nonneg (deriv d.G (g.point k : ℂ))
   have hd := norm_nonneg ((x : ℂ)+(ε : ℂ)*I-(g.point k : ℂ))
-  have hx0 := abs_nonneg (x-g.point k)
   constructor
   · rw [d.toGeneratingData.norm_generating_eq (g.point_mem k)]
     constructor
@@ -132,7 +133,9 @@ theorem generating_cell_bounds (g : Grid Γ) (d : CardinalData Γ) :
         _ = ‖deriv d.G (g.point k : ℂ)‖*ε*c := by ring
         _ ≤ _ := mul_le_mul (mul_le_mul_of_nonneg_left hnlo hDs) hs.1 hc.le (mul_nonneg hDs hd)
     · calc
-        _ ≤ ‖deriv d.G (g.point k : ℂ)‖*R*C := mul_le_mul (mul_le_mul_of_nonneg_left hnhi hDs) hs.2 (norm_nonneg _) (mul_nonneg hDs hR.le)
+        _ ≤ ‖deriv d.G (g.point k : ℂ)‖*R*C :=
+            mul_le_mul (mul_le_mul_of_nonneg_left hnhi hDs) hs.2 (norm_nonneg _)
+            (mul_nonneg hDs hR.le)
         _ = C*R*‖deriv d.G (g.point k : ℂ)‖ := by ring
         _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_left _ _) hDs
   · rw [d.toGeneratingData.norm_generating_eq (g.point_mem k)]

@@ -18,7 +18,8 @@ Main results `theoremD_holds : TheoremD` and `theoremE_holds : TheoremE`.  See
 * `Cited/DeBrangesDE/Space.lean` — `H(E)` as a Hilbert space (Cauchy–Schwarz, evaluation bound,
   completeness),
 * `Cited/DeBrangesDE/EntireHerglotz.lean` — an entire Pick function is linear,
-* `Cited/DeBrangesDE/Orthogonal.lean` — the system `{K(γ,·)}`, Bessel, the entire function `h = D/S`,
+* `Cited/DeBrangesDE/Orthogonal.lean` — the system `{K(γ,·)}`, Bessel, the entire function `h =
+D/S`,
 * `Cited/DeBrangesDE/Complete.lean` — completeness of the system and Theorem E.
 
 The two assembly proofs below are complete; the subfiles are proved (nothing is left unproved).

@@ -32,7 +32,6 @@ lemma disk_reflected_identity {u w : ℂ} (hu : ‖u‖ = 1) (hw : ‖w‖ < 1)
     (v p : ℂ) :
     w * ((v-p)/(u-w)) = v * (1-w*conj u)⁻¹ - p * (1-w*conj u)⁻¹ - v + p := by
   have huc : u * conj u = 1 := by rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hu]; norm_num
-  have hu0 : u ≠ 0 := by intro h; simp [h] at hu
   have huw : u-w ≠ 0 := by
     intro h
     have := congrArg norm (sub_eq_zero.mp h)

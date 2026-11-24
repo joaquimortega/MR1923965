@@ -85,7 +85,8 @@ theorem no_exponential_defect {Γ : Set ℝ} (hcis : IsCompleteInterpolating Γ)
     rw [hqz]
   have hhardy : IsH2Upper (fun z ↦ Complex.exp (I*Real.pi*z)*f z) := by
     have hmult := hO.mul_bounded
-      (((differentiable_id.const_mul (a : ℂ)).add_const (b : ℂ)).const_mul I |>.cexp |>.mul hsin).differentiableOn
+      (((differentiable_id.const_mul (a : ℂ)).add_const (b : ℂ)).const_mul I |>.cexp |>.mul
+          hsin).differentiableOn
       (fun z hz ↦ norm_exp_sin_le_one hτ.le hτa hz.le)
     apply hmult.congr
     intro z hz
@@ -95,7 +96,7 @@ theorem no_exponential_defect {Γ : Set ℝ} (hcis : IsCompleteInterpolating Γ)
   let E : ℂ → ℂ := fun z ↦ Complex.exp (-I*Real.pi*z)
   have hdiv : IsH2Upper (fun z ↦ f z / E z) := by
     apply hhardy.congr
-    intro z hz
+    intro z _
     dsimp [E]
     rw [div_eq_mul_inv, ← Complex.exp_neg]
     have he : -(-I*Real.pi*z) = I*Real.pi*z := by ring
@@ -104,7 +105,7 @@ theorem no_exponential_defect {Γ : Set ℝ} (hcis : IsCompleteInterpolating Γ)
   have hcomp : ∀ z : ℂ, 0 ≤ z.im →
       (1 : ℝ)*Real.exp (Real.pi*z.im) ≤ ‖E z‖ ∧
       ‖E z‖ ≤ (1 : ℝ)*Real.exp (Real.pi*z.im) := by
-    intro z hz
+    intro z _
     have he : ‖E z‖ = Real.exp (Real.pi*z.im) := by
       dsimp [E]
       rw [Complex.norm_exp]
@@ -118,11 +119,12 @@ theorem no_exponential_defect {Γ : Set ℝ} (hcis : IsCompleteInterpolating Γ)
     · subst x
       simp [f]
     · simp [f, hzeros x hx he]
-  obtain ⟨f₀, hf₀, huniq⟩ := hcis (fun _ ↦ 0) (by simp)
+  obtain ⟨f₀, _, huniq⟩ := hcis (fun _ ↦ 0) (by simp)
   have heq : f = (fun _ ↦ 0) := (huniq f ⟨hpw, hzero⟩).trans
     (huniq _ ⟨memPW_zero, by simp⟩).symm
   have hsder : HasDerivAt (fun z : ℂ ↦ Complex.sin ((τ : ℂ)*(z-(γ : ℂ)))) (τ : ℂ) (γ : ℂ) := by
-    simpa only [Function.comp_def, id_eq, sub_self, mul_zero, Complex.cos_zero, one_mul, mul_one] using (Complex.hasDerivAt_sin ((τ : ℂ)*((γ : ℂ)-(γ : ℂ)))).comp (γ : ℂ)
+    simpa only [Function.comp_def, id_eq, sub_self, mul_zero, Complex.cos_zero, one_mul,
+        mul_one] using (Complex.hasDerivAt_sin ((τ : ℂ)*((γ : ℂ)-(γ : ℂ)))).comp (γ : ℂ)
       (((hasDerivAt_id (γ : ℂ)).sub_const (γ : ℂ)).const_mul (τ : ℂ))
   have hd := ((hq (γ : ℂ)).hasDerivAt.mul hsder).deriv
   change deriv f (γ : ℂ) = _ at hd

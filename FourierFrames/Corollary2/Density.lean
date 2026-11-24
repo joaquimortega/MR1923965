@@ -18,7 +18,8 @@ noncomputable section
 
 namespace FF
 
-theorem weighted_cesaro {ρ u : ℝ → ℝ} (hρ0 : ∀ t, 0 ≤ ρ t) (hρ : ∀ R : ℝ, IntegrableOn ρ (Icc (-R) R))
+theorem weighted_cesaro {ρ u : ℝ → ℝ} (hρ0 : ∀ t, 0 ≤ ρ t)
+    (hρ : ∀ R : ℝ, IntegrableOn ρ (Icc (-R) R))
     (hum : Measurable u) {B : ℝ} (hB : ∀ t, |u t| ≤ B)
     (hu0 : Tendsto u (cocompact ℝ) (𝓝 0))
     (hP : Tendsto (fun R : ℝ ↦ ∫ t in Icc (-R) R, ρ t) atTop atTop) :
@@ -36,10 +37,9 @@ theorem weighted_cesaro {ρ u : ℝ → ℝ} (hρ0 : ∀ t, 0 ≤ ρ t) (hρ : �
     simpa using ht
   obtain ⟨K, hK, hKs⟩ := Filter.mem_cocompact.mp h1
   obtain ⟨X, hX⟩ := hK.isBounded.subset_closedBall 0
-  set Y : ℝ := |X| + 1 with hY
+  set Y : ℝ := |X| + 1
   have hY0 : 0 < Y := by positivity
-  set B₀ : ℝ := ∫ t in Icc (-Y) Y, ρ t * |u t| with hB₀
-  have hB₀0 : 0 ≤ B₀ := setIntegral_nonneg measurableSet_Icc fun t _ ↦ mul_nonneg (hρ0 t) (abs_nonneg _)
+  set B₀ : ℝ := ∫ t in Icc (-Y) Y, ρ t * |u t|
   have htail : ∀ t, Y ≤ |t| → |u t| < ε / 2 := by
     intro t ht
     have : t ∉ K := fun h ↦ by
@@ -47,11 +47,11 @@ theorem weighted_cesaro {ρ u : ℝ → ℝ} (hρ0 : ∀ t, 0 ≤ ρ t) (hρ : �
       simp only [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs] at this
       linarith [le_abs_self X, abs_nonneg X]
     exact hKs this
-  obtain ⟨R₀, hR₀⟩ := eventually_atTop.mp (hP.eventually (eventually_gt_atTop (max 1 (2 * B₀ / ε + 1))))
+  obtain ⟨R₀, hR₀⟩ :=
+    eventually_atTop.mp (hP.eventually (eventually_gt_atTop (max 1 (2 * B₀ / ε + 1))))
   refine ⟨max R₀ Y, fun R hR ↦ ?_⟩
-  have hRX : Y ≤ R := (le_max_right _ _).trans hR
   have hPR := hR₀ R ((le_max_left _ _).trans hR)
-  set P := ∫ t in Icc (-R) R, ρ t with hPdef
+  set P := ∫ t in Icc (-R) R, ρ t
   have hP1 : 1 < P := lt_of_le_of_lt (le_max_left _ _) hPR
   have hP2 : 2 * B₀ / ε + 1 < P := lt_of_le_of_lt (le_max_right _ _) hPR
   have hPpos : 0 < P := by linarith
@@ -72,13 +72,16 @@ theorem weighted_cesaro {ρ u : ℝ → ℝ} (hρ0 : ∀ t, 0 ≤ ρ t) (hρ : �
         have := htail t this
         nlinarith [hρ0 t]
     have hI1 : IntegrableOn (fun t ↦ ρ t * |u t|) (Icc (-Y) Y) := by
-      exact IntegrableOn.congr_fun (f := fun t ↦ ‖ρ t * u t‖) (hintu Y).norm (fun t _ ↦ by simp [abs_of_nonneg (hρ0 t)]) measurableSet_Icc
-    have hI2 : IntegrableOn (fun t ↦ (Icc (-Y) Y).indicator (fun t ↦ ρ t * |u t|) t) (Icc (-R) R) :=
+      exact IntegrableOn.congr_fun (f := fun t ↦ ‖ρ t * u t‖) (hintu Y).norm
+        (fun t _ ↦ by simp [abs_of_nonneg (hρ0 t)]) measurableSet_Icc
+    have hI2 : IntegrableOn (fun t ↦ (Icc (-Y) Y).indicator (fun t ↦ ρ t * |u t|) t)
+        (Icc (-R) R) :=
       ((integrable_indicator_iff measurableSet_Icc).mpr hI1).integrableOn
     calc ∫ t in Icc (-R) R, |ρ t * u t|
         ≤ ∫ t in Icc (-R) R, (ε / 2 * ρ t + (Icc (-Y) Y).indicator (fun t ↦ ρ t * |u t|) t) := by
           refine setIntegral_mono_on ?_ ?_ measurableSet_Icc fun t _ ↦ hpt t
-          · exact IntegrableOn.congr_fun (f := fun t ↦ ‖ρ t * u t‖) (hintu R).norm (fun t _ ↦ by simp) measurableSet_Icc
+          · exact IntegrableOn.congr_fun (f := fun t ↦ ‖ρ t * u t‖) (hintu R).norm
+              (fun t _ ↦ by simp) measurableSet_Icc
           · exact ((hint R).const_mul _).add hI2
       _ = ε / 2 * P + ∫ t in Icc (-R) R, (Icc (-Y) Y).indicator (fun t ↦ ρ t * |u t|) t := by
           rw [integral_add ((hint R).const_mul _) hI2, integral_const_mul]
@@ -86,8 +89,10 @@ theorem weighted_cesaro {ρ u : ℝ → ℝ} (hρ0 : ∀ t, 0 ≤ ρ t) (hρ : �
           gcongr
           calc ∫ t in Icc (-R) R, (Icc (-Y) Y).indicator (fun t ↦ ρ t * |u t|) t
               ≤ ∫ t, (Icc (-Y) Y).indicator (fun t ↦ ρ t * |u t|) t := by
-                refine setIntegral_le_integral ((integrable_indicator_iff measurableSet_Icc).mpr hI1) ?_
-                exact Eventually.of_forall fun t ↦ indicator_nonneg (fun t _ ↦ mul_nonneg (hρ0 t) (abs_nonneg _)) t
+                refine setIntegral_le_integral
+                  ((integrable_indicator_iff measurableSet_Icc).mpr hI1) ?_
+                exact Eventually.of_forall fun t ↦
+                  indicator_nonneg (fun t _ ↦ mul_nonneg (hρ0 t) (abs_nonneg _)) t
             _ = B₀ := integral_indicator measurableSet_Icc
   rw [Real.dist_eq, sub_zero, abs_div, abs_of_pos hPpos, div_lt_iff₀ hPpos]
   have : 2 * B₀ / ε < P - 1 := by linarith
@@ -126,7 +131,8 @@ theorem measurable_chi : Measurable chi := by
 theorem measurable_sig : Measurable sig := by
   unfold sig
   refine Measurable.ite (measurableSet_lt measurable_const measurable_id) measurable_const ?_
-  exact Measurable.ite (measurableSet_lt measurable_id measurable_const) measurable_const measurable_const
+  exact Measurable.ite (measurableSet_lt measurable_id measurable_const) measurable_const
+    measurable_const
 
 theorem measurable_rho : Measurable rho := by
   unfold rho
@@ -153,7 +159,6 @@ theorem rho_le_one (t : ℝ) : rho t ≤ 1 := by
 
 theorem rho_of_one_lt {t : ℝ} (ht : 1 < t) : rho t = t⁻¹ := by
   unfold rho
-  have h1 : ¬ |t| ≤ 1 := by rw [abs_of_pos (by linarith)]; linarith
   simp [chi_eq, abs_of_pos (show 0 < t by linarith), ht.not_ge]
 
 theorem integrableOn_of_abs_le {f : ℝ → ℝ} (hf : Measurable f) {B : ℝ} (hB : ∀ t, |f t| ≤ B)
@@ -236,7 +241,8 @@ theorem pw_identity (c s : ℝ) (w : ℝ → ℝ) (t : ℝ) :
       rw [abs_of_pos this]; unfold sig; simp only [h1, ↓reduceIte]; field_simp
     · have : t < 0 := by linarith
       have h2 : t < -1 := by linarith
-      rw [abs_of_neg this]; unfold sig; simp only [show ¬ (1 < t) by linarith, h2, ↓reduceIte]; field_simp
+      rw [abs_of_neg this]; unfold sig
+      simp only [show ¬ (1 < t) by linarith, h2, ↓reduceIte]; field_simp
 
 theorem integral_modDens_sub_zero {w : ℝ → ℝ} (hw : Continuous w) {R c s : ℝ} (hR : 0 < R)
     (hc : (c - 1) * (2 * R) = ∫ t in Icc (-R) R, w t) :
@@ -271,7 +277,8 @@ theorem integral_modDens_moment {w : ℝ → ℝ} (hw : Continuous w) {B : ℝ} 
     (hs : s * (∫ t in Icc (-R) R, rho t) = (∫ t in Icc (-R) R, rho t * (sig t * w t)) - β) :
     ∫ t, chi t * ((modDens w R c s t - (1 + w t)) / t) = -β := by
   have key : ∀ t, chi t * ((modDens w R c s t - (1 + w t)) / t) =
-      (Icc (-R) R).indicator (fun t ↦ (c - 1) * (chi t / t) + s * rho t - rho t * (sig t * w t)) t := by
+      (Icc (-R) R).indicator
+        (fun t ↦ (c - 1) * (chi t / t) + s * rho t - rho t * (sig t * w t)) t := by
     intro t
     rw [modDens_sub]
     by_cases h : t ∈ Icc (-R) R
@@ -285,7 +292,7 @@ theorem integral_modDens_moment {w : ℝ → ℝ} (hw : Continuous w) {B : ℝ} 
   have i3 : IntegrableOn (fun t ↦ rho t * (sig t * w t)) (Icc (-R) R) := by
     refine integrableOn_of_abs_le (measurable_rho.mul (measurable_sig.mul hw.measurable)) (B := B)
       (fun t ↦ ?_) R
-    show |rho t * (sig t * w t)| ≤ B
+    change |rho t * (sig t * w t)| ≤ B
     rw [abs_mul, abs_mul, abs_of_nonneg (rho_nonneg t)]
     calc rho t * (|sig t| * |w t|) ≤ 1 * (1 * B) := by
           gcongr <;> first | exact rho_le_one t | exact abs_sig_le t | exact hB t
@@ -337,7 +344,8 @@ theorem integral_zero_of_mass_zero {h : ℝ → ℝ} (hh : Measurable h) {M R : 
       rw [setIntegral_congr_ae measurableSet_Ioc this]
       simp
     have h2 : ∫ t in x..(0 : ℝ), h t = ∫ t in (-R)..(0 : ℝ), h t := by
-      rw [← intervalIntegral.integral_add_adjacent_intervals (hii x (-R)) (hii (-R) 0), h1, zero_add]
+      rw [← intervalIntegral.integral_add_adjacent_intervals (hii x (-R)) (hii (-R) 0), h1,
+        zero_add]
     have h3 : ∫ t in (0 : ℝ)..x, h t = -∫ t in x..(0 : ℝ), h t := intervalIntegral.integral_symm _ _
     rw [h3, h2]
     linarith

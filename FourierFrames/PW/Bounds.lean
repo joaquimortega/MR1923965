@@ -85,7 +85,8 @@ theorem pwNormSq_translate_I (hPW : PaleyWienerThm) {f : ℂ → ℂ} (hf : MemP
     ∃ g : ℝ → ℂ, MemL2pi g ∧ f = pwFT g ∧
       pwNormSq f = ENNReal.ofReal (2 * Real.pi) * l2piSq g ∧
       pwNormSq (fun z ↦ f (z + y * I)) = ENNReal.ofReal (2 * Real.pi) *
-        ∫⁻ t in Set.Ioc (-Real.pi) Real.pi, ENNReal.ofReal (Real.exp (-(2 * y * t))) * ‖g t‖ₑ ^ 2 := by
+        ∫⁻ t in Set.Ioc (-Real.pi) Real.pi, ENNReal.ofReal (Real.exp (-(2 * y * t))) * ‖g t‖ₑ ^ 2 :=
+            by
   obtain ⟨g, hg, hfg, hn⟩ := exists_pwFT hPW hf
   refine ⟨g, hg, hfg, hn, ?_⟩
   obtain ⟨hgy, -⟩ := memL2pi_mul_exp hg y
@@ -129,7 +130,7 @@ theorem ofReal_exp_neg_le {y t : ℝ} (ht : t ∈ Set.Ioc (-Real.pi) Real.pi) :
 theorem pw_line_integral_le (hPW : PaleyWienerThm) {f : ℂ → ℂ} (hf : MemPW f) (y : ℝ) :
     ∫⁻ x : ℝ, ‖f ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2 ≤
       ENNReal.ofReal (Real.exp (2 * Real.pi * |y|)) * pwNormSq f := by
-  obtain ⟨g, hg, hfg, hn, hy⟩ := pwNormSq_translate_I hPW hf y
+  obtain ⟨g, _, _, hn, hy⟩ := pwNormSq_translate_I hPW hf y
   have : ∫⁻ x : ℝ, ‖f ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2 = pwNormSq (fun z ↦ f (z + y * I)) := rfl
   rw [this, hy, hn]
   calc ENNReal.ofReal (2 * Real.pi) *
@@ -163,8 +164,9 @@ theorem MemPW.lintegral_mul_exp_le (hPW : PaleyWienerThm) {f : ℂ → ℂ} (hf 
     (hy : 0 < y) :
     ∫⁻ x : ℝ, ‖f ((x : ℂ) + (y : ℂ) * I) * Complex.exp (I * Real.pi * ((x : ℂ) + (y : ℂ) * I))‖ₑ ^ 2
       ≤ pwNormSq f := by
-  obtain ⟨g, hg, hfg, hn, hyn⟩ := pwNormSq_translate_I hPW hf y
-  have h1 : ∀ x : ℝ, ‖f ((x : ℂ) + (y : ℂ) * I) * Complex.exp (I * Real.pi * ((x : ℂ) + (y : ℂ) * I))‖ₑ ^ 2
+  obtain ⟨g, _, _, hn, hyn⟩ := pwNormSq_translate_I hPW hf y
+  have h1 : ∀ x : ℝ,
+      ‖f ((x : ℂ) + (y : ℂ) * I) * Complex.exp (I * Real.pi * ((x : ℂ) + (y : ℂ) * I))‖ₑ ^ 2
       = ENNReal.ofReal (Real.exp (-(2 * Real.pi * y))) * ‖f ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2 := by
     intro x
     rw [enorm_sq_mul_exp_I_pi _ _ ]
@@ -195,7 +197,7 @@ theorem MemPW.isH2Upper_mul_exp (hPW : PaleyWienerThm) {f : ℂ → ℂ} (hf : M
 `1/π`; the constant is absolute). -/
 theorem pw_deriv_bound (hPW : PaleyWienerThm) {f : ℂ → ℂ} (hf : MemPW f) (x : ℝ) :
     ‖deriv f x‖ ^ 2 ≤ (Real.pi * Real.exp 1) ^ 2 * (pwNormSq f).toReal := by
-  set N := (pwNormSq f).toReal with hN
+  set N := (pwNormSq f).toReal
   have hN0 : 0 ≤ N := ENNReal.toReal_nonneg
   have hR : (0 : ℝ) < 1 / Real.pi := by positivity
   have hb : ‖deriv f (x : ℂ)‖ ≤ (Real.exp 1 * Real.sqrt N) / (1 / Real.pi) := by
@@ -257,7 +259,8 @@ theorem norm_pwBump_sq_le (x : ℝ) : ‖pwBump (x : ℂ)‖ ^ 2 ≤ 2 * (1 + x 
     have hx0 : x ≠ 0 := by intro h; rw [h] at hx; simp at hx; linarith
     have hw0 : w ≠ 0 := by
       rw [hw]
-      exact mul_ne_zero (by exact_mod_cast (by positivity : Real.pi / 2 ≠ 0)) (by exact_mod_cast hx0)
+      exact mul_ne_zero (by exact_mod_cast (by positivity : Real.pi / 2 ≠ 0)) (by
+          exact_mod_cast hx0)
     have h1 := OCS.norm_csinc_le_div hw0
     have him : w.im = 0 := by rw [hwr]; simp
     have hnorm : ‖w‖ = Real.pi / 2 * |x| := by
@@ -273,7 +276,8 @@ theorem norm_pwBump_sq_le (x : ℝ) : ‖pwBump (x : ℂ)‖ ^ 2 ≤ 2 * (1 + x 
       have : ‖OCS.csinc w‖ ^ 2 ≤ 1 := by nlinarith
       nlinarith [sq_nonneg ‖OCS.csinc w‖]
     have h5 : (1 / |x|) ^ 2 ≤ 2 * (1 + x ^ 2)⁻¹ := by
-      rw [div_pow, sq_abs, one_pow, ← div_eq_mul_inv, div_le_div_iff₀ (by positivity) (by positivity)]
+      rw [div_pow, sq_abs, one_pow, ← div_eq_mul_inv,
+          div_le_div_iff₀ (by positivity) (by positivity)]
       have : 1 < x ^ 2 := by nlinarith [sq_abs x]
       nlinarith
     linarith

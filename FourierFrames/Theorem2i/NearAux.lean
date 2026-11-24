@@ -26,9 +26,8 @@ theorem integrableOn_log_abs_sub (x a b : ℝ) :
     IntegrableOn (fun s : ℝ => Real.log |s - x|) (Ioc a b) :=
   (intervalIntegrable_log_abs_sub x a b).1
 
-theorem integral_log_ball (x : ℝ) {d : ℝ} (hd : 0 < d) :
+theorem integral_log_ball (x d : ℝ) :
     ∫ s in (x - d)..(x + d), (Real.log d - Real.log |s - x|) = 2 * d := by
-  have hab : x - d ≤ x + d := by linarith
   rw [integral_sub intervalIntegrable_const (intervalIntegrable_log_abs_sub x _ _)]
   simp only [intervalIntegral.integral_const, smul_eq_mul]
   have : ∫ s in (x - d)..(x + d), Real.log |s - x| = ∫ s in (x - d)..(x + d), Real.log (s - x) := by
@@ -55,7 +54,7 @@ theorem deficit_integral (x : ℝ) {d : ℝ} (hd : 0 < d) : ∫ s, deficit x d s
   unfold deficit
   rw [MeasureTheory.integral_indicator measurableSet_Ioo, ← integral_Ioc_eq_integral_Ioo,
     ← intervalIntegral.integral_of_le (by linarith)]
-  exact integral_log_ball x hd
+  exact integral_log_ball x d
 
 theorem deficit_nonneg (x : ℝ) {d : ℝ} (s : ℝ) (hs : s ≠ x) : 0 ≤ deficit x d s := by
   unfold deficit
@@ -68,10 +67,9 @@ theorem deficit_nonneg (x : ℝ) {d : ℝ} (s : ℝ) (hs : s ≠ x) : 0 ≤ defi
     linarith
   · rw [indicator_of_notMem h]
 
-theorem log_abs_ge_deficit (x : ℝ) {d : ℝ} (hd : 0 < d) (s : ℝ) (hs : s ≠ x) :
+theorem log_abs_ge_deficit (x : ℝ) {d : ℝ} (hd : 0 < d) (s : ℝ) :
     Real.log d - deficit x d s ≤ Real.log |s - x| := by
   unfold deficit
-  have hpos : 0 < |s - x| := abs_pos.mpr (sub_ne_zero.mpr hs)
   by_cases h : s ∈ Ioo (x - d) (x + d)
   · rw [indicator_of_mem h]; linarith
   · rw [indicator_of_notMem h]
@@ -87,7 +85,7 @@ theorem lower_log_integral {a b K x : ℝ} (hab : a < b) {p : ℝ → ℝ} (hp :
     (hp0 : ∀ s, 0 ≤ p s) (hpK : ∀ s ∈ Ioc a b, p s ≤ K / (b - a))
     (hint : ∫ s in Ioc a b, p s = 1) :
     Real.log (b - a) - 2 * K ≤ ∫ s in Ioc a b, Real.log |s - x| * p s := by
-  set d := b - a with hd_def
+  set d := b - a
   have hd : 0 < d := by linarith
   have hK0 : 0 ≤ K := by
     have := hpK b ⟨hab, le_rfl⟩
@@ -112,7 +110,7 @@ theorem lower_log_integral {a b K x : ℝ} (hab : a < b) {p : ℝ → ℝ} (hp :
     refine integral_mono_ae hRint hLint ?_
     rw [Filter.EventuallyLE, ae_restrict_iff' measurableSet_Ioc]
     filter_upwards [hae] with s hs hsc
-    have h1 := log_abs_ge_deficit x hd s hs
+    have h1 := log_abs_ge_deficit x hd s
     have h2 := deficit_nonneg (d := d) x s hs
     have h3 := hpK s hsc
     have h4 := hp0 s

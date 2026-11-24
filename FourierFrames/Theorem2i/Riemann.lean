@@ -72,18 +72,13 @@ theorem RegData.finset_sum_far_im_le (h : RegData ψ t C M) {z : ℂ} {k : ℝ} 
   set P : ℝ → ℝ := fun s => z.im / ((s - z.re) ^ 2 + z.im ^ 2) with hP
   have hPint := D2.poisson_integrable z.re hy
   have hPnn : ∀ s, 0 ≤ P s := fun s => by simp only [hP]; positivity
-  have hPc : Continuous P := by
-    simp only [hP]
-    have hden : Continuous fun s : ℝ ↦ (s - z.re) ^ 2 + z.im ^ 2 := by fun_prop
-    have hne : ∀ s : ℝ, (s - z.re) ^ 2 + z.im ^ 2 ≠ 0 := fun s => by positivity
-    exact continuous_const.div hden hne
   have hterm : ∀ n ∈ F, cellLen t n * z.im / ‖z - (rCentre ψ t n : ℂ)‖ ^ 2 ≤
       81 / 64 * ∫ s in cell t n, P s := by
     intro n hn
     obtain ⟨hn1, hfar⟩ := hF n hn
     have hd := D2.cellLen_pos h hn1
     have hu : 0 < ‖z - (rCentre ψ t n : ℂ)‖ := lt_of_lt_of_le (by positivity) hfar
-    set u := ‖z - (rCentre ψ t n : ℂ)‖ with hu_def
+    set u := ‖z - (rCentre ψ t n : ℂ)‖
     have hdu : cellLen t n ≤ u / 8 := by
       have : k * cellLen t n ≥ 8 * cellLen t n := by nlinarith
       linarith

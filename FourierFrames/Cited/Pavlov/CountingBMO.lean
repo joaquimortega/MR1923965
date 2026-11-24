@@ -22,7 +22,6 @@ namespace FF.Pavlov
 theorem countFn_monotone {Γ : Set ℝ} (hΓ : IsSeparated Γ) : Monotone (countFn Γ) := by
   intro a b hab
   have he := FF.countFn_sub (fun a b ↦ hΓ.finite_inter_Ioc a b) hab
-  have hn : (0:ℝ) ≤ ((Γ ∩ Ioc a b).ncard : ℝ) := Nat.cast_nonneg _
   linarith
 
 /-- Separated counting functions are locally integrable. -/
@@ -50,7 +49,8 @@ theorem memBMO_countFn_sub_id_of_conjugatePoisson_limit {Γ : Set ℝ}
   have he : (fun x ↦ (-Real.pi)⁻¹ * ((-Real.pi*(countFn Γ x-x)+c)-c)) =
       (fun x ↦ countFn Γ x-x) := by
     ext x
-    rw [add_sub_cancel_right, ← mul_assoc, inv_mul_cancel₀ (neg_ne_zero.mpr Real.pi_ne_zero), one_mul]
+    rw [add_sub_cancel_right, ← mul_assoc, inv_mul_cancel₀ (neg_ne_zero.mpr Real.pi_ne_zero),
+        one_mul]
   rw [he] at hs
   exact hs
 

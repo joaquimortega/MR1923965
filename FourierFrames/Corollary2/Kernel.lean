@@ -39,7 +39,8 @@ theorem multU_eq_integral (g : ℝ → ℝ) (z : ℂ) :
 
 theorem integrable_potKernel_mul {g : ℝ → ℝ} (hg : Measurable g) {M : ℝ}
     (hM : ∀ t, |g t| ≤ M) (z : ℂ) : Integrable fun t ↦ potKernel z t * g t :=
-  (integrable_potKernel z).mul_bdd (c := M) hg.aestronglyMeasurable (ae_of_all _ fun t ↦ by simpa using hM t)
+  (integrable_potKernel z).mul_bdd (c := M) hg.aestronglyMeasurable
+    (ae_of_all _ fun t ↦ by simpa using hM t)
 
 
 end FF

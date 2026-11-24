@@ -66,7 +66,8 @@ private lemma local_log_data {A : ℂ → ℂ} (hA : Differentiable ℂ A)
   obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff.mp hslit
   refine ⟨r, hr, fun z hz ↦ hball (mem_ball.mp hz), ?_⟩
   intro t ht
-  have hmem : A (t : ℂ) / A (x : ℂ) ∈ Complex.slitPlane := hball (by simpa only [dist_eq_norm, ← Complex.ofReal_sub,
+  have hmem : A (t : ℂ) / A (x : ℂ) ∈ Complex.slitPlane :=
+      hball (by simpa only [dist_eq_norm, ← Complex.ofReal_sub,
     Complex.norm_real, Real.norm_eq_abs] using ht)
   have him : (A t / A x).im = 0 := by
     simp only [Complex.div_im, hreal, zero_mul, mul_zero, sub_zero, zero_div]

@@ -53,40 +53,13 @@ theorem norm_zPt_sub_le_cellLen (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) 
     ‖zPt ψ t C n - (rCentre ψ t n : ℂ)‖ ≤ cAngle ψ t C * cellLen t n :=
   h.norm_zPt_sub_le hn
 
-/-- Below, `n ≥ 2`. -/
-theorem below_ge2 (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : ℂ} (hzn : t n ≤ ‖z‖ / 2)
-    (hz0 : z ≠ 0) :
-    |cellTerm ψ t C n z| ≤ (4 + 2 * (1 + C) * Real.log (1 + C)) * (cellLen t n / ‖z‖) := by
-  have hn1 : 1 ≤ n := by omega
+/-- The point-mass term `B_n` for cells far below `z`: it is `≤ 2 d_n / ‖z‖`. -/
+private theorem below_B_bound (h : RegData ψ t C M) {n : ℕ} (hn1 : 1 ≤ n) {z : ℂ} (hz0 : z ≠ 0)
+    (hrz : (rCentre ψ t n : ℝ) ≤ ‖z‖ / 2) :
+    |Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖ - Real.log ‖1 - z / zPt ψ t C n‖| ≤
+      2 * (cellLen t n / ‖z‖) := by
   have hzpos : 0 < ‖z‖ := norm_pos_iff.2 hz0
-  have ha : 0 < t (n - 1) := t_pos h (by omega)
-  have hlt := h.mono (show n - 1 < n by omega)
-  have hd : 0 < cellLen t n := cellLen_pos h hn1
-  have hs_le : ∀ s ∈ Icc (t (n - 1)) (t n), s ≤ ‖z‖ / 2 := fun s hs => hs.2.trans hzn
-  have hszne : ∀ s ∈ Icc (t (n - 1)) (t n), (s : ℂ) ≠ z := fun s hs hsz => by
-    have := hs_le s hs
-    have h2 : ‖(s : ℂ)‖ = s := by rw [Complex.norm_real, Real.norm_of_nonneg (ha.trans_le hs.1).le]
-    rw [hsz] at h2
-    linarith
-  have hcz := cellTerm_eq h hn hszne
-  -- A part
-  have hA := A_bound h hn (z := z) (M' := 4 * t n / ‖z‖) (fun s hs => by
-    have hs0 : 0 < s := ha.trans_le hs.1
-    have h2 : ‖(s : ℂ)‖ = s := by rw [Complex.norm_real, Real.norm_of_nonneg hs0.le]
-    have h3 : ‖z‖ - s ≤ ‖(s : ℂ) - z‖ := by
-      have := norm_sub_norm_le z (s : ℂ)
-      rw [norm_sub_rev, h2] at this
-      exact this
-    have h4 : ‖z‖ / 2 ≤ ‖(s : ℂ) - z‖ := by linarith [hs_le s hs]
-    refine ⟨by linarith, ?_⟩
-    have hD : ‖z‖ ^ 2 / 4 ≤ ‖(s : ℂ) - z‖ ^ 2 := by nlinarith
-    rw [div_le_div_iff₀ (by nlinarith) hzpos]
-    have hs1 : s ≤ t n := hs.2
-    nlinarith [mul_pos hzpos hzpos])
-  -- B part
   have hr_pos := rCentre_pos ψ t n
-  obtain ⟨har, hrb⟩ := h.rCentre_mem hn1
-  have hrz : (rCentre ψ t n : ℝ) ≤ ‖z‖ / 2 := by linarith
   have hnz := h.norm_zPt hn1
   have hznz : zPt ψ t C n ≠ 0 := zPt_ne_zero h hn1
   have hrne : ((rCentre ψ t n : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hr_pos.ne'
@@ -121,39 +94,81 @@ theorem below_ge2 (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : ℂ} (hzn
         = 2 * (‖zPt ψ t C n - (rCentre ψ t n : ℂ)‖ / ‖z‖) := by ring
       _ ≤ _ := by linarith
   have hc1 := c_lt_one h
-  have hc0 := h.cAngle_pos
+  have hd := cellLen_pos h hn1
   have hBb' : 2 * (cAngle ψ t C * cellLen t n / ‖z‖) ≤ 2 * (cellLen t n / ‖z‖) := by
     have : cAngle ψ t C * cellLen t n ≤ cellLen t n := by nlinarith
     have := div_le_div_of_nonneg_right this hzpos.le
     linarith
-  -- bound A
+  rw [hB]
+  exact hBb.trans hBb'
+
+/-- The `A_n`-bound of `below_ge2`, in its final form. -/
+private theorem below_A_bound (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : ℂ}
+    (hzpos : 0 < ‖z‖) :
+    4 * t n / ‖z‖ / 2 * (Real.log (t n) - Real.log (t (n - 1))) ^ 2 ≤
+      2 * (1 + C) * Real.log (1 + C) * (cellLen t n / ‖z‖) := by
+  have ha : 0 < t (n - 1) := t_pos h (by omega)
+  have hlt := h.mono (show n - 1 < n by omega)
   have htn : 0 < t n := ha.trans hlt
+  have hd := cellLen_pos h (show 1 ≤ n by omega)
   have hlam := lam_sq_le h hn
   have hta : t n ≤ (1 + C) * t (n - 1) := h.t_le hn
+  have h1 : 4 * t n / ‖z‖ / 2 * (Real.log (t n) - Real.log (t (n - 1))) ^ 2 ≤
+      4 * t n / ‖z‖ / 2 * (Real.log (1 + C) * (cellLen t n / t (n - 1))) :=
+    mul_le_mul_of_nonneg_left hlam (by positivity)
+  refine h1.trans ?_
+  have h2 : t n / t (n - 1) ≤ 1 + C := by
+    rw [div_le_iff₀ ha]; linarith
+  have e : 4 * t n / ‖z‖ / 2 * (Real.log (1 + C) * (cellLen t n / t (n - 1))) =
+      2 * Real.log (1 + C) * (cellLen t n / ‖z‖) * (t n / t (n - 1)) := by
+    field_simp
+    ring
+  rw [e]
   have hlog0 : 0 ≤ Real.log (1 + C) := Real.log_nonneg (by linarith [h.one_le])
-  have hA2 : 4 * t n / ‖z‖ / 2 * (Real.log (t n) - Real.log (t (n - 1))) ^ 2 ≤
-      2 * (1 + C) * Real.log (1 + C) * (cellLen t n / ‖z‖) := by
-    have h1 : 4 * t n / ‖z‖ / 2 * (Real.log (t n) - Real.log (t (n - 1))) ^ 2 ≤
-        4 * t n / ‖z‖ / 2 * (Real.log (1 + C) * (cellLen t n / t (n - 1))) :=
-      mul_le_mul_of_nonneg_left hlam (by positivity)
-    refine h1.trans ?_
-    have h2 : t n / t (n - 1) ≤ 1 + C := by
-      rw [div_le_iff₀ ha]; linarith
-    have e : 4 * t n / ‖z‖ / 2 * (Real.log (1 + C) * (cellLen t n / t (n - 1))) =
-        2 * Real.log (1 + C) * (cellLen t n / ‖z‖) * (t n / t (n - 1)) := by
-      field_simp
-      ring
-    rw [e]
-    have : 0 ≤ 2 * Real.log (1 + C) * (cellLen t n / ‖z‖) := by positivity
-    calc 2 * Real.log (1 + C) * (cellLen t n / ‖z‖) * (t n / t (n - 1))
-        ≤ 2 * Real.log (1 + C) * (cellLen t n / ‖z‖) * (1 + C) := by gcongr
-      _ = _ := by ring
+  have : 0 ≤ 2 * Real.log (1 + C) * (cellLen t n / ‖z‖) :=
+    mul_nonneg (mul_nonneg (by norm_num) hlog0) (div_nonneg hd.le (norm_nonneg _))
+  calc 2 * Real.log (1 + C) * (cellLen t n / ‖z‖) * (t n / t (n - 1))
+      ≤ 2 * Real.log (1 + C) * (cellLen t n / ‖z‖) * (1 + C) := by gcongr
+    _ = _ := by ring
+
+/-- Below, `n ≥ 2`. -/
+theorem below_ge2 (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : ℂ} (hzn : t n ≤ ‖z‖ / 2)
+    (hz0 : z ≠ 0) :
+    |cellTerm ψ t C n z| ≤ (4 + 2 * (1 + C) * Real.log (1 + C)) * (cellLen t n / ‖z‖) := by
+  have hn1 : 1 ≤ n := by omega
+  have hzpos : 0 < ‖z‖ := norm_pos_iff.2 hz0
+  have ha : 0 < t (n - 1) := t_pos h (by omega)
+  have hd : 0 < cellLen t n := cellLen_pos h hn1
+  have hs_le : ∀ s ∈ Icc (t (n - 1)) (t n), s ≤ ‖z‖ / 2 := fun s hs => hs.2.trans hzn
+  have hszne : ∀ s ∈ Icc (t (n - 1)) (t n), (s : ℂ) ≠ z := fun s hs hsz => by
+    have := hs_le s hs
+    have h2 : ‖(s : ℂ)‖ = s := by rw [Complex.norm_real, Real.norm_of_nonneg (ha.trans_le hs.1).le]
+    rw [hsz] at h2
+    linarith
+  have hcz := cellTerm_eq h hn hszne
+  have hA := A_bound h hn (z := z) (M' := 4 * t n / ‖z‖) (fun s hs => by
+    have hs0 : 0 < s := ha.trans_le hs.1
+    have h2 : ‖(s : ℂ)‖ = s := by rw [Complex.norm_real, Real.norm_of_nonneg hs0.le]
+    have h3 : ‖z‖ - s ≤ ‖(s : ℂ) - z‖ := by
+      have := norm_sub_norm_le z (s : ℂ)
+      rw [norm_sub_rev, h2] at this
+      exact this
+    have h4 : ‖z‖ / 2 ≤ ‖(s : ℂ) - z‖ := by linarith [hs_le s hs]
+    refine ⟨by linarith, ?_⟩
+    have hD : ‖z‖ ^ 2 / 4 ≤ ‖(s : ℂ) - z‖ ^ 2 := by nlinarith
+    rw [div_le_div_iff₀ (by nlinarith) hzpos]
+    have hs1 : s ≤ t n := hs.2
+    nlinarith [mul_pos hzpos hzpos])
+  obtain ⟨-, hrb⟩ := h.rCentre_mem hn1
+  have hBb := below_B_bound h hn1 hz0 (by linarith)
+  have hA2 := below_A_bound h hn hzpos
   rw [hcz]
-  calc |_| ≤ |∫ s in cell t n, (Real.log ‖1 - z / (s : ℂ)‖ - Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖) *
-        deriv ψ s| + |Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖ - Real.log ‖1 - z / zPt ψ t C n‖| :=
+  calc |_| ≤ |∫ s in cell t n,
+        (Real.log ‖1 - z / (s : ℂ)‖ - Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖) * deriv ψ s| +
+        |Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖ - Real.log ‖1 - z / zPt ψ t C n‖| :=
         abs_add_le _ _
-    _ ≤ 2 * (1 + C) * Real.log (1 + C) * (cellLen t n / ‖z‖) + 2 * (cellLen t n / ‖z‖) := by
-        rw [hB]; exact add_le_add (hA.trans hA2) (hBb.trans hBb')
+    _ ≤ 2 * (1 + C) * Real.log (1 + C) * (cellLen t n / ‖z‖) + 2 * (cellLen t n / ‖z‖) :=
+        add_le_add (hA.trans hA2) hBb
     _ ≤ _ := by
         have hq : 0 ≤ cellLen t n / ‖z‖ := by positivity
         linarith
@@ -174,9 +189,8 @@ theorem integrableOn_log_mul_psi (h : RegData ψ t C M) :
 theorem below_one (h : RegData ψ t C M) {z : ℂ} (hzn : t 1 ≤ ‖z‖ / 2) (hz0 : z ≠ 0) :
     |cellTerm ψ t C 1 z| ≤ 4 * (cellLen t 1 / ‖z‖) := by
   have hzpos : 0 < ‖z‖ := norm_pos_iff.2 hz0
-  have hT : 0 < t 1 := t_pos h le_rfl
   have hd : cellLen t 1 = t 1 := by simp [cellLen, h.t0]
-  obtain ⟨hr0, hrT⟩ := h.rCentre_mem (le_refl 1)
+  obtain ⟨-, hrT⟩ := h.rCentre_mem (le_refl 1)
   have hr_pos := rCentre_pos ψ t 1
   have hnz := h.norm_zPt (le_refl 1)
   have hznz : zPt ψ t C 1 ≠ 0 := zPt_ne_zero h le_rfl
@@ -287,7 +301,6 @@ theorem abs_cellTerm_above (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : 
   have hn1 : 1 ≤ n := by omega
   have hzpos : 0 < ‖z‖ := norm_pos_iff.2 hz0
   have ha : 0 < t (n - 1) := t_pos h (by omega)
-  have hlt := h.mono (show n - 1 < n by omega)
   have hd : 0 < cellLen t n := cellLen_pos h hn1
   have hs_ge : ∀ s ∈ Icc (t (n - 1)) (t n), 2 * ‖z‖ ≤ s := fun s hs => hzn.trans hs.1
   have hs_norm : ∀ s : ℝ, 0 ≤ s → ‖(s : ℂ)‖ = s := fun s hs => by
@@ -314,12 +327,11 @@ theorem abs_cellTerm_above (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : 
     have : s * t (n - 1) ≤ s ^ 2 := by nlinarith
     nlinarith [mul_pos hzpos hs0])
   have hr_pos := rCentre_pos ψ t n
-  obtain ⟨har, hrb⟩ := h.rCentre_mem hn1
+  obtain ⟨har, -⟩ := h.rCentre_mem hn1
   have hnz := h.norm_zPt hn1
   have hznz : zPt ψ t C n ≠ 0 := zPt_ne_zero h hn1
   have hrne : ((rCentre ψ t n : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hr_pos.ne'
   have hr_norm : ‖((rCentre ψ t n : ℝ) : ℂ)‖ = rCentre ψ t n := hs_norm _ hr_pos.le
-  have hzr : ‖z‖ ≤ rCentre ψ t n / 2 := by linarith
   have hzr1 : ∀ w : ℂ, ‖w‖ = rCentre ψ t n → (1 : ℝ) / 2 ≤ ‖1 - z / w‖ := fun w hw => by
     have h1 : ‖z / w‖ ≤ 1 / 2 := by
       rw [norm_div, hw, div_le_iff₀ hr_pos]; linarith
@@ -341,10 +353,10 @@ theorem abs_cellTerm_above (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : 
         ‖z‖ * (cAngle ψ t C * cellLen t n) / rCentre ψ t n ^ 2 := by
       rw [sq]; gcongr
     calc ‖z‖ * ‖zPt ψ t C n - (rCentre ψ t n : ℂ)‖ / (rCentre ψ t n * rCentre ψ t n) / (1 / 2)
-        = 2 * (‖z‖ * ‖zPt ψ t C n - (rCentre ψ t n : ℂ)‖ / (rCentre ψ t n * rCentre ψ t n)) := by ring
+        = 2 * (‖z‖ * ‖zPt ψ t C n - (rCentre ψ t n : ℂ)‖ /
+          (rCentre ψ t n * rCentre ψ t n)) := by ring
       _ ≤ _ := by linarith
   have hc1 := c_lt_one h
-  have hc0 := h.cAngle_pos
   have hBb' : 2 * (‖z‖ * (cAngle ψ t C * cellLen t n) / rCentre ψ t n ^ 2) ≤
       2 * (‖z‖ * cellLen t n / t (n - 1) ^ 2) := by
     have h1 : cAngle ψ t C * cellLen t n ≤ cellLen t n := by nlinarith
@@ -357,7 +369,6 @@ theorem abs_cellTerm_above (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : 
           apply div_le_div_of_nonneg_left (by positivity) (by positivity) h2
     linarith
   have hlam := lam_sq_le h hn
-  have hlog0 : 0 ≤ Real.log (1 + C) := Real.log_nonneg (by linarith [h.one_le])
   have hA2 : 4 * ‖z‖ / t (n - 1) / 2 * (Real.log (t n) - Real.log (t (n - 1))) ^ 2 ≤
       2 * Real.log (1 + C) * (cellLen t n * ‖z‖ / t (n - 1) ^ 2) := by
     have h1 := mul_le_mul_of_nonneg_left hlam (by positivity : 0 ≤ 4 * ‖z‖ / t (n - 1) / 2)
@@ -365,7 +376,8 @@ theorem abs_cellTerm_above (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : 
     field_simp
     ring
   rw [hcz]
-  calc |_| ≤ |∫ s in cell t n, (Real.log ‖1 - z / (s : ℂ)‖ - Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖) *
+  calc |_| ≤ |∫ s in cell t n,
+        (Real.log ‖1 - z / (s : ℂ)‖ - Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖) *
         deriv ψ s| + |Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖ - Real.log ‖1 - z / zPt ψ t C n‖| :=
         abs_add_le _ _
     _ ≤ 2 * Real.log (1 + C) * (cellLen t n * ‖z‖ / t (n - 1) ^ 2) +

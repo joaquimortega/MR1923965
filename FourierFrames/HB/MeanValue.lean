@@ -33,7 +33,8 @@ theorem sq_norm_intervalIntegral_le {a : ℝ → ℂ} (ha : Continuous a) {s t :
   have h3 : ∫ θ in s..t, (‖a θ‖ - k) ^ 2 = Q - 2 * k * S + k ^ 2 * L := by
     have e : ∀ θ, (‖a θ‖ - k) ^ 2 = (‖a θ‖ ^ 2 - 2 * k * ‖a θ‖) + k ^ 2 := fun θ ↦ by ring
     simp only [e]
-    rw [intervalIntegral.integral_add, intervalIntegral.integral_sub, intervalIntegral.integral_const_mul]
+    rw [intervalIntegral.integral_add, intervalIntegral.integral_sub,
+        intervalIntegral.integral_const_mul]
     · simp [hQ, hS, hL]; ring
     · exact (hn.pow 2).intervalIntegrable _ _
     · exact (hn.const_mul _).intervalIntegrable _ _
@@ -48,7 +49,6 @@ theorem sq_norm_intervalIntegral_le {a : ℝ → ℂ} (ha : Continuous a) {s t :
     have : S ^ 2 / L ≤ Q := by linarith
     rw [div_le_iff₀ hLpos] at this
     linarith
-  have h6 : 0 ≤ ‖∫ θ in s..t, a θ‖ := norm_nonneg _
   calc ‖∫ θ in s..t, a θ‖ ^ 2 ≤ S ^ 2 := by gcongr
     _ ≤ L * Q := h5
 
@@ -96,7 +96,7 @@ theorem circle_lintegral_ge {G : ℂ → ℂ} {c : ℂ} {ρ r : ℝ} (hρ : 0 < 
     · simp only [enorm_sq_eq_ofReal]
     · exact ((hac.norm.pow 2).integrableOn_Icc).mono_set Ioc_subset_Icc_self
     · exact Filter.Eventually.of_forall fun θ ↦ by positivity
-  show _ ≤ ∫⁻ θ in Ioc (-Real.pi) Real.pi, ‖a θ‖ₑ ^ 2
+  change _ ≤ ∫⁻ θ in Ioc (-Real.pi) Real.pi, ‖a θ‖ₑ ^ 2
   rw [hlint, enorm_sq_eq_ofReal, ← ENNReal.ofReal_mul (by positivity)]
   exact ENNReal.ofReal_le_ofReal hQ
 
@@ -204,6 +204,7 @@ theorem lintegral_strip {g : ℂ → ℝ≥0∞} (hg : Measurable g) {T : Set �
       simp [Set.indicator, hs]
     · rw [Set.indicator_of_notMem hs]
       simp [Set.indicator, hs]
-  · exact ((hg.indicator hS).comp (by fun_prop : Measurable fun p : ℝ × ℝ ↦ (p.1 : ℂ) + (p.2 : ℂ) * I)).aemeasurable
+  · exact ((hg.indicator hS).comp (by fun_prop : Measurable fun p : ℝ × ℝ ↦
+        (p.1 : ℂ) + (p.2 : ℂ) * I)).aemeasurable
 
 end FF

@@ -25,9 +25,9 @@ namespace FF
 /-- Real zeros of an entire function that does not vanish identically form a countable set. -/
 theorem countable_real_zeros {F : ℂ → ℂ} (hF : Differentiable ℂ F) (hne : ∃ z, F z ≠ 0) :
     {x : ℝ | F (x : ℂ) = 0}.Countable := by
-  set Z : Set ℝ := {x : ℝ | F (x : ℂ) = 0} with hZ
+  set Z : Set ℝ := {x : ℝ | F (x : ℂ) = 0}
   have hiso : ∀ x ∈ Z, ∀ᶠ y in 𝓝[≠] x, y ∉ Z := by
-    intro x hx
+    intro x _
     have hana : AnalyticAt ℂ F (x : ℂ) := hF.analyticAt _
     rcases hana.eventually_eq_zero_or_eventually_ne_zero with h | h
     · exfalso
@@ -64,7 +64,7 @@ theorem MemHE.mul_isHB {E F f : ℂ → ℂ} (hF : IsHB F) (hf : MemHE E f) :
   obtain ⟨hfd, h1, h2⟩ := hf
   refine ⟨hF.1.mul hfd, h1.congr fun z hz ↦ ?_, ?_⟩
   · have hFz : F z ≠ 0 := hF.2.1 z hz
-    show f z / E z = F z * f z / (E z * F z)
+    change f z / E z = F z * f z / (E z * F z)
     rw [mul_comm (E z), mul_div_mul_left _ _ hFz]
   · have hB : DifferentiableOn ℂ (fun z ↦ fstar F z / F z) {z : ℂ | 0 < z.im} := fun z hz ↦
       (((Differentiable.fstar hF.1) z).div (hF.1 z) (hF.2.1 z hz)).differentiableWithinAt
@@ -74,7 +74,7 @@ theorem MemHE.mul_isHB {E F f : ℂ → ℂ} (hF : IsHB F) (hf : MemHE E f) :
       exact hF.norm_fstar_le hz
     refine (h2.mul_bounded hB hB1).congr fun z hz ↦ ?_
     have hFz : F z ≠ 0 := hF.2.1 z hz
-    show fstar F z / F z * (fstar f z / E z) = fstar (fun z ↦ F z * f z) z / (E z * F z)
+    change fstar F z / F z * (fstar f z / E z) = fstar (fun z ↦ F z * f z) z / (E z * F z)
     rw [fstar_mul]
     by_cases hE : E z = 0
     · simp [hE]
@@ -167,7 +167,8 @@ theorem HEEqPW.isStrictHB {E : ℂ → ℂ} (hE : IsHB E) (h : HEEqPW E) : IsStr
   obtain ⟨-, ⟨-, C₁, h1⟩, ⟨-, C₂, h2⟩⟩ := (h.1 g).mpr hg
   set G : ℂ → ℂ := fun z ↦ g z / E z with hG
   have hGd : Differentiable ℂ G := fun z ↦ (hg.1 z).div (hE.1 z) (hE0 z)
-  have hline : ∀ s : ℝ, s ≠ 0 → ∫⁻ x : ℝ, ‖G ((x : ℂ) + (s : ℂ) * I)‖ₑ ^ 2 ≤ ((C₁ + C₂ : ℝ≥0) : ℝ≥0∞) := by
+  have hline : ∀ s : ℝ, s ≠ 0 → ∫⁻ x : ℝ,
+      ‖G ((x : ℂ) + (s : ℂ) * I)‖ₑ ^ 2 ≤ ((C₁ + C₂ : ℝ≥0) : ℝ≥0∞) := by
     intro s hs
     rcases lt_or_gt_of_ne hs with hneg | hpos
     · have hle := h2 (-s) (by linarith)
@@ -183,7 +184,7 @@ theorem HEEqPW.isStrictHB {E : ℂ → ℂ} (hE : IsHB E) (h : HEEqPW E) : IsStr
           ‖fstar g ((x : ℂ) + ((-s : ℝ) : ℂ) * I) / E ((x : ℂ) + ((-s : ℝ) : ℂ) * I)‖ := by
         rw [hG]; simp only [norm_div]
         rw [hn1, hn2, hz]
-      show ‖G ((x : ℂ) + (s : ℂ) * I)‖ₑ ^ 2 =
+      change ‖G ((x : ℂ) + (s : ℂ) * I)‖ₑ ^ 2 =
         ‖fstar g ((x : ℂ) + ((-s : ℝ) : ℂ) * I) / E ((x : ℂ) + ((-s : ℝ) : ℂ) * I)‖ₑ ^ 2
       rw [← ofReal_norm, ← ofReal_norm, hnorm]
     · exact (h1 s hpos).trans (by push_cast; exact le_add_of_nonneg_right bot_le)
@@ -203,7 +204,7 @@ theorem HEEqPW.exists_phase_data {E : ℂ → ℂ} (hHB : IsHB E) (h : HEEqPW E)
   obtain ⟨φ, hφ, -⟩ := exists_isPhaseFunction hHB.1 hnz
   have hmono := hφ.strictMono_of_isStrictHB hstrict hnz
   refine ⟨φ, hφ, hmono, ?_⟩
-  set X : Set ℝ := {x : ℝ | MemHE E (sAlpha E (φ x))} with hX
+  set X : Set ℝ := {x : ℝ | MemHE E (sAlpha E (φ x))}
   have hXc : X.Countable := by
     rcases X.eq_empty_or_nonempty with hempty | ⟨x₁, hx₁⟩
     · rw [hempty]; exact countable_empty
@@ -213,7 +214,8 @@ theorem HEEqPW.exists_phase_data {E : ℂ → ℂ} (hHB : IsHB E) (h : HEEqPW E)
         simp only [mem_iUnion, mem_preimage, mem_singleton_iff]
         exact ⟨k, by linarith⟩
       refine Set.Countable.mono hsub (countable_iUnion fun k ↦ ?_)
-      exact ((Set.subsingleton_singleton (a := φ x₁ + k * Real.pi)).preimage hmono.injective).countable
+      exact ((Set.subsingleton_singleton (a :=
+          φ x₁ + k * Real.pi)).preimage hmono.injective).countable
   exact Set.Countable.dense_compl ℝ hXc
 
 /-- Lower bound: `φ_E'(x) |E(x)|² ≥ c > 0` on `ℝ` when `H(E) = PW`
@@ -223,10 +225,10 @@ theorem HEEqPW.phaseDeriv_mul_sq_ge (hE : TheoremE) {E : ℂ → ℂ}
     ∃ c : ℝ, 0 < c ∧ ∀ x : ℝ, c ≤ phaseDeriv E x * ‖E x‖ ^ 2 := by
   have hnz := HEEqPW.ne_zero_ofReal hHB h
   have hstrict := HEEqPW.isStrictHB hHB h
-  obtain ⟨φ, hφ, hmono, hdense⟩ := HEEqPW.exists_phase_data hHB h
+  obtain ⟨φ, hφ, _, hdense⟩ := HEEqPW.exists_phase_data hHB h
   obtain ⟨c₀, hc₀, hev⟩ := pw_eval_lower
-  obtain ⟨hset, c₁, C₁, hc₁, hnorm⟩ := h
-  set κ : ℝ → ℝ := fun x ↦ phaseDeriv E x * ‖E x‖ ^ 2 with hκ
+  obtain ⟨hset, c₁, C₁, _, hnorm⟩ := h
+  set κ : ℝ → ℝ := fun x ↦ phaseDeriv E x * ‖E x‖ ^ 2
   have hκc : Continuous κ :=
     (continuous_phaseDeriv hHB.1 hnz).mul
       ((hHB.1.continuous.comp Complex.continuous_ofReal).norm.pow 2)
@@ -269,12 +271,11 @@ theorem HEEqPW.phaseDeriv_mul_sq_ge (hE : TheoremE) {E : ℂ → ℂ}
     have h0 : (C₁ : ℝ) = 0 := le_antisymm (not_lt.mp hle) C₁.coe_nonneg
     have := hall 0
     rw [h0, zero_mul] at this
-    have hc0 : (0 : ℝ) < c₀ := hc₀
     nlinarith [Real.pi_pos]
   refine ⟨Real.pi * c₀ / C₁, by positivity, fun x ↦ ?_⟩
   rw [div_le_iff₀ hC₁]
   have := hall x
-  show _ ≤ κ x * (C₁ : ℝ) 
+  change _ ≤ κ x * (C₁ : ℝ) 
   linarith
 
 /-- Upper bound: `φ_E'(x) |E(x)|² ≤ C` on `ℝ` when `H(E) = PW` (`C = π / c₁`, `c₁` the lower
@@ -284,9 +285,9 @@ theorem HEEqPW.phaseDeriv_mul_sq_le (hPW : PaleyWienerThm) (hE : TheoremE) {E : 
     ∃ C : ℝ, ∀ x : ℝ, phaseDeriv E x * ‖E x‖ ^ 2 ≤ C := by
   have hnz := HEEqPW.ne_zero_ofReal hHB h
   have hstrict := HEEqPW.isStrictHB hHB h
-  obtain ⟨φ, hφ, hmono, hdense⟩ := HEEqPW.exists_phase_data hHB h
+  obtain ⟨φ, hφ, _, hdense⟩ := HEEqPW.exists_phase_data hHB h
   obtain ⟨hset, c₁, C₁, hc₁, hnorm⟩ := h
-  set κ : ℝ → ℝ := fun x ↦ phaseDeriv E x * ‖E x‖ ^ 2 with hκ
+  set κ : ℝ → ℝ := fun x ↦ phaseDeriv E x * ‖E x‖ ^ 2
   have hκc : Continuous κ :=
     (continuous_phaseDeriv hHB.1 hnz).mul
       ((hHB.1.continuous.comp Complex.continuous_ofReal).norm.pow 2)
@@ -326,7 +327,8 @@ theorem HEEqPW.phaseDeriv_mul_sq_le (hPW : PaleyWienerThm) (hE : TheoremE) {E : 
         _ ≤ c₁ * pwNormSq f := by gcongr
         _ ≤ heNormSq E f := (hnorm f hf).1
         _ = _ := h1
-    rw [hw, ← ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_le_ofReal_iff (by have := hκpos x₀; positivity)] at h2
+    rw [hw, ← ENNReal.ofReal_coe_nnreal,
+        ENNReal.ofReal_le_ofReal_iff (by have := hκpos x₀; positivity)] at h2
     have hk := hκpos x₀
     have hc : (0 : ℝ) < c₁ := hc₁
     rw [le_div_iff₀ hk] at h2

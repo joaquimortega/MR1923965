@@ -25,37 +25,23 @@ namespace FF
 
 open OCS
 
-/-- Uniform version of `OCS.exists_abs_sum_multErr_sub_log_infDist_le`: the constant
-`K = K₃ + 3 K₁ + 3 K₂` depends only on `(a, b)`.  (Proof copied from the vendored one, with the
-constants `K₁ K₂ K₃` fixed before `m` is introduced.) -/
-theorem exists_abs_sum_multErr_sub_log_infDist_le_uniform {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    ∃ K : ℝ, ∀ (m : ℝ → ℝ), OCS.IsMultWeight m a b → ∀ z : ℂ, |z.im| ≤ 1 → z ∉ OCS.multGammaC m →
-      |(∑' j : ℤ, OCS.multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j) -
-          Real.log (infDist z (OCS.multGammaC m))| ≤ K := by
-  set K₁ := Real.log (3 / a + 1) + b * ∫ s in (-(3 / a))..(3 / a), |Real.log ‖(s : ℂ) - 0‖|
-  set K₂ := |Real.log (a / (2 * b ^ 2))| + |Real.log (3 / a + 1)|
-  set K₃ := 1 / (2 * a) *
-    ∫ t, {s : ℝ | 1 / b ≤ |s - 0|}.indicator (fun s ↦ ((s - 0) ^ 2)⁻¹) t
-  refine ⟨K₃ + 3 * K₁ + 3 * K₂, fun m hw z hz1 _ ↦ ?_⟩
-  set k := multIdx m z.re with hk_def
-  set N := Finset.Icc (k - 1) (k + 1) with hN
-  set E : ℤ → ℝ := fun j ↦ multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j with hE_def
-  have hE : Summable E := (summable_multErr_logDist hw z).of_abs
-  obtain ⟨i, hi, hmin, hd⟩ := exists_infDist_multGammaC_eq hw z
-  -- the far part
+/-- The far part of the error sum is summable and bounded by the constant `K₃`. -/
+private theorem far_part_bound {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {m : ℝ → ℝ}
+    (hw : OCS.IsMultWeight m a b) (z : ℂ) (N : Finset ℤ)
+    (hN : N = Finset.Icc (multIdx m z.re - 1) (multIdx m z.re + 1)) :
+    Summable (fun j : ℤ ↦
+      if j ∈ N then (0 : ℝ) else multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j) ∧
+    |∑' j : ℤ, (if j ∈ N then (0 : ℝ) else multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j)| ≤
+      1 / (2 * a) * ∫ t, {s : ℝ | 1 / b ≤ |s - 0|}.indicator (fun s ↦ ((s - 0) ^ 2)⁻¹) t := by
+  set k := multIdx m z.re
+  set E : ℤ → ℝ := fun j ↦ multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j
   set F : ℝ → ℝ := fun t ↦ {s : ℝ | 1 / b ≤ |s - z.re|}.indicator (fun s ↦ ((s - z.re) ^ 2)⁻¹) t
   have hF : Integrable F := integrable_indicator_inv_sq (one_div_pos.mpr hb) z.re
   have hF0 : ∀ t, 0 ≤ F t := fun t ↦ by
     simp only [F, indicator]; split_ifs <;> positivity
   set far : ℤ → ℝ := fun j ↦ if j ∈ N then 0 else E j with hfar
-  set near : ℤ → ℝ := fun j ↦ if j ∈ N then E j else 0 with hnear
-  have hsplit : E = fun j ↦ near j + far j := by
-    funext j; simp only [hnear, hfar]; split_ifs <;> simp
-  have hnear_s : Summable near := summable_of_ne_finset_zero (s := N) fun j hj ↦ by
-    simp [hnear, hj]
-  have hnear_sum : ∑' j, near j = ∑ j ∈ N, E j := by
-    rw [tsum_eq_sum (s := N) fun j hj ↦ by simp [hnear, hj]]
-    exact Finset.sum_congr rfl fun j hj ↦ by simp [hnear, hj]
+  set K₃ : ℝ := 1 / (2 * a) *
+    ∫ t, {s : ℝ | 1 / b ≤ |s - 0|}.indicator (fun s ↦ ((s - 0) ^ 2)⁻¹) t
   have hbound : ∀ j, |far j| ≤ 1 / (2 * a) * ∫ t in multPt m j..multPt m (j + 1), F t := by
     intro j
     by_cases hj : j ∈ N
@@ -80,6 +66,36 @@ theorem exists_abs_sum_multErr_sub_log_infDist_le_uniform {a b : ℝ} (ha : 0 < 
           hfar_abs.tsum_le_tsum hbound hsumF.summable
       _ = K₃ := by
           rw [hsumF.tsum_eq, integral_indicator_inv_sq_translate]
+  exact ⟨hfar_s, hfar_le⟩
+
+/-- Uniform version of `OCS.exists_abs_sum_multErr_sub_log_infDist_le`: the constant
+`K = K₃ + 3 K₁ + 3 K₂` depends only on `(a, b)`.  (Proof copied from the vendored one, with the
+constants `K₁ K₂ K₃` fixed before `m` is introduced.) -/
+theorem exists_abs_sum_multErr_sub_log_infDist_le_uniform {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    ∃ K : ℝ, ∀ (m : ℝ → ℝ), OCS.IsMultWeight m a b → ∀ z : ℂ, |z.im| ≤ 1 → z ∉ OCS.multGammaC m →
+      |(∑' j : ℤ, OCS.multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j) -
+          Real.log (infDist z (OCS.multGammaC m))| ≤ K := by
+  set K₁ := Real.log (3 / a + 1) + b * ∫ s in (-(3 / a))..(3 / a), |Real.log ‖(s : ℂ) - 0‖|
+  set K₂ := |Real.log (a / (2 * b ^ 2))| + |Real.log (3 / a + 1)|
+  set K₃ := 1 / (2 * a) *
+    ∫ t, {s : ℝ | 1 / b ≤ |s - 0|}.indicator (fun s ↦ ((s - 0) ^ 2)⁻¹) t
+  refine ⟨K₃ + 3 * K₁ + 3 * K₂, fun m hw z hz1 _ ↦ ?_⟩
+  set k := multIdx m z.re
+  set N := Finset.Icc (k - 1) (k + 1) with hN
+  set E : ℤ → ℝ := fun j ↦ multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j with hE_def
+  obtain ⟨i, hi, hmin, hd⟩ := exists_infDist_multGammaC_eq hw z
+  set far : ℤ → ℝ := fun j ↦ if j ∈ N then 0 else E j with hfar
+  set near : ℤ → ℝ := fun j ↦ if j ∈ N then E j else 0 with hnear
+  have hsplit : E = fun j ↦ near j + far j := by
+    funext j; simp only [hnear, hfar]; split_ifs <;> simp
+  have hnear_s : Summable near := summable_of_ne_finset_zero (s := N) fun j hj ↦ by
+    simp [hnear, hj]
+  have hnear_sum : ∑' j, near j = ∑ j ∈ N, E j := by
+    rw [tsum_eq_sum (s := N) fun j hj ↦ by simp [hnear, hj]]
+    exact Finset.sum_congr rfl fun j hj ↦ by simp [hnear, hj]
+  have hfar_all := far_part_bound ha hb hw z N hN
+  have hfar_s : Summable far := hfar_all.1
+  have hfar_le : |∑' j, far j| ≤ K₃ := hfar_all.2
   -- the near part
   have hcard : (N.erase i).card ≤ 3 := by
     refine (Finset.card_erase_le).trans ?_

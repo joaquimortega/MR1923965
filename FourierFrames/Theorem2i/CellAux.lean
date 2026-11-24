@@ -46,7 +46,8 @@ theorem continuousOn_logNorm (z : ℂ) {a b : ℝ} (ha : 0 < a)
   have hs0 : ∀ s ∈ Icc a b, (s : ℂ) ≠ 0 := fun s hs => by
     exact_mod_cast (ha.trans_le hs.1).ne'
   apply ContinuousOn.log
-  · exact (continuousOn_const.sub (continuousOn_const.div Complex.continuous_ofReal.continuousOn hs0)).norm
+  · exact (continuousOn_const.sub
+      (continuousOn_const.div Complex.continuous_ofReal.continuousOn hs0)).norm
   · intro s hs
     have hs' := hs0 s hs
     have h1 : 1 - z / (s : ℂ) = ((s : ℂ) - z) / s := by field_simp
@@ -58,35 +59,29 @@ theorem sqrt_re_im (z : ℂ) : Real.sqrt (z.re ^ 2 + z.im ^ 2) = ‖z‖ := by
   congr 1
   ring
 
-/-- Taylor estimate for the smeared term `A_n`. -/
-theorem A_bound (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : ℂ} {M' : ℝ}
+/-- Pointwise Taylor estimate behind `A_bound`: on the cell, `H(log s)` differs from its first-order
+expansion at `log r_n` by at most `M'/2 · (log t_n - log t_{n-1})²`. -/
+private theorem A_taylor (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : ℂ} {M' : ℝ}
     (hz : ∀ s ∈ Icc (t (n - 1)) (t n),
       0 < ‖(s : ℂ) - z‖ ∧ ‖z‖ * s / ‖(s : ℂ) - z‖ ^ 2 ≤ M') :
-    |∫ s in cell t n, (Real.log ‖1 - z / (s : ℂ)‖ - Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖) *
-        deriv ψ s| ≤
+    ∀ s ∈ Icc (t (n - 1)) (t n),
+      |Hfun z.re z.im (Real.log s) - Hfun z.re z.im (Real.log (rCentre ψ t n)) -
+        H1 z.re z.im (Real.log (rCentre ψ t n)) * (Real.log s - Real.log (rCentre ψ t n))| ≤
       M' / 2 * (Real.log (t n) - Real.log (t (n - 1))) ^ 2 := by
   have hn1 : 1 ≤ n := by omega
-  set a := t (n - 1) with ha_def
-  set b := t n with hb_def
-  set r := rCentre ψ t n with hr_def
+  set a := t (n - 1)
+  set b := t n
+  set r := rCentre ψ t n
   have ha : 0 < a := t_pos h (by omega)
   obtain ⟨har, hrb⟩ := h.rCentre_mem hn1
   have hr_mem : r ∈ Icc a b := ⟨har.le, hrb.le⟩
-  have hszne : ∀ s ∈ Icc a b, (s : ℂ) ≠ z := fun s hs hsz => by
-    have := (hz s hs).1
-    rw [hsz, sub_self, norm_zero] at this
-    exact lt_irrefl _ this
   have hspos : ∀ s ∈ Icc a b, 0 < s := fun s hs => ha.trans_le hs.1
   have hM'0 : 0 ≤ M' := by
     have h1 := (hz a ⟨le_rfl, (h.mono (show n - 1 < n by omega)).le⟩).2
     have h2 : 0 ≤ ‖z‖ * a / ‖(a : ℂ) - z‖ ^ 2 := by positivity
     linarith
-  set F : ℝ → ℝ := fun s => Real.log ‖1 - z / (s : ℂ)‖ with hF
-  have hFc : ContinuousOn F (Icc a b) := continuousOn_logNorm z ha hszne
-  set HH := Hfun z.re z.im with hHH
-  have hFH : ∀ s ∈ Icc a b, F s = HH (Real.log s) := fun s hs =>
-    log_norm_one_sub_div_eq z (hspos s hs) (hszne s hs)
-  set σ0 := Real.log r with hσ0
+  set HH := Hfun z.re z.im
+  set σ0 := Real.log r
   have hlog_mem : ∀ s ∈ Icc a b, Real.log s ∈ Icc (Real.log a) (Real.log b) := fun s hs =>
     ⟨Real.log_le_log ha hs.1, Real.log_le_log (hspos s hs) hs.2⟩
   have hb : 0 < b := ha.trans_le (h.mono (show n - 1 < n by omega)).le
@@ -113,19 +108,44 @@ theorem A_bound (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : ℂ} {M' : 
     rw [e, sqrt_re_im]
     exact this
   have hσ0m : σ0 ∈ Icc (Real.log a) (Real.log b) := hlog_mem r hr_mem
-  set lam := Real.log b - Real.log a with hlam
-  -- pointwise Taylor bound
-  have hT : ∀ s ∈ Icc a b, |HH (Real.log s) - HH σ0 - H1 z.re z.im σ0 * (Real.log s - σ0)| ≤
-      M' / 2 * lam ^ 2 := by
-    intro s hs
-    have := taylor2 h1 h2 hM2 hσ0m (hlog_mem s hs)
-    refine this.trans ?_
-    have hl := hlog_mem s hs
-    have hsq : (Real.log s - σ0) ^ 2 ≤ lam ^ 2 := by
-      apply sq_le_sq'
-      · linarith [hl.1, hl.2, hσ0m.1, hσ0m.2]
-      · linarith [hl.1, hl.2, hσ0m.1, hσ0m.2]
-    nlinarith
+  set lam := Real.log b - Real.log a
+  intro s hs
+  have := taylor2 h1 h2 hM2 hσ0m (hlog_mem s hs)
+  refine this.trans ?_
+  have hl := hlog_mem s hs
+  have hsq : (Real.log s - σ0) ^ 2 ≤ lam ^ 2 := by
+    apply sq_le_sq'
+    · linarith [hl.1, hl.2, hσ0m.1, hσ0m.2]
+    · linarith [hl.1, hl.2, hσ0m.1, hσ0m.2]
+  nlinarith
+
+/-- Taylor estimate for the smeared term `A_n`. -/
+theorem A_bound (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : ℂ} {M' : ℝ}
+    (hz : ∀ s ∈ Icc (t (n - 1)) (t n),
+      0 < ‖(s : ℂ) - z‖ ∧ ‖z‖ * s / ‖(s : ℂ) - z‖ ^ 2 ≤ M') :
+    |∫ s in cell t n, (Real.log ‖1 - z / (s : ℂ)‖ - Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖) *
+        deriv ψ s| ≤
+      M' / 2 * (Real.log (t n) - Real.log (t (n - 1))) ^ 2 := by
+  have hn1 : 1 ≤ n := by omega
+  have hT := A_taylor h hn hz
+  set a := t (n - 1)
+  set b := t n
+  set r := rCentre ψ t n
+  have ha : 0 < a := t_pos h (by omega)
+  obtain ⟨har, hrb⟩ := h.rCentre_mem hn1
+  have hr_mem : r ∈ Icc a b := ⟨har.le, hrb.le⟩
+  have hszne : ∀ s ∈ Icc a b, (s : ℂ) ≠ z := fun s hs hsz => by
+    have := (hz s hs).1
+    rw [hsz, sub_self, norm_zero] at this
+    exact lt_irrefl _ this
+  have hspos : ∀ s ∈ Icc a b, 0 < s := fun s hs => ha.trans_le hs.1
+  set F : ℝ → ℝ := fun s => Real.log ‖1 - z / (s : ℂ)‖
+  have hFc : ContinuousOn F (Icc a b) := continuousOn_logNorm z ha hszne
+  set HH := Hfun z.re z.im
+  have hFH : ∀ s ∈ Icc a b, F s = HH (Real.log s) := fun s hs =>
+    log_norm_one_sub_div_eq z (hspos s hs) (hszne s hs)
+  set σ0 := Real.log r
+  set lam := Real.log b - Real.log a
   -- integrals
   have hgint : IntegrableOn (fun s : ℝ => (Real.log s - σ0) * deriv ψ s) (cell t n) := by
     have : ContinuousOn (fun s : ℝ => (Real.log s - σ0) * deriv ψ s) (Icc a b) := by
@@ -174,8 +194,6 @@ theorem cellTerm_eq (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : ℂ}
       (Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖ - Real.log ‖1 - z / zPt ψ t C n‖) := by
   have hn1 : 1 ≤ n := by omega
   have ha : 0 < t (n - 1) := t_pos h (by omega)
-  obtain ⟨har, hrb⟩ := h.rCentre_mem hn1
-  have hr_mem : rCentre ψ t n ∈ Icc (t (n - 1)) (t n) := ⟨har.le, hrb.le⟩
   have hFc := continuousOn_logNorm z ha hz
   have hf1int : IntegrableOn (fun s : ℝ =>
       (Real.log ‖1 - z / (s : ℂ)‖ - Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖) * deriv ψ s)

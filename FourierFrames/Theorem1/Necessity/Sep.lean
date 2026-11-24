@@ -17,7 +17,6 @@ theorem summable_int_one_add_sq : Summable fun n : ℤ ↦ 1 / (1 + (n : ℝ) ^ 
   have h := (Real.summable_one_div_int_pow (p := 2)).2 (by norm_num)
   refine Summable.of_norm_bounded_eventually h ?_
   filter_upwards [Filter.eventually_cofinite_ne 0] with n hn
-  have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn
   have hpos : 0 < (n : ℝ) ^ 2 := by positivity
   rw [Real.norm_of_nonneg (by positivity)]
   exact one_div_le_one_div_of_le hpos (by linarith)
@@ -25,7 +24,8 @@ theorem summable_int_one_add_sq : Summable fun n : ℤ ↦ 1 / (1 + (n : ℝ) ^ 
 theorem one_add_sq_floor_le {x : ℝ} {n : ℤ} (hx : (n : ℝ) ≤ x) (hx' : x < n + 1) :
     1 / (1 + x ^ 2) ≤ 3 * (1 / (1 + (n : ℝ) ^ 2)) := by
   have h1 : (n : ℝ) ^ 2 ≤ 2 * x ^ 2 + 2 := by
-    nlinarith [sq_nonneg (x - 1), sq_nonneg (x + 1), sq_nonneg ((n : ℝ) - x), sq_nonneg ((n : ℝ) + x)]
+    nlinarith [sq_nonneg (x - 1), sq_nonneg (x + 1), sq_nonneg ((n : ℝ) - x),
+        sq_nonneg ((n : ℝ) + x)]
   rw [mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith [sq_nonneg x]
 
@@ -81,7 +81,7 @@ theorem card_fiber_le {Λ : Set ℝ} {δ : ℝ} (hδ : 0 < δ)
 theorem IsSeparated.summable_inv_one_add_sq' {Λ : Set ℝ} {δ : ℝ} (hδ : 0 < δ)
     (hsep : ∀ a ∈ Λ, ∀ b ∈ Λ, a ≠ b → δ ≤ |a - b|) :
     Summable fun x : Λ ↦ 1 / (1 + (x : ℝ) ^ 2) := by
-  set N : ℕ := ⌊1 / δ⌋₊ + 1 with hN
+  set N : ℕ := ⌊1 / δ⌋₊ + 1
   let e : Λ ≃ Σ n : ℤ, {x : Λ // ⌊(x : ℝ)⌋ = n} :=
     (Equiv.sigmaFiberEquiv (fun x : Λ ↦ ⌊(x : ℝ)⌋)).symm
   rw [← e.symm.summable_iff]

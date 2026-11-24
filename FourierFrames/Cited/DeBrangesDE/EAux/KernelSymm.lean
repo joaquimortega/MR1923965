@@ -34,7 +34,6 @@ theorem deBrangesKernel_conj_symm (E : ℂ → ℂ) (w z : ℂ) :
     ring
   · have hw : w ≠ conj z := by rintro rfl; exact hz (Complex.conj_conj z).symm
     rw [ite_eq_right hz, ite_eq_right hw]
-    have h1 : z - conj w ≠ 0 := sub_ne_zero.mpr hz
     have h2 : w - conj z ≠ 0 := sub_ne_zero.mpr hw
     have h3 : conj z - w ≠ 0 := by
       intro h; apply h2; rw [← neg_eq_zero, neg_sub]; exact h

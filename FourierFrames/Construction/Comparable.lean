@@ -107,7 +107,8 @@ theorem norm_multF_comparable (hw : OCS.IsMultWeight m a b) :
     have hdD : infDist z (OCS.multGammaC m) ≤ D := by
       refine (infDist_le_add hw z).trans ?_
       rw [hD]; linarith
-    have hm1 : min 1 (infDist z (OCS.multGammaC m)) ≤ infDist z (OCS.multGammaC m) := min_le_right _ _
+    have hm1 : min 1 (infDist z (OCS.multGammaC m)) ≤ infDist z (OCS.multGammaC m) :=
+      min_le_right _ _
     have hm2 : infDist z (OCS.multGammaC m) ≤ D * min 1 (infDist z (OCS.multGammaC m)) := by
       rcases le_total (infDist z (OCS.multGammaC m)) 1 with h | h
       · rw [min_eq_right h]; nlinarith
@@ -171,7 +172,6 @@ theorem exists_upper_on_compact (hF : Differentiable ℂ F) (hne : ∃ t, F t = 
     have hγ0 : F γ = 0 := hγ
     rw [hγ0, sub_zero, ← dist_eq_norm] at hlip
     rw [hγd]
-    have hdnn : 0 ≤ dist z γ := dist_nonneg
     calc ‖F z‖ ≤ L * dist z γ := hlip
       _ ≤ (|M| + |L| + 1) * dist z γ := by gcongr; linarith [abs_nonneg M]
 
@@ -246,8 +246,8 @@ theorem finite_bounds {ι : Type*} {S : Set ι} (hS : S.Finite) (f : ι → ℝ)
     ∃ u₁ u₂ : ℝ, 0 < u₁ ∧ 0 < u₂ ∧ ∀ x ∈ S, u₁ ≤ f x ∧ f x ≤ u₂ := by
   induction S, hS using Set.Finite.induction_on with
   | empty => exact ⟨1, 1, one_pos, one_pos, by simp⟩
-  | @insert a s ha hs ih =>
-    obtain ⟨u₁, u₂, h1, h2, h⟩ := ih (fun x hx ↦ hf x (Set.mem_insert_of_mem _ hx))
+  | @insert a s ha _ ih =>
+    obtain ⟨u₁, u₂, h1, _, h⟩ := ih (fun x hx ↦ hf x (Set.mem_insert_of_mem _ hx))
     have hfa := hf a (Set.mem_insert _ _)
     refine ⟨min u₁ (f a), max u₂ (f a), lt_min h1 hfa, lt_max_of_lt_right hfa, fun x hx ↦ ?_⟩
     rcases hx with rfl | hx
@@ -272,7 +272,6 @@ theorem le_infDist_add_infDist {S T : Set ℂ} (hS : S.Nonempty) (hT : T.Nonempt
     (h : ∀ x ∈ S, ∀ y ∈ T, η ≤ dist x y) (z : ℂ) : η ≤ infDist z S + infDist z T := by
   by_contra hlt
   push Not at hlt
-  have hε : 0 < η - (infDist z S + infDist z T) := by linarith
   obtain ⟨x, hxS, hx⟩ := (Metric.infDist_lt_iff hS).1
     (show infDist z S < infDist z S + (η - (infDist z S + infDist z T)) / 2 by linarith)
   have h1 : η ≤ infDist x T := (le_infDist hT).2 fun y hy ↦ h x hxS y hy

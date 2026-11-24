@@ -39,7 +39,7 @@ theorem differentiableOn_tsum_of_cofinite_bound {ι : Type*} {F : ι → ℂ →
     (hb : ∀ᶠ i in cofinite, ∀ w ∈ U, ‖F i w‖ ≤ u i) :
     DifferentiableOn ℂ (fun w ↦ ∑' i, F i w) U := by
   classical
-  set s : Set ι := {i | ¬ ∀ w ∈ U, ‖F i w‖ ≤ u i} with hs_def
+  set s : Set ι := {i | ¬ ∀ w ∈ U, ‖F i w‖ ≤ u i}
   have hsfin : s.Finite := Filter.eventually_cofinite.1 hb
   let G : ι → ℂ → ℂ := fun i w ↦ if i ∈ s then 0 else F i w
   have hGd : ∀ i, DifferentiableOn ℂ (G i) U := by
@@ -60,9 +60,6 @@ theorem differentiableOn_tsum_of_cofinite_bound {ι : Type*} {F : ι → ℂ →
   have hfin : DifferentiableOn ℂ (fun w ↦ ∑ i ∈ hsfin.toFinset, F i w) U :=
     DifferentiableOn.fun_sum fun i _ ↦ hF i
   refine (hfin.add hG).congr fun w hw ↦ ?_
-  have hsum : Summable fun i ↦ F i w :=
-    hu.of_norm_bounded_eventually (by
-      filter_upwards [hb] with i hi using hi w hw)
   have hsumG : Summable fun i ↦ G i w :=
     Summable.of_norm_bounded hu.abs (fun i ↦ hGb i w hw)
   have hsum1 : Summable fun i ↦ (if i ∈ s then F i w else 0) :=
@@ -72,7 +69,7 @@ theorem differentiableOn_tsum_of_cofinite_bound {ι : Type*} {F : ι → ℂ →
   have hsplit : (fun i ↦ F i w) = fun i ↦ (if i ∈ s then F i w else 0) + G i w := by
     funext i
     by_cases h : i ∈ s <;> simp [G, h]
-  show ∑' i, F i w = (∑ i ∈ hsfin.toFinset, F i w) + ∑' i, G i w
+  change ∑' i, F i w = (∑ i ∈ hsfin.toFinset, F i w) + ∑' i, G i w
   rw [hsplit, hsum1.tsum_add hsumG]
   congr 1
   rw [tsum_eq_sum (s := hsfin.toFinset) (fun i hi ↦ by
@@ -258,7 +255,7 @@ abbrev sampCore : InnerProductSpace.Core ℂ PWFun where
   conj_inner_symm f g := sampInner_conj_symm Λ _ _
   re_inner_nonneg f := by
     have h := sampInner_self Λ (PWFun.val f)
-    show 0 ≤ (sampInner Λ (PWFun.val f) (PWFun.val f)).re
+    change 0 ≤ (sampInner Λ (PWFun.val f) (PWFun.val f)).re
     rw [h, Complex.ofReal_re]
     exact tsum_nonneg fun x ↦ by positivity
   add_left f g h := sampInner_add_left hs f.memPW g.memPW h.memPW
@@ -410,7 +407,7 @@ theorem exists_samplingHilbertSpace (hPW : PaleyWienerThm) :
     rw [dslope_of_ne _ hzz, slope_def_field, hz]
     field_simp
     ring
-  · intro ζ hζ
+  · intro ζ _
     obtain ⟨C, hC0, hC⟩ := samp_H2 hs hPW ζ
     let L : PWFun →ₗ[ℂ] ℂ := (LinearMap.proj ζ).comp PWFun.val
     refine (AddMonoidHomClass.continuous_of_bound L (Real.sqrt C) fun h ↦ ?_)
@@ -513,7 +510,8 @@ theorem differentiableOn_hbQuot {E A : ℂ → ℂ} (hE : IsStrictHB E)
     DifferentiableOn ℂ (hbQuot E A) {z : ℂ | 0 < z.im} := by
   have hEd : Differentiable ℂ E := hE.1.1
   have h1 : DifferentiableOn ℂ E {z : ℂ | 0 < z.im} := hEd.differentiableOn
-  have h2 : DifferentiableOn ℂ (fstar E) {z : ℂ | 0 < z.im} := (Differentiable.fstar hEd).differentiableOn
+  have h2 : DifferentiableOn ℂ (fstar E) {z : ℂ | 0 < z.im} :=
+      (Differentiable.fstar hEd).differentiableOn
   unfold hbQuot
   exact (h1.add (h2.mul hA)).div (h1.sub (h2.mul hA)) fun z hz ↦ denom_ne_zero hE hz (hA1 z hz)
 
@@ -623,9 +621,8 @@ theorem norm_hk_le {R : ℝ} (hR : 1 / 2 ≤ R) {x : ℝ} {z : ℂ} (hz : ‖z�
   nlinarith [mul_le_mul_of_nonneg_right h4 h5, mul_le_mul_of_nonneg_right h2 h5]
 
 /-- `Re(-i · hk λ z) = y/|λ - z|²` for `y = Im z ≠ 0`. -/
-theorem re_neg_I_mul_hk {x : ℝ} {z : ℂ} (hz : z.im ≠ 0) :
+theorem re_neg_I_mul_hk {x : ℝ} {z : ℂ} :
     (-I * hk x z).re = z.im / (((x : ℝ) - z.re) ^ 2 + z.im ^ 2) := by
-  have hpos : 0 < ((x : ℝ) - z.re) ^ 2 + z.im ^ 2 := by positivity
   have h0 : ((x : ℂ) / (1 + (x : ℂ) ^ 2)).im = 0 := by
     have : ((x : ℂ) / (1 + (x : ℂ) ^ 2)) = ((x / (1 + x ^ 2) : ℝ) : ℂ) := by push_cast; rfl
     rw [this, Complex.ofReal_im]
@@ -651,14 +648,14 @@ theorem summable_norm_herglotz {Λ : Set ℝ} (hΛ : IsSeparated Λ) {c : ℝ �
 
 /-- `Re(-i/π · S(z)) = (1/π) ∑ c_λ y/|λ - z|²` on `ℂ₊`. -/
 theorem re_herglotzSum {Λ : Set ℝ} (hΛ : IsSeparated Λ) {c : ℝ → ℝ}
-    (hcs : Summable fun x : Λ ↦ |c x| / (1 + (x : ℝ) ^ 2)) {z : ℂ} (hz : 0 < z.im) :
+    (hcs : Summable fun x : Λ ↦ |c x| / (1 + (x : ℝ) ^ 2)) {z : ℂ} :
     ((-I / Real.pi) * herglotzSum Λ c z).re =
       ∑' x : Λ, c x * (z.im / (Real.pi * (((x : ℝ) - z.re) ^ 2 + z.im ^ 2))) := by
   have hsum := (summable_norm_herglotz hΛ hcs z).of_norm
   unfold herglotzSum
   rw [← tsum_mul_left, Complex.re_tsum (hsum.mul_left _)]
   refine tsum_congr fun x ↦ ?_
-  have h1 := re_neg_I_mul_hk (x := (x : ℝ)) hz.ne'
+  have h1 := re_neg_I_mul_hk (x := (x : ℝ)) (z := z)
   have h2 : (-I / (Real.pi : ℂ)) * ((c x : ℂ) * hk (x : ℝ) z) =
       ((c x / Real.pi : ℝ) : ℂ) * (-I * hk (x : ℝ) z) := by
     push_cast; ring
@@ -736,9 +733,10 @@ theorem fstar_entSum {Λ : Set ℝ} (hΛ : IsSeparated Λ) {c : ℝ → ℝ}
     (hcs : Summable fun x : Λ ↦ |c x| / (1 + (x : ℝ) ^ 2)) {G : ℂ → ℂ}
     (hGd : Differentiable ℂ G) (hG0 : ∀ x ∈ Λ, G (x : ℂ) = 0) (hGs : fstar G = G) :
     fstar (entSum Λ c G) = entSum Λ c G := by
-  refine Differentiable.eq_of_eqOn_upper (Differentiable.fstar (differentiable_entSum hΛ hcs hGd hG0))
+  refine Differentiable.eq_of_eqOn_upper
+      (Differentiable.fstar (differentiable_entSum hΛ hcs hGd hG0))
     (differentiable_entSum hΛ hcs hGd hG0) fun z hz ↦ ?_
-  have hz' : (conj z).im ≠ 0 := by simp; exact hz.ne'
+  have hz' : (conj z).im ≠ 0 := by simp only [conj_im, ne_eq, neg_eq_zero]; exact hz.ne'
   have hkc : ∀ x : ℝ, conj (hk x (conj z)) = hk x z := fun x ↦ by simp [hk]
   have hS : conj (herglotzSum Λ c (conj z)) = herglotzSum Λ c z := by
     unfold herglotzSum
@@ -746,7 +744,7 @@ theorem fstar_entSum {Λ : Set ℝ} (hΛ : IsSeparated Λ) {c : ℝ → ℝ}
     refine tsum_congr fun x ↦ ?_
     rw [map_mul, hkc, Complex.conj_ofReal]
   have hGz : conj (G (conj z)) = G z := congrFun hGs z
-  show conj (entSum Λ c G (conj z)) = entSum Λ c G z
+  change conj (entSum Λ c G (conj z)) = entSum Λ c G z
   rw [entSum_eq hG0 hz', entSum_eq hG0 hz.ne', map_mul, hGz, hS]
 
 end Kernel
@@ -773,7 +771,6 @@ theorem isGenusOneData_zeroSet {Λ : Set ℝ} (hΛ : IsSeparated Λ) :
       filter_upwards [hΛ.eventually_le_abs 1] with x hx
       rw [Real.norm_of_nonneg (by positivity), Complex.norm_real, Real.norm_eq_abs]
       have hx2 : 1 ≤ (x : ℝ) ^ 2 := by nlinarith [abs_nonneg (x : ℝ), sq_abs (x : ℝ)]
-      have hpos : 0 < |(x : ℝ)| := by linarith
       rw [inv_pow, sq_abs, mul_one_div, inv_eq_one_div, div_le_div_iff₀ (by positivity)
         (by positivity)]
       linarith
@@ -885,7 +882,6 @@ theorem exists_herglotz_const {Λ : Set ℝ} (hΛ : IsSeparated Λ) {E A G : ℂ
     refine hcs.congr fun x ↦ ?_
     simp only [hc]
     rw [abs_of_nonneg (by positivity)]
-  have hU : IsOpen {z : ℂ | 0 < z.im} := isOpen_lt continuous_const Complex.continuous_im
   have hW₀ : Differentiable ℂ (fun z ↦ (-I / Real.pi) * entSum Λ c G z - I * p * z * G z) :=
     ((differentiable_entSum hΛ hcs' hG hG0).const_mul _).sub
       (((differentiable_const _).mul differentiable_id).mul hG)
@@ -901,7 +897,7 @@ theorem exists_herglotz_const {Λ : Set ℝ} (hΛ : IsSeparated Λ) {E A G : ℂ
   obtain ⟨a, ha⟩ := exists_const_of_re_eq_zero hD (fun z hz ↦ by
     have h1 : ((-I / Real.pi) * herglotzSum Λ c z).re =
         ∑' x : Λ, ‖E ((x : ℝ) : ℂ)‖ ^ 2 *
-          (z.im / (Real.pi * (((x : ℝ) - z.re) ^ 2 + z.im ^ 2))) := re_herglotzSum hΛ hcs' hz
+          (z.im / (Real.pi * (((x : ℝ) - z.re) ^ 2 + z.im ^ 2))) := re_herglotzSum hΛ hcs'
     have h2 := hre z hz
     simp only [Pi.sub_apply, Complex.sub_re]
     have h3 : (I * (p : ℂ) * z).re = -(p * z.im) := by
@@ -1011,7 +1007,7 @@ theorem exists_F {E A P Q : ℂ → ℂ} (hE : IsHB E) (hE0 : ∀ x : ℝ, E (x 
     have h2 : conj (fstar E (conj z)) = E z := by simp [fstar]
     have h3 : conj (P (conj z)) = -Q z := congrFun hPQ z
     rw [h2, h3] at h1
-    show E z * conj (-Φ (conj z)) = Q z
+    change E z * conj (-Φ (conj z)) = Q z
     rw [map_neg]
     linear_combination -h1
   refine ⟨fstar (fun z ↦ -Φ z), Differentiable.fstar hΦd.neg, hEF, ?_, ?_⟩
@@ -1059,7 +1055,7 @@ theorem theorem1_necessity (hPW : PaleyWienerThm) (hC : TheoremC) (hF : TheoremF
   have hEs : IsStrictHB E := HEEqPW.isStrictHB hEHB hEPW
   have hE0 : ∀ x : ℝ, E (x : ℂ) ≠ 0 := HEEqPW.ne_zero_ofReal hEHB hEPW
   -- Step 3: Theorem F
-  obtain ⟨A, hAd, hA1, p, hp, hcs, hpo⟩ :=
+  obtain ⟨A, hAd, hA1, p, _, hcs, hpo⟩ :=
     exists_herglotz_data hF Λ hEs hE0 (fun f hf ↦ hnorm f ((hmem f).1 hf))
   have hcs' : Summable fun x : Λ ↦ |‖E ((x : ℝ) : ℂ)‖ ^ 2| / (1 + (x : ℝ) ^ 2) := by
     refine hcs.congr fun x ↦ ?_

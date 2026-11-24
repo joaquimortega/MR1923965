@@ -33,7 +33,8 @@ lemma Gy_eq_log_norm (y : ℝ) :
 lemma intervalIntegrable_Gy (y u v : ℝ) : IntervalIntegrable (Gy y) volume u v := by
   rw [Gy_eq_log_norm]; exact OCS.intervalIntegrable_log_norm_sub _ u v
 
-lemma log_sub_le_div {A B : ℝ} (hA : 0 < A) (hB : 0 < B) : Real.log A - Real.log B ≤ (A - B) / B := by
+lemma log_sub_le_div {A B : ℝ} (hA : 0 < A) (hB : 0 < B) :
+    Real.log A - Real.log B ≤ (A - B) / B := by
   rw [← Real.log_div hA.ne' hB.ne']
   have := Real.log_le_sub_one_of_pos (div_pos hA hB)
   have h2 : A / B - 1 = (A - B) / B := by field_simp
@@ -96,7 +97,6 @@ lemma shift_eq (y x R : ℝ) :
     intervalIntegral.integral_symm _ _
   have e3 : -R - x = -(R + x) := by ring
   have e4 : R + 0 = R := by ring
-  have e5 : R + x = R + x := rfl
   have e6 : R - x + 0 = R - x := by ring
   have e7 : R - x + x = R := by ring
   rw [e4, e6, e7]
@@ -117,7 +117,6 @@ lemma abs_shift_le (y : ℝ) {x R : ℝ} (hR : 0 < R) (hxR : 4 * |x| ≤ R) :
         rw [abs_of_nonpos h, abs_of_nonpos hu.2]; linarith [hu.1]
     have hu1 := abs_le.1 hu'
     have hx1 := abs_le.1 (le_refl |x|)
-    have hxa := abs_nonneg x
     have hr : 0 < R / 2 := by positivity
     have hp : R / 2 ≤ R + u := by linarith [hu1.1]
     have hq : R / 2 ≤ R - x + u := by
@@ -132,7 +131,8 @@ lemma abs_shift_le (y : ℝ) {x R : ℝ} (hR : 0 < R) (hxR : 4 * |x| ≤ R) :
     have h3 : (2 * (R / 2) ^ 2) = R ^ 2 / 2 := by ring
     rw [h3, div_div_eq_mul_div]
     rw [div_le_div_iff₀ (by positivity) hR]
-    nlinarith [abs_nonneg x, abs_nonneg (2 * R + 2 * u - x), mul_le_mul_of_nonneg_left h2 (abs_nonneg x)]
+    nlinarith [abs_nonneg x, abs_nonneg (2 * R + 2 * u - x),
+      mul_le_mul_of_nonneg_left h2 (abs_nonneg x)]
   have := intervalIntegral.norm_integral_le_of_norm_le_const hb
   rw [Real.norm_eq_abs] at this
   refine this.trans ?_
@@ -141,7 +141,8 @@ lemma abs_shift_le (y : ℝ) {x R : ℝ} (hR : 0 < R) (hxR : 4 * |x| ≤ R) :
   rw [e]
 
 /-- Antiderivative of `log (t² + c²) - 2 log t`. -/
-def Bf (c t : ℝ) : ℝ := t * Real.log (t ^ 2 + c ^ 2) - 2 * (t * Real.log t) + 2 * c * Real.arctan (t / c)
+def Bf (c t : ℝ) : ℝ :=
+  t * Real.log (t ^ 2 + c ^ 2) - 2 * (t * Real.log t) + 2 * c * Real.arctan (t / c)
 
 lemma hasDerivAt_Bf {c : ℝ} (hc : 0 < c) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (Bf c) (Real.log (t ^ 2 + c ^ 2) - 2 * Real.log t) t := by
@@ -172,7 +173,8 @@ lemma continuous_Bf {c : ℝ} (hc : 0 < c) : Continuous (Bf c) := by
 
 lemma Bf_zero (c : ℝ) : Bf c 0 = 0 := by simp [Bf]
 
-lemma Gy_sub_Gy_zero (c t : ℝ) : 2 * (Gy c t - Gy 0 t) = Real.log (t ^ 2 + c ^ 2) - 2 * Real.log t := by
+lemma Gy_sub_Gy_zero (c t : ℝ) :
+    2 * (Gy c t - Gy 0 t) = Real.log (t ^ 2 + c ^ 2) - 2 * Real.log t := by
   simp only [Gy]
   have : Real.log (t ^ 2 + 0 ^ 2) = 2 * Real.log t := by simp [Real.log_pow]
   rw [this]; ring
@@ -181,7 +183,8 @@ lemma integral_Gy_sub_Gy_zero {c : ℝ} (hc : 0 < c) {R : ℝ} (hR : 0 < R) :
     ∫ t in (-R)..R, (Gy c t - Gy 0 t) = Bf c R := by
   have hI := intervalIntegrable_Gy
   have hint : IntervalIntegrable (fun t ↦ Gy c t - Gy 0 t) volume 0 R := (hI c _ _).sub (hI 0 _ _)
-  have hint' : IntervalIntegrable (fun t ↦ Gy c t - Gy 0 t) volume (-R) 0 := (hI c _ _).sub (hI 0 _ _)
+  have hint' : IntervalIntegrable (fun t ↦ Gy c t - Gy 0 t) volume (-R) 0 :=
+    (hI c _ _).sub (hI 0 _ _)
   have h1 : ∫ t in (-R)..0, (Gy c t - Gy 0 t) = ∫ t in (0 : ℝ)..R, (Gy c t - Gy 0 t) := by
     have := intervalIntegral.integral_comp_neg (a := 0) (b := R) (fun t ↦ Gy c t - Gy 0 t)
     simp only [Gy_neg, neg_zero] at this

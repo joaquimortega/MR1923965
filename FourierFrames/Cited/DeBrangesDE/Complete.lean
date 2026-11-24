@@ -37,10 +37,10 @@ theorem exists_exhaustion (D : DBData E φ) (α : ℝ) :
   · rw [Set.Finite.mem_toFinset] at hγ ⊢
     have h1 : |(γ : ℝ)| < m + 1 := hγ
     have h2 : (m : ℝ) ≤ n := by exact_mod_cast hmn
-    show |(γ : ℝ)| < n + 1
+    change |(γ : ℝ)| < n + 1
     linarith
   · rw [Set.Finite.mem_toFinset]
-    show |(γ : ℝ)| < ⌈|(γ : ℝ)|⌉₊ + 1
+    change |(γ : ℝ)| < ⌈|(γ : ℝ)|⌉₊ + 1
     linarith [Nat.le_ceil |(γ : ℝ)|]
 
 /-- Partial sums along an exhaustion converge to the `tsum`. -/
@@ -54,7 +54,7 @@ theorem heNormSq_sub_comm (f g : ℂ → ℂ) :
     heNormSq E (fun z ↦ f z - g z) = heNormSq E (fun z ↦ g z - f z) := by
   unfold heNormSq
   refine lintegral_congr fun t ↦ ?_
-  show ‖(f t - g t) / E t‖ₑ ^ 2 = ‖(g t - f t) / E t‖ₑ ^ 2
+  change ‖(f t - g t) / E t‖ₑ ^ 2 = ‖(g t - f t) / E t‖ₑ ^ 2
   rw [← neg_sub, neg_div, eNorm_neg]
 
 /-- For `F n ⊆ F m`: `‖s_{F m} - s_{F n}‖² = Σ_{F m \ F n} wt |a|²`. -/
@@ -133,7 +133,7 @@ theorem exists_series_limit (D : DBData E φ) {a : ℝ → ℂ}
   have h0 := D.noZero
   have hw0 : ∀ γ : phaseLevel φ α, 0 ≤ wt E γ := fun γ ↦ (wt_pos D γ).le
   obtain ⟨F, hF, hex⟩ := exists_exhaustion D α
-  set s : ℕ → ℂ → ℂ := fun n ↦ partialSum E φ α a (F n) with hs_def
+  set s : ℕ → ℂ → ℂ := fun n ↦ partialSum E φ α a (F n)
   have hs : ∀ n, MemHE E (s n) := fun n ↦ memHE_partialSum D a (F n)
   obtain ⟨g, hg, hpt, hnorm⟩ := memHE_of_cauchy hE h0 s hs (cauchy_partialSum D ha hF hex)
   -- the coefficient sums `⟨f, s_n⟩`

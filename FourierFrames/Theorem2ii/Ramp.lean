@@ -133,7 +133,8 @@ lemma integral_log_one_two_nonneg : 0 ≤ ∫ s in (1 : ℝ)..2, Real.log s := b
 
 lemma integral_log_one_two_le : ∫ s in (1 : ℝ)..2, Real.log s ≤ Real.log 2 := by
   have := intervalIntegral.integral_mono_on (a := 1) (b := 2) (by norm_num)
-    (f := fun s ↦ Real.log s) (g := fun _ ↦ Real.log 2) (intervalIntegral.intervalIntegrable_log' ) intervalIntegrable_const
+    (f := fun s ↦ Real.log s) (g := fun _ ↦ Real.log 2)
+    (intervalIntegral.intervalIntegrable_log') intervalIntegrable_const
     (fun s hs ↦ Real.log_le_log (by linarith [hs.1]) hs.2)
   rw [intervalIntegral.integral_const, smul_eq_mul] at this
   linarith
@@ -188,7 +189,6 @@ theorem rampInt_estimate (ξ : ℝ) : |rampInt ξ - Real.log (max 1 |ξ|)| ≤ 4
   have hPu := P_le ξ
   have hL0 := integral_log_one_two_nonneg
   have hL1 := integral_log_one_two_le
-  have hℓ0 : 0 ≤ Real.log (max 1 |ξ|) := Real.log_nonneg (le_max_left _ _)
   rw [abs_le]
   constructor
   · by_cases hξ : |ξ| ≤ 3
@@ -227,7 +227,7 @@ theorem rampPot_estimate' {a : ℝ} (ha : 0 < a) (x : ℝ) :
     unfold rampInt
     have h' : ∫ s in (1 : ℝ)..2, Real.log ‖1 - (x / a : ℝ) / (s : ℂ)‖ =
         ∫ s in (1 : ℝ)..2, Real.log ‖1 - (x : ℂ) / ((a * s : ℝ) : ℂ)‖ := by
-      refine intervalIntegral.integral_congr (fun s hs ↦ ?_)
+      refine intervalIntegral.integral_congr (fun s _ ↦ ?_)
       have : (x : ℂ) / ((a * s : ℝ) : ℂ) = ((x / a : ℝ) : ℂ) / (s : ℂ) := by
         push_cast; rcases eq_or_ne (s : ℂ) 0 with h0 | h0
         · simp [h0]

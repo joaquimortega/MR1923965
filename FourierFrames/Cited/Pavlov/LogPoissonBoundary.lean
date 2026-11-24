@@ -27,13 +27,15 @@ private lemma exists_local_factor {A : ℂ → ℂ} (hA : Differentiable ℂ A)
   apply (hA.analyticAt (a : ℂ)).exists_eventuallyEq_pow_smul_ne_zero_iff.mpr
   intro hzero
   have han : AnalyticOnNhd ℂ A univ := fun z _ ↦ hA.analyticAt z
-  have heq := han.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ (mem_univ (a : ℂ)) hzero
+  have heq := han.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ
+      (mem_univ (a : ℂ)) hzero
   exact hnz I (by simp [FF.UHP]) (heq (mem_univ I))
 
 private lemma log_norm_factor {A B : ℂ → ℂ} {a z : ℂ} {m : ℕ}
     (hf : A z = (z - a) ^ m * B z) (hz : z ≠ a) (hB : B z ≠ 0) :
     Real.log ‖A z‖ = (m : ℝ)*Real.log ‖z-a‖+Real.log ‖B z‖ := by
-  rw [hf, norm_mul, norm_pow, Real.log_mul (pow_ne_zero _ (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hz)))
+  rw [hf, norm_mul, norm_pow,
+      Real.log_mul (pow_ne_zero _ (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hz)))
     (norm_ne_zero_iff.mpr hB), Real.log_pow]
 
 private lemma continuousAt_log_residual {A B : ℂ → ℂ} {a : ℝ} {m : ℕ}

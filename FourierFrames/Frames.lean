@@ -28,7 +28,8 @@ theorem fourierCoeff_eq_pwFT_reflect (g : ℝ → ℂ) (l : ℝ) :
   rw [pwFT_reflect]
   rfl
 
-/-- The sum `∑_{λ ∈ Λ} |∫ g e^{-iλx}|²` of `IsFourierFrame` equals `sampleSum Λ (pwFT (reflect g))`. -/
+/-- The sum `∑_{λ ∈ Λ} |∫ g e^{-iλx}|²` of `IsFourierFrame` equals
+`sampleSum Λ (pwFT (reflect g))`. -/
 theorem tsum_fourierCoeff_eq_sampleSum (Λ : Set ℝ) (g : ℝ → ℂ) :
     ∑' l : Λ, ‖∫ x in (-Real.pi)..Real.pi, g x * Complex.exp (-(I * ((l : ℝ) : ℂ) * x))‖ₑ ^ 2 =
       sampleSum Λ (pwFT (reflect g)) := by

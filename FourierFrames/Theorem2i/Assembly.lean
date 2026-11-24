@@ -70,7 +70,6 @@ theorem tele_up (a : ℕ → ℝ) (ha : Monotone a) (c : ℝ) (S : Finset ℕ)
     _ = a' (S.sup id + 1) - a' 0 := Finset.sum_range_sub a' _
     _ ≤ c - min (a 0) c := by
         have : a' (S.sup id + 1) ≤ c := min_le_right _ _
-        have h0 : a' 0 = min (a 0) c := rfl
         linarith
 
 theorem tele_down (g : ℕ → ℝ) (hg : Antitone g) (hg0 : ∀ n, 0 ≤ g n) (S : Finset ℕ) :
@@ -88,7 +87,6 @@ theorem cellLen_succ (t : ℕ → ℝ) (n : ℕ) : cellLen t (n + 1) = t (n + 1)
 
 theorem below_sum (h : RegData ψ t C M) {z : ℂ} (hz0 : z ≠ 0) (S : Finset ℕ)
     (hS : ∀ n ∈ S, t (n + 1) ≤ ‖z‖ / 2) : ∑ n ∈ S, cellLen t (n + 1) ≤ ‖z‖ / 2 := by
-  have hz : 0 < ‖z‖ := norm_pos_iff.2 hz0
   have := tele_up t h.mono.monotone (‖z‖ / 2) S hS
   simp only [cellLen_succ]
   rw [h.t0, min_eq_left (by positivity)] at this
@@ -116,7 +114,6 @@ theorem above_sum (h : RegData ψ t C M) {z : ℂ} (hz0 : z ≠ 0) (S : Finset �
     have htl : t (n + 1) ≤ (1 + C) * t n := by
       have := h.t_le (n := n + 1) (by omega)
       simpa using this
-    have hd : 0 ≤ cellLen t (n + 1) := by rw [cellLen_succ]; linarith
     simp only [hg, hmax, hmax1, cellLen_succ]
     have ht1 : 0 < t (n + 1) := lt_of_lt_of_le htn htn1
     rw [show (t n)⁻¹ - (t (n + 1))⁻¹ = (t (n + 1) - t n) / (t n * t (n + 1)) by
@@ -250,7 +247,6 @@ theorem near_of_first (h : RegData ψ t C M) {z : ℂ} (hmid : IsMid t z 0) :
   simp only [Nat.zero_add, Nat.sub_self, h.t0] at hr ⊢
   rw [cellLen_succ, h.t0] at *
   have hK := K0_ge h
-  have ht1 : 0 < t 1 := t_pos h le_rfl
   have : ‖z - (rCentre ψ t 1 : ℂ)‖ ≤ ‖z‖ + rCentre ψ t 1 := by
     calc _ ≤ ‖z‖ + ‖(rCentre ψ t 1 : ℂ)‖ := norm_sub_le _ _
       _ = _ := by rw [Complex.norm_real, Real.norm_of_nonneg hr.1.le]
@@ -384,7 +380,6 @@ theorem card_shift (S : Finset ℕ) : (S.image (· + 1)).card = S.card :=
 theorem sum_Tbelow (h : RegData ψ t C M) {z : ℂ} (hz0 : z ≠ 0) (F : Finset ℕ) :
     ∑ n ∈ F, Tbelow t C z n ≤ a1 C / 2 := by
   classical
-  have hz : 0 < ‖z‖ := norm_pos_iff.2 hz0
   unfold Tbelow
   rw [← Finset.sum_filter, ← Finset.mul_sum, ← Finset.sum_div]
   have := below_sum h hz0 (F.filter fun n => t (n + 1) ≤ ‖z‖ / 2)
@@ -397,7 +392,6 @@ theorem sum_Tbelow (h : RegData ψ t C M) {z : ℂ} (hz0 : z ≠ 0) (F : Finset 
 theorem sum_Tabove (h : RegData ψ t C M) {z : ℂ} (hz0 : z ≠ 0) (F : Finset ℕ) :
     ∑ n ∈ F, Tabove t C z n ≤ a2 C * (1 + C) / 2 := by
   classical
-  have hz : 0 < ‖z‖ := norm_pos_iff.2 hz0
   unfold Tabove
   rw [← Finset.sum_filter, ← Finset.mul_sum, ← Finset.sum_mul]
   have := above_sum h hz0 (F.filter fun n => 1 ≤ n ∧ 2 * ‖z‖ ≤ t n)
@@ -412,7 +406,7 @@ theorem sum_Tnearw (h : RegData ψ t C M) {z : ℂ} (hz0 : z ≠ 0) (F : Finset 
   classical
   unfold Tnearw
   rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
-  set S := F.filter fun n => IsMid t z n ∧ t (n + 1) < 2 * ‖z‖ ∧ IsNear ψ t C z n with hS
+  set S := F.filter fun n => IsMid t z n ∧ t (n + 1) < 2 * ‖z‖ ∧ IsNear ψ t C z n
   have hcard : ((S.image (· + 1)).card : ℝ) ≤ 3 * (1 + K0 C ^ 2) * M := by
     apply h.K0_finset_card_near_le hz0
     intro m hm
@@ -428,7 +422,7 @@ theorem sum_Tfarw (h : RegData ψ t C M) {z : ℂ} (hz0 : z ≠ 0) (F : Finset �
   classical
   unfold Tfarw
   rw [← Finset.sum_filter, ← Finset.mul_sum]
-  set S := F.filter fun n => IsMid t z n ∧ t (n + 1) < 2 * ‖z‖ ∧ ¬ IsNear ψ t C z n with hS
+  set S := F.filter fun n => IsMid t z n ∧ t (n + 1) < 2 * ‖z‖ ∧ ¬ IsNear ψ t C z n
   have hsum : ∑ m ∈ S.image (· + 1), cellLen t m ^ 2 / ‖z - rCentre ψ t m‖ ^ 2 ≤
       3 * (1 + (K0 C)⁻¹ ^ 2) * M := by
     apply h.K0_finset_sum_far_le hz0
@@ -474,7 +468,7 @@ theorem sum_Ty (h : RegData ψ t C M) {z : ℂ} (F : Finset ℕ) :
   classical
   unfold Ty
   rw [← Finset.sum_filter, ← Finset.mul_sum]
-  set S := F.filter fun n => IsMid t z n ∧ ¬ IsNear ψ t C z n with hS
+  set S := F.filter fun n => IsMid t z n ∧ ¬ IsNear ψ t C z n
   have hsum : ∑ m ∈ S.image (· + 1), cellLen t m * z.im / ‖z - rCentre ψ t m‖ ^ 2 ≤
       9 / 4 * Real.pi := by
     apply h.K0_finset_sum_far_im_le
@@ -511,12 +505,12 @@ end D3
 
 theorem RegData.exists_bound_cellTerm (h : RegData ψ t C M) (hK : DensBound ψ t K) :
     ∃ B : ℝ, ∀ z : ℂ, 0 ≤ z.im → ∑' n : ℕ, |cellTerm ψ t C (n + 1) z| ≤ B := by
-  obtain ⟨B, hB0, hB⟩ := D3.exists_finset_bound h hK
+  obtain ⟨B, _, hB⟩ := D3.exists_finset_bound h hK
   exact ⟨B, fun z hz => Real.tsum_le_of_sum_le (fun n => abs_nonneg _) (hB z hz)⟩
 
 theorem RegData.exists_approx (h : RegData ψ t C M) (hK : DensBound ψ t K) :
     ∃ B : ℝ, ∀ z : ℂ, 0 ≤ z.im → |UPsi ψ z - Real.log ‖fProd ψ t C z‖| ≤ B := by
-  obtain ⟨B, hB0, hB⟩ := D3.exists_finset_bound h hK
+  obtain ⟨B, _, hB⟩ := D3.exists_finset_bound h hK
   refine ⟨B, fun z hz => ?_⟩
   have hsum : Summable fun n : ℕ => |cellTerm ψ t C (n + 1) z| :=
     summable_of_sum_le (fun n => abs_nonneg _) (hB z hz)

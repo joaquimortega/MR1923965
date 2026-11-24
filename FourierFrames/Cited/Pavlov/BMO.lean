@@ -429,7 +429,8 @@ theorem locallyIntegrable_log_of_pos_inv {w : ℝ → ℝ}
   intro K hK
   have hi := (hw.integrableOn_isCompact hK).add (hwi.integrableOn_isCompact hK)
   have hm : AEStronglyMeasurable (fun t ↦ Real.log (w t)) volume :=
-    (Real.measurable_log.comp_aemeasurable hw.aestronglyMeasurable.aemeasurable).aestronglyMeasurable
+    (Real.measurable_log.comp_aemeasurable
+        hw.aestronglyMeasurable.aemeasurable).aestronglyMeasurable
   refine hi.mono' (hm.restrict) ?_
   filter_upwards [ae_restrict_of_ae hpos] with t ht
   exact abs_log_le_add_inv ht

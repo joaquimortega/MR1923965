@@ -25,7 +25,6 @@ theorem sepBy_aux {φ : ℝ → ℝ} (hc : Continuous φ) {δ : ℝ}
     {x y : ℝ} {k k' : ℤ} (hx : φ x = Real.pi / 2 + ε + k * Real.pi)
     (hy : φ y = Real.pi / 2 + ε + k' * Real.pi) (hxy : x < y) (hk : k + 2 ≤ k') :
     δ ≤ y - x := by
-  have hπ := Real.pi_pos
   have hkR : (k : ℝ) + 2 ≤ k' := by exact_mod_cast hk
   have hmid : ∀ u : ℝ, φ x < u → u < φ y → ∃ z, x < z ∧ z < y ∧ φ z = u := by
     intro u h1 h2
@@ -50,7 +49,6 @@ theorem sepBy_aux {φ : ℝ → ℝ} (hc : Continuous φ) {δ : ℝ}
 theorem phaseLevel_sepBy_two_aux {φ : ℝ → ℝ} (hc : Continuous φ) (hφ : StrictMono φ) {δ : ℝ}
     (hsep : IsSepBy δ (phaseLevel φ (Real.pi / 2))) {ε : ℝ} (hε0 : 0 < ε) (hεπ : ε < Real.pi) :
     ∃ A B : Set ℝ, phaseLevel φ (Real.pi / 2 + ε) = A ∪ B ∧ IsSepBy δ A ∧ IsSepBy δ B := by
-  have hπ := Real.pi_pos
   have main : ∀ (j : ℤ) {x y : ℝ} {k k' : ℤ}, φ x = Real.pi / 2 + ε + k * Real.pi →
       φ y = Real.pi / 2 + ε + k' * Real.pi → k % 2 = j → k' % 2 = j → x < y → δ ≤ y - x := by
     intro j x y k k' hx hy h1 h2 hxy

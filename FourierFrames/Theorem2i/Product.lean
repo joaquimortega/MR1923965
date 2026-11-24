@@ -139,8 +139,6 @@ theorem logDeriv_factor {a c : ℂ} {x : ℂ} (ha : a ≠ 0) (hx : x ≠ a) :
   have hD := hA.fun_mul hB
   have hf : OCS.genusOneFactor a c = fun z => (1 - z / a) * Complex.exp (z * c) := rfl
   rw [logDeriv_apply, hf, hD.deriv]
-  have h1 : (1 : ℂ) - x / a ≠ 0 := by
-    rw [sub_ne_zero, ne_comm, Ne, div_eq_one_iff_eq ha]; exact hx
   have h2 : x - a ≠ 0 := sub_ne_zero.mpr hx
   field_simp
   ring
@@ -229,7 +227,8 @@ theorem RegData.hasSum_phaseDeriv_fProd (h : RegData ψ t C M) (x : ℝ) :
 
 theorem RegData.tendsto_phaseDeriv_fProd (h : RegData ψ t C M) :
     Tendsto (phaseDeriv (fProd ψ t C)) (cocompact ℝ) (𝓝 0) := by
-  exact h.tendsto_phaseDeriv_of_hasSum (g := phaseDeriv (fProd ψ t C)) (fun x => h.hasSum_phaseDeriv_fProd x)
+  exact h.tendsto_phaseDeriv_of_hasSum (g := phaseDeriv (fProd ψ t C))
+    (fun x => h.hasSum_phaseDeriv_fProd x)
 
 
 end FF

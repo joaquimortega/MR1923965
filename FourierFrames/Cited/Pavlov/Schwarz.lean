@@ -41,7 +41,9 @@ theorem schwarzKernel_integrable {u : ℝ → ℝ} (hu : LogIntegrable u)
   have hm : AEStronglyMeasurable (fun t : ℝ ↦ (u t : ℂ)) volume :=
     Complex.continuous_ofReal.comp_aestronglyMeasurable hu.aestronglyMeasurable
   refine (hu.abs_weight.const_mul ((1 + ‖z‖ ^ 2) * z.im⁻¹ + ‖z‖)).mono' ?_ ?_
-  · exact (by unfold Herglotz.kernel; fun_prop : Measurable (fun t : ℝ ↦ Herglotz.kernel t z)).aestronglyMeasurable.mul hm
+  · have hmeas : Measurable (fun t : ℝ ↦ Herglotz.kernel t z) := by
+      unfold Herglotz.kernel; fun_prop
+    exact hmeas.aestronglyMeasurable.mul hm
   · filter_upwards with t
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
     have hb := mul_le_mul_of_nonneg_right (Herglotz.norm_kernel_le hz le_rfl le_rfl t)
@@ -139,11 +141,10 @@ theorem schwarzIntegral_im {u : ℝ → ℝ} (hu : LogIntegrable u)
   filter_upwards with t
   change ((-I / Real.pi) * (Herglotz.kernel t ((x : ℂ) + (y : ℂ) * I) * (u t : ℂ))).im = _
   rw [div_mul_eq_mul_div, Complex.div_ofReal_im]
-  simp [Herglotz.kernel, Complex.mul_im, Complex.mul_re, Complex.inv_re,
-    Complex.normSq_apply]
   have ht : ((t : ℂ) / (1 + (t : ℂ) ^ 2)).re = t / (1 + t ^ 2) := by
     norm_cast
-  rw [ht]
+  simp [Herglotz.kernel, Complex.mul_im, Complex.mul_re, Complex.inv_re,
+    Complex.normSq_apply, ht]
   ring
 
 theorem poissonKernel_mul_integrable {u : ℝ → ℝ} (hu : LogIntegrable u)
@@ -159,9 +160,8 @@ theorem poissonKernel_mul_integrable {u : ℝ → ℝ} (hu : LogIntegrable u)
 theorem conjugatePoisson_integrand_eq_neg_re (u : ℝ → ℝ) (y x t : ℝ) :
     ((x - t) / ((x - t) ^ 2 + y ^ 2) + t / (1 + t ^ 2)) * u t =
       -(Herglotz.kernel t ((x : ℂ) + (y : ℂ) * I) * (u t : ℂ)).re := by
-  simp [Herglotz.kernel, Complex.mul_re, Complex.inv_re, Complex.normSq_apply]
   have ht : ((t : ℂ) / (1 + (t : ℂ) ^ 2)).re = t / (1 + t ^ 2) := by norm_cast
-  rw [ht]
+  simp [Herglotz.kernel, Complex.mul_re, Complex.inv_re, Complex.normSq_apply, ht]
   ring
 
 theorem conjugatePoisson_integrand_integrable {u : ℝ → ℝ} (hu : LogIntegrable u)

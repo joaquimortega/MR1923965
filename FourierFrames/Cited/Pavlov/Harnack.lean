@@ -121,7 +121,7 @@ theorem norm_lower_on_rectangle
     constructor
     · linarith
     constructor <;> linarith
-  obtain ⟨C, hC, hcomp⟩ := (isCompact_singleton.insert (0 : ℂ)).harnack_inequality
+  obtain ⟨C, _, hcomp⟩ := (isCompact_singleton.insert (0 : ℂ)).harnack_inequality
     (isOpen_rect 0 1 δ) (convex_rect 0 1 δ).isPreconnected
     (show ({0, 1} : Set ℂ) ⊆ U from by
       intro z hz

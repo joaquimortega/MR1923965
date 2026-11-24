@@ -81,7 +81,6 @@ theorem RegData.sum_far_le (h : RegData ψ t C M) {z : ℂ} (hz0 : z ≠ 0) :
       cellLen t n ^ 2 / ‖z - rCentre ψ t n‖ ^ 2 ≤ 3 * (1 + (K0 C)⁻¹ ^ 2) * M := by
   have hK0 : 0 < K0 C := by
     have := h.one_le; unfold K0 rho1; linarith
-  have hM := D2.one_le_M h
   refine Real.tsum_le_of_sum_le (fun n => by positivity) fun u => ?_
   have := h.finset_sum_far_le hz0 hK0 (u.map (Function.Embedding.subtype _))
     (fun n hn => by
@@ -95,7 +94,6 @@ theorem RegData.sum_far_im_le (h : RegData ψ t C M) {z : ℂ} :
       cellLen t n * z.im / ‖z - rCentre ψ t n‖ ^ 2 ≤ 9 / 4 * Real.pi := by
   have hK8 : 8 ≤ K0 C := by
     have := h.one_le; unfold K0 rho1; linarith
-  have hpi := Real.pi_pos
   have key : ∀ u : Finset {n : ℕ | 1 ≤ n ∧ K0 C * cellLen t n ≤ ‖z - rCentre ψ t n‖},
       ∑ x ∈ u, cellLen t x * z.im / ‖z - (rCentre ψ t x : ℂ)‖ ^ 2 ≤ 9 / 4 * Real.pi := by
     intro u

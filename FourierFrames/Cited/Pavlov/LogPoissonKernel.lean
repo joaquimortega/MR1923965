@@ -135,7 +135,8 @@ private lemma integral_log_tan (c : ℝ) {y : ℝ} (hy : 0 < y) :
     (Real.log ‖(c : ℂ)+(y : ℂ)*I‖ +
       Real.log (Real.cos (θ-((c : ℂ)+(y : ℂ)*I).arg))) - Real.log (Real.cos θ)) = _
   have hs := intervalIntegral.integral_sub
-      ((intervalIntegrable_const (c := Real.log ‖(c : ℂ)+(y : ℂ)*I‖)).add (log_cos_sub_intervalIntegrable
+      ((intervalIntegrable_const (c :=
+          Real.log ‖(c : ℂ)+(y : ℂ)*I‖)).add (log_cos_sub_intervalIntegrable
         (((c : ℂ)+(y : ℂ)*I).arg) (-(Real.pi/2)) (Real.pi/2)))
       (intervalIntegrable_log_cos (a := -(Real.pi/2)) (b := Real.pi/2))
   have ha := intervalIntegral.integral_add

@@ -35,7 +35,7 @@ theorem quotG_local (hF : Differentiable ℂ F) (h : ∃ z, F z ≠ 0) (z₀ : �
     obtain ⟨F₁, hF₁a, hF₁0, hFeq⟩ := hord
     -- `mult F a = analyticOrderNatAt F a`
     have hm : mult F a = analyticOrderNatAt F (a : ℂ) := rfl
-    set m := mult F a with hmdef
+    set m := mult F a
     have hS₁ev : ∀ᶠ w in 𝓝 (a : ℂ), S₁ w ≠ 0 := hS₁a.continuousAt.eventually_ne hS₁0
     have hpunct0 : ∀ᶠ w in 𝓝[≠] (a : ℂ),
         Sfac F w ≠ 0 ∧ F w / Sfac F w = F₁ w / S₁ w := by
@@ -89,7 +89,7 @@ theorem differentiable_quotG (hF : Differentiable ℂ F) (h : ∃ z, F z ≠ 0) 
   exact hGl.congr_of_eventuallyEq hev
   
 theorem quotG_ne_zero (hF : Differentiable ℂ F) (h : ∃ z, F z ≠ 0) (x : ℝ) : quotG F x ≠ 0 := by
-  obtain ⟨Gl, hGl, hev, hne⟩ := quotG_local hF h (x : ℂ)
+  obtain ⟨Gl, _, hev, hne⟩ := quotG_local hF h (x : ℂ)
   rw [hev.self_of_nhds]
   exact hne ⟨x, rfl⟩
 

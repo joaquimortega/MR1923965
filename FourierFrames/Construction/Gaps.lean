@@ -99,8 +99,8 @@ theorem near_of_eps (hw : OCS.IsMultWeight m a b) (j : ℤ) {ε : ℝ} (hε : 0 
     |OCS.multBary m j - OCS.multPt m j - 1 / 2| ≤
       (1 / a ^ 2 + (1 + 1 / a) / (2 * a)) * ε := by
   have ha := hw.pos
-  set x₀ := OCS.multPt m j with hx₀
-  set x₁ := OCS.multPt m (j + 1) with hx₁
+  set x₀ := OCS.multPt m j
+  set x₁ := OCS.multPt m (j + 1)
   have hlt : x₀ < x₁ := OCS.multPt_lt_succ hw j
   have hL := OCS.multPt_succ_sub_bounds hw j
   set L := x₁ - x₀ with hLdef
@@ -132,7 +132,8 @@ theorem near_of_eps (hw : OCS.IsMultWeight m a b) (j : ℤ) {ε : ℝ} (hε : 0 
   have hid1 : IntervalIntegrable (fun t : ℝ ↦ (t - x₀)) volume x₀ x₁ :=
     (continuous_id.sub continuous_const).intervalIntegrable _ _
   have hI1 : ∫ t in x₀..x₁, (t - x₀) = L ^ 2 / 2 := by
-    rw [intervalIntegral.integral_sub intervalIntegral.intervalIntegrable_id intervalIntegrable_const]
+    rw [intervalIntegral.integral_sub intervalIntegral.intervalIntegrable_id
+      intervalIntegrable_const]
     simp only [integral_id, intervalIntegral.integral_const, smul_eq_mul, hLdef]
     ring
   have hb2 : |∫ t in x₀..x₁, ((t - x₀) * m t - (t - x₀))| ≤ (L * ε) * L := by
@@ -197,7 +198,7 @@ theorem exists_index_delta (hw : OCS.IsMultWeight m a b) (hlim : Tendsto m (coco
         |m t - 1| ≤ δ) ∧ |(OCS.multPt m (j + 1) - OCS.multPt m j) - 1| ≤ δ ∧
       |OCS.multBary m j - OCS.multPt m j - 1 / 2| ≤ δ := by
   have ha := hw.pos
-  set K := 1 / a ^ 2 + (1 + 1 / a) / (2 * a) with hK
+  set K := 1 / a ^ 2 + (1 + 1 / a) / (2 * a)
   have hK0 : 0 < K := by positivity
   set ε := δ / (1 / a + K + 1) with hε
   have hden : 0 < 1 / a + K + 1 := by positivity
@@ -239,7 +240,8 @@ theorem tendsto_multPt_succ_sub (hw : OCS.IsMultWeight m a b)
 theorem tendsto_multBary_succ_sub (hw : OCS.IsMultWeight m a b)
     (hlim : Tendsto m (cocompact ℝ) (𝓝 1)) :
     Tendsto (fun j : ℤ ↦ OCS.multBary m (j + 1) - OCS.multBary m j) cofinite (𝓝 1) := by
-  have h1 := (tendsto_multBary_sub_multPt hw hlim).comp (add_left_injective (1 : ℤ)).tendsto_cofinite
+  have h1 := (tendsto_multBary_sub_multPt hw hlim).comp
+    (add_left_injective (1 : ℤ)).tendsto_cofinite
   have h2 := tendsto_multPt_succ_sub hw hlim
   have h3 := tendsto_multBary_sub_multPt hw hlim
   have := (h1.add h2).sub h3
@@ -258,11 +260,10 @@ theorem tendsto_multPrim_multBary (hw : OCS.IsMultWeight m a b)
   obtain ⟨J, hJ⟩ := exists_index_delta hw hlim hδ'
   refine eventually_cofinite_of_abs J fun j hj ↦ ?_
   obtain ⟨h1, h2, h3⟩ := hJ j hj
-  set η := min (δ / 4) (a * δ / 4) with hη
+  set η := min (δ / 4) (a * δ / 4)
   have hη1 : η ≤ δ / 4 := min_le_left _ _
   have hη2 : η ≤ a * δ / 4 := min_le_right _ _
   have hmem := OCS.multBary_mem hw j
-  have hlt := OCS.multPt_lt_succ hw j
   have hapos : 0 < a / (2 * b ^ 2) := by have := hw.b_pos; positivity
   have hx0 : OCS.multPt m j ≤ OCS.multBary m j := by linarith [hmem.1]
   have hx1 : OCS.multBary m j ≤ OCS.multPt m (j + 1) := by linarith [hmem.2]

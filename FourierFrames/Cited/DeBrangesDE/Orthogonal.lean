@@ -358,7 +358,7 @@ theorem phaseLevel_inter_Icc_finite (D : DBData E φ) (α a b : ℝ) :
     (phaseLevel φ α ∩ Icc a b).Finite := by
   have hmono := D.phase.strictMono_of_isStrictHB D.strict D.noZero
   set T : Set ℝ := (fun k : ℤ ↦ α + k * Real.pi) ''
-    (Finset.Icc ⌈(φ a - α) / Real.pi⌉ ⌊(φ b - α) / Real.pi⌋ : Set ℤ) with hT
+    (Finset.Icc ⌈(φ a - α) / Real.pi⌉ ⌊(φ b - α) / Real.pi⌋ : Set ℤ)
   have hTf : T.Finite := (Finset.finite_toSet _).image _
   refine (hTf.preimage hmono.injective.injOn).subset ?_
   rintro x ⟨⟨k, hk⟩, hxa, hxb⟩
@@ -446,7 +446,8 @@ theorem bessel (D : DBData E φ) {f : ℂ → ℂ} (hf : MemHE E f) :
       ∑' γ : phaseLevel φ α, wt E γ * ‖f γ‖ ^ 2 ≤ (heNormSq E f).toReal := by
   have hnn : 0 ≤ fun γ : phaseLevel φ α ↦ wt E γ * ‖f γ‖ ^ 2 := fun γ ↦
     mul_nonneg (wt_pos D γ).le (by positivity)
-  exact ⟨summable_of_sum_le hnn (bessel_finite D hf), Real.tsum_le_of_sum_le hnn (bessel_finite D hf)⟩
+  exact ⟨summable_of_sum_le hnn (bessel_finite D hf),
+      Real.tsum_le_of_sum_le hnn (bessel_finite D hf)⟩
 
 /-- Bessel for `f = K_z`, rewritten with `wt_mul_norm_kernel_level_sq`:
 `Σ_γ c_γ |dslope S γ z|² ≤ K(z, z)` for every `z ∈ ℂ`. -/
@@ -555,7 +556,7 @@ theorem differentiable_dslope_sFun (hE : Differentiable ℂ E) (α : ℝ) (c : �
 theorem differentiable_rTerm (hE : Differentiable ℂ E) (α γ : ℝ) :
     Differentiable ℂ (rTerm E α γ) := by
   have h := differentiable_dslope_sFun hE α (γ : ℂ)
-  show Differentiable ℂ (fun z ↦ ((cLev E γ : ℝ) : ℂ) * (1 + (γ : ℂ) * z) / (1 + (γ : ℂ) ^ 2) *
+  change Differentiable ℂ (fun z ↦ ((cLev E γ : ℝ) : ℂ) * (1 + (γ : ℂ) * z) / (1 + (γ : ℂ) ^ 2) *
     dslope (sFun E α) (γ : ℂ) z)
   fun_prop
 
@@ -583,7 +584,6 @@ theorem differentiable_rFun (D : DBData E φ) (α : ℝ) : Differentiable ℂ (r
       simp only [hg_def]
       positivity
     set u : phaseLevel φ α → ℝ := fun γ ↦ if |(γ : ℝ)| < 2 * ρ + 1 then B γ else g γ
-      with hu_def
     have hu : Summable u := by
       refine Summable.of_norm_bounded_eventually hg ?_
       rw [Filter.eventually_cofinite]
@@ -591,12 +591,12 @@ theorem differentiable_rFun (D : DBData E φ) (α : ℝ) : Differentiable ℂ (r
       by_contra hlt
       have hlt' : ¬ |(γ : ℝ)| < 2 * ρ + 1 := hlt
       apply hγ
-      show ‖(if |(γ : ℝ)| < 2 * ρ + 1 then B γ else g γ)‖ ≤ g γ
+      change ‖(if |(γ : ℝ)| < 2 * ρ + 1 then B γ else g γ)‖ ≤ g γ
       rw [ite_eq_right hlt', Real.norm_eq_abs, abs_of_nonneg (hg0 γ)]
     have hbd : ∀ γ : phaseLevel φ α, ∀ w ∈ Metric.ball (0 : ℂ) ρ, ‖rTerm E α γ w‖ ≤ u γ := by
       intro γ w hw
       have hw' : ‖w‖ ≤ ρ := by simpa using (Metric.mem_ball.mp hw).le
-      show ‖rTerm E α γ w‖ ≤ (if |(γ : ℝ)| < 2 * ρ + 1 then B γ else g γ)
+      change ‖rTerm E α γ w‖ ≤ (if |(γ : ℝ)| < 2 * ρ + 1 then B γ else g γ)
       split_ifs with h
       · exact hB γ w (Metric.ball_subset_closedBall hw)
       · exact norm_rTerm_le D γ.2 hM' (not_lt.mp h) hw'
@@ -878,7 +878,6 @@ theorem im_hFun_nonneg (D : DBData E φ) {h : ℂ → ℂ}
   have hQ := defectKer_diag_nonneg (α := α) D w
   have hS : 0 < Complex.normSq (sFun E α w) :=
     Complex.normSq_pos.mpr (sFun_ne_zero D hw.ne')
-  have hπ := Real.pi_pos
   have h3 : 0 ≤ (defectKer E φ α w w).re * (Real.pi * (2 * w.im)) := by positivity
   nlinarith
 

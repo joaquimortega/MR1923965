@@ -16,7 +16,8 @@ open MeasureTheory Set Filter Topology
 
 namespace FF.LogEx
 
-/-- `F(s) = s log(1+s²) - 2 s log s + 2 arctan s`, an antiderivative of `log(1 + 1/s²)` on `(0,∞)`. -/
+/-- `F(s) = s log(1+s²) - 2 s log s + 2 arctan s`, an antiderivative of `log(1 + 1/s²)` on
+`(0,∞)`. -/
 noncomputable def logPrimF (s : ℝ) : ℝ :=
   s * Real.log (1 + s ^ 2) - 2 * (s * Real.log s) + 2 * Real.arctan s
 
@@ -88,7 +89,7 @@ theorem integral_Ioi_log_one_add_inv_sq :
   have := integral_Ioi_of_hasDerivAt_of_nonneg (g := logPrimF) (a := 0)
     (g' := fun s ↦ Real.log (1 + 1 / s ^ 2)) (l := Real.pi)
     continuous_logPrimF.continuousWithinAt (fun s hs ↦ hasDerivAt_logPrimF hs)
-    (fun s hs ↦ Real.log_nonneg (by
+    (fun s _ ↦ Real.log_nonneg (by
       have : 0 ≤ 1 / s ^ 2 := by positivity
       linarith)) tendsto_logPrimF
   rw [this, logPrimF_zero, sub_zero]
@@ -144,7 +145,7 @@ theorem tendsto_slope_log_quad (b c : ℝ) :
   have h2 := hd.tendsto_slope_zero_right
   simp only [zero_add, smul_eq_mul, mul_zero] at h2
   refine (h2.comp tendsto_inv_atTop_nhdsGT_zero).congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with R hR
+  filter_upwards [eventually_gt_atTop 0] with R _
   simp [Function.comp]
 
 theorem tendsto_log_quad_zero (b c : ℝ) :
@@ -176,7 +177,7 @@ theorem log_sq_add_sq_eq {x y R : ℝ} (hR : 0 < R) (hy : 0 < y) (s : ℝ) (hs :
 theorem tendsto_integral_log_norm_sub {x y : ℝ} (hy : 0 < y) :
     Tendsto (fun R : ℝ ↦ (logPrimD x y R - logPrimD x y (-R)) / 2 - (2 * R * Real.log R - 2 * R))
       atTop (𝓝 (Real.pi * y)) := by
-  set c : ℝ := x ^ 2 + y ^ 2 with hc
+  set c : ℝ := x ^ 2 + y ^ 2
   have h1 := tendsto_slope_log_quad (-2 * x) c
   have h2 := tendsto_slope_log_quad (-2 * -x) c
   have h3 := tendsto_log_quad_zero (-2 * x) c
@@ -234,7 +235,8 @@ noncomputable def kern (z : ℂ) (t : ℝ) : ℝ :=
   (t - z.re) / ((t - z.re) ^ 2 + z.im ^ 2) - 1 / t
 
 theorem hasDerivAt_phi {z : ℂ} (hy : 0 < z.im) {t : ℝ} (ht : t ≠ 0) :
-    HasDerivAt (fun s : ℝ ↦ Real.log ((s - z.re) ^ 2 + z.im ^ 2) / 2 - Real.log s) (kern z t) t := by
+    HasDerivAt (fun s : ℝ ↦ Real.log ((s - z.re) ^ 2 + z.im ^ 2) / 2 - Real.log s)
+      (kern z t) t := by
   have hD0 : 0 < (t - z.re) ^ 2 + z.im ^ 2 := by positivity
   have h1 : HasDerivAt (fun s : ℝ ↦ s - z.re) 1 t := (hasDerivAt_id' t).sub_const z.re
   have hD : HasDerivAt (fun s : ℝ ↦ (s - z.re) ^ 2 + z.im ^ 2) (2 * (t - z.re) * 1) t := by
@@ -259,8 +261,7 @@ theorem measurable_kern (z : ℂ) : Measurable (kern z) := by
 
 theorem norm_sub_ge_im {z : ℂ} (t : ℝ) : z.im ≤ ‖(t : ℂ) - z‖ := by
   have := Complex.abs_im_le_norm ((t : ℂ) - z)
-  simp at this
-  exact (le_abs_self _).trans this
+  exact (le_abs_self _).trans (by simpa using this)
 
 theorem abs_kern_le_aux {z : ℂ} (hy : 0 < z.im) {t : ℝ} (ht : t ≠ 0) :
     |kern z t| ≤ ‖z‖ / (|t| * ‖(t : ℂ) - z‖) := by
@@ -284,7 +285,6 @@ theorem abs_kern_le_near {z : ℂ} (hy : 0 < z.im) {t : ℝ} (ht : t ≠ 0) :
     |kern z t| ≤ ‖z‖ / (z.im * |t|) := by
   refine (abs_kern_le_aux hy ht).trans ?_
   have h1 := norm_sub_ge_im (z := z) t
-  have h2 : 0 < |t| := abs_pos.2 ht
   have h3 : 0 < ‖(t : ℂ) - z‖ := lt_of_lt_of_le hy h1
   rw [div_le_div_iff₀ (by positivity) (by positivity)]
   have : 0 ≤ ‖z‖ := norm_nonneg _
@@ -299,7 +299,6 @@ theorem abs_kern_le_far {z : ℂ} (hy : 0 < z.im) {t : ℝ} (ht : 2 * ‖z‖ �
     have := norm_sub_norm_le (t : ℂ) z
     rw [Complex.norm_real, Real.norm_eq_abs] at this
     linarith
-  have h2 : 0 < |t| := abs_pos.2 ht0
   have h3 : 0 < ‖(t : ℂ) - z‖ := by linarith
   rw [div_le_div_iff₀ (by positivity) (by positivity), ← sq_abs t]
   nlinarith [mul_le_mul_of_nonneg_left h1 (abs_nonneg t), norm_nonneg z]
@@ -309,11 +308,11 @@ theorem integrable_mul_kern {z : ℂ} (hy : 0 < z.im) {f : ℝ → ℝ} (hf : AE
     {c : ℝ} (hc : 0 ≤ c) (h1 : ∀ t, |f t| ≤ c * |t|)
     (h2 : ∀ t, |f t| ≤ c * (1 + |t|) ^ (1 / 2 : ℝ)) :
     Integrable (fun t ↦ f t * kern z t) := by
-  set a : ℝ := ‖z‖ with ha
+  set a : ℝ := ‖z‖
   have ha0 : 0 < a := lt_of_lt_of_le hy (Complex.im_le_norm z)
-  set T : ℝ := max 1 (2 * a) with hT
+  set T : ℝ := max 1 (2 * a)
   have hT1 : 1 ≤ T := le_max_left _ _
-  set M : ℝ := max (c * a / z.im * (1 + T) ^ (3 / 2 : ℝ)) (8 * a * c) with hM
+  set M : ℝ := max (c * a / z.im * (1 + T) ^ (3 / 2 : ℝ)) (8 * a * c)
   have hint : Integrable (fun t : ℝ ↦ M * (1 + ‖t‖) ^ (-(3 / 2 : ℝ))) :=
     (integrable_one_add_norm (E := ℝ) (by simp; norm_num)).const_mul M
   refine Integrable.mono' hint (hf.mul (measurable_kern z).aestronglyMeasurable) ?_
@@ -324,18 +323,18 @@ theorem integrable_mul_kern {z : ℂ} (hy : 0 < z.im) {f : ℝ → ℝ} (hf : AE
   · subst ht0
     have := h1 0
     simp at this
-    simp [this]
+    simp only [this, zero_mul, abs_zero, add_zero, Real.one_rpow, mul_one, ge_iff_le]
     positivity
   rcases le_or_gt |t| T with hnear | hfar
   · -- near
     have hk := abs_kern_le_near hy ht0
-    have ht1 : 0 < |t| := abs_pos.2 ht0
     have : |f t| * |kern z t| ≤ c * a / z.im := by
       calc |f t| * |kern z t| ≤ (c * |t|) * (a / (z.im * |t|)) :=
             mul_le_mul (h1 t) hk (abs_nonneg _) (by positivity)
         _ = c * a / z.im := by field_simp
     have h3 : (1 + T) ^ (3 / 2 : ℝ) * (1 + |t|) ^ (-(3 / 2 : ℝ)) ≥ 1 := by
-      rw [Real.rpow_neg (by positivity), ← div_eq_mul_inv, ge_iff_le, le_div_iff₀ (by positivity), one_mul]
+      rw [Real.rpow_neg (by positivity), ← div_eq_mul_inv, ge_iff_le, le_div_iff₀ (by positivity),
+        one_mul]
       exact Real.rpow_le_rpow (by positivity) (by linarith) (by norm_num)
     calc |f t| * |kern z t| ≤ c * a / z.im := this
       _ ≤ (c * a / z.im * (1 + T) ^ (3 / 2 : ℝ)) * (1 + |t|) ^ (-(3 / 2 : ℝ)) := by
@@ -345,7 +344,6 @@ theorem integrable_mul_kern {z : ℂ} (hy : 0 < z.im) {f : ℝ → ℝ} (hf : AE
           gcongr; exact le_max_left _ _
   · -- far
     have hk := abs_kern_le_far hy (le_trans (le_max_right _ _) hfar.le) ha0
-    have ht1 : 1 ≤ |t| := le_trans hT1 hfar.le
     have hsq : (1 + |t|) ^ 2 ≤ 4 * t ^ 2 := by
       rw [← sq_abs t]; nlinarith
     have hu : 0 < 1 + |t| := by positivity
@@ -397,7 +395,8 @@ theorem abs_phiK_sub_neg_le {z : ℂ} {s : ℝ} (hs : 0 < s) (hne : s ≠ |z.re|
   have hPQ : (s - ξ) ^ 2 ≤ (s + ξ) ^ 2 := by nlinarith [abs_nonneg z.re]
   have hy2 : 0 ≤ z.im ^ 2 := sq_nonneg _
   obtain ⟨h1, h2⟩ := log_add_sq_sub_le hQ hPQ hy2
-  have hRHS : Real.log ((s + ξ) / |s - ξ|) = (Real.log ((s + ξ) ^ 2) - Real.log ((s - ξ) ^ 2)) / 2 := by
+  have hRHS : Real.log ((s + ξ) / |s - ξ|) =
+      (Real.log ((s + ξ) ^ 2) - Real.log ((s - ξ) ^ 2)) / 2 := by
     have hsξ : 0 < s + ξ := by have := abs_nonneg z.re; linarith
     have hab : 0 < |s - ξ| := abs_pos.2 (sub_ne_zero.2 hne)
     rw [Real.log_div hsξ.ne' hab.ne', Real.log_pow, ← sq_abs (s - ξ), Real.log_pow]
@@ -464,7 +463,8 @@ theorem integral_h_le {ξ : ℝ} (hξ : 0 ≤ ξ) (hH : IntegrableOn Hrat (Ioi 0
     have hint : IntegrableOn (fun s : ℝ ↦ Hrat (ξ⁻¹ * s)) (Ioi 0) := by
       rw [integrableOn_Ioi_comp_mul_left_iff Hrat 0 (inv_pos.2 hpos), mul_zero]; exact hH
     refine ⟨?_, ?_⟩
-    · exact IntegrableOn.congr_fun (hint.const_mul ξ⁻¹) (fun s hs ↦ (hscale s hs).symm) measurableSet_Ioi
+    · exact IntegrableOn.congr_fun (hint.const_mul ξ⁻¹) (fun s hs ↦ (hscale s hs).symm)
+        measurableSet_Ioi
     · rw [setIntegral_congr_fun measurableSet_Ioi hscale, integral_const_mul,
         integral_comp_mul_left_Ioi Hrat 0 (inv_pos.2 hpos), mul_zero, inv_inv, smul_eq_mul,
         ← mul_assoc, inv_mul_cancel₀ hpos.ne', one_mul]
@@ -560,7 +560,8 @@ theorem integral_posLog_kern_eq {z : ℂ} (hy : 0 < z.im) {R : ℝ} (hR : 1 < R)
   have hi1 : IntervalIntegrable (fun s : ℝ ↦ s⁻¹ * phiK z s) volume 1 R := by
     apply ContinuousOn.intervalIntegrable
     intro s hs
-    exact ((continuousAt_inv₀ (hpos s hs)).mul (continuousAt_phiK hy (hpos s hs))).continuousWithinAt
+    exact ((continuousAt_inv₀ (hpos s hs)).mul
+      (continuousAt_phiK hy (hpos s hs))).continuousWithinAt
   have hi2 : IntervalIntegrable (fun s : ℝ ↦ s⁻¹ * phiK z (-s)) volume 1 R := by
     apply ContinuousOn.intervalIntegrable
     intro s hs
@@ -579,7 +580,7 @@ theorem integral_posLog_kern_eq {z : ℂ} (hy : 0 < z.im) {R : ℝ} (hR : 1 < R)
 theorem abs_integral_phiK_le {z : ℂ} (hy : 0 < z.im) (hH : IntegrableOn Hrat (Ioi 0)) {R : ℝ}
     (hR : 1 < R) :
     |∫ s in (1 : ℝ)..R, (phiK z s - phiK z (-s)) / s| ≤ ∫ s in Ioi (0 : ℝ), Hrat s := by
-  set ξ : ℝ := |z.re| with hξ
+  set ξ : ℝ := |z.re|
   obtain ⟨hhint, hhle⟩ := integral_h_le (abs_nonneg z.re) hH
   set h : ℝ → ℝ := fun s ↦ Real.log ((s + ξ) / |s - ξ|) / s with hh
   have hpos : ∀ s ∈ Set.uIcc (1 : ℝ) R, s ≠ 0 := fun s hs ↦ by
@@ -626,7 +627,7 @@ theorem abs_integral_phiK_le {z : ℂ} (hy : 0 < z.im) (hH : IntegrableOn Hrat (
 
 theorem tendsto_log_phiK_diff {z : ℂ} (hy : 0 < z.im) :
     Tendsto (fun R : ℝ ↦ Real.log R * (phiK z R - phiK z (-R))) atTop (𝓝 0) := by
-  set c : ℝ := z.re ^ 2 + z.im ^ 2 with hc
+  set c : ℝ := z.re ^ 2 + z.im ^ 2
   have h1 := tendsto_slope_log_quad (-2 * z.re) c
   have h2 := tendsto_slope_log_quad (-2 * -z.re) c
   have h3 : Tendsto (fun R : ℝ ↦ Real.log R / R) atTop (𝓝 0) := by
@@ -683,7 +684,8 @@ theorem integrable_rpow_three_half : Integrable (fun t : ℝ ↦ (1 + |t|) ^ (-(
   simpa using this
 
 theorem integrable_rpow_three_quarter : Integrable (fun s : ℝ ↦ (1 + s ^ 2) ^ (-(3 / 4 : ℝ))) := by
-  have := integrable_rpow_neg_one_add_norm_sq (E := ℝ) (μ := volume) (r := 3 / 2) (by simp; norm_num)
+  have := integrable_rpow_neg_one_add_norm_sq (E := ℝ) (μ := volume) (r := 3 / 2)
+    (by simp; norm_num)
   have e : -(3 / 2 : ℝ) / 2 = -(3 / 4 : ℝ) := by norm_num
   simpa [e] using this
 

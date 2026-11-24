@@ -252,7 +252,8 @@ theorem theta_kernel {E : ℂ → ℂ} {z t : ℂ}
 theorem cayley_kernel {z t : ℂ} (ht : t + I ≠ 0) (hz : z + I ≠ 0) :
     1 - cayley t * conj (cayley z) =
       -(2 * I) * (t - conj z) / ((t + I) * (conj z - I)) := by
-  have hzc : conj z - I ≠ 0 := by simpa [sub_eq_add_neg] using ((map_ne_zero (starRingEnd ℂ)).mpr hz : conj (z + I) ≠ 0)
+  have hzc : conj z - I ≠ 0 := by
+      simpa [sub_eq_add_neg] using ((map_ne_zero (starRingEnd ℂ)).mpr hz : conj (z + I) ≠ 0)
   simp only [cayley, map_div₀, map_add, map_sub, Complex.conj_I, sub_neg_eq_add]
   have hzc' : -I + conj z ≠ 0 := by simpa [sub_eq_add_neg, add_comm] using hzc
   field_simp [ht, hz, hzc, hzc', sub_eq_add_neg]
@@ -282,7 +283,8 @@ theorem normalized_kernel {E : ℂ → ℂ} (hE : IsStrictHB E) {z t : ℂ}
   have hDzc : conj (denom E z) ≠ 0 := (map_ne_zero (starRingEnd ℂ)).mpr hDz
   have hti := add_I_ne_zero ht
   have hzi := add_I_ne_zero (le_of_lt hz)
-  have hzci : conj z - I ≠ 0 := by simpa [sub_eq_add_neg] using ((map_ne_zero (starRingEnd ℂ)).mpr hzi : conj (z + I) ≠ 0)
+  have hzci : conj z - I ≠ 0 := by
+      simpa [sub_eq_add_neg] using ((map_ne_zero (starRingEnd ℂ)).mpr hzi : conj (z + I) ≠ 0)
   have htz := sub_conj_ne_zero hz ht
   have hp : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   rw [kernel_eq_theta hEz hEt (sub_ne_zero.mp htz), baseKernel_eq hE ht hEt,
@@ -322,11 +324,13 @@ theorem normalized_conj_kernel {E : ℂ → ℂ} (hE : IsStrictHB E) {z t : ℂ}
   dsimp only [denom, thetaFn] at *
   have hsub : t-z ≠ 0 := sub_ne_zero.mpr htz
   have hNt : E t - conj (anchor E) * fstar E t ≠ 0 := by
-    have hh : (1 - conj (anchor E) * (fstar E t / E t)) * E t = E t - conj (anchor E) * fstar E t := by field_simp
+    have hh : (1 - conj (anchor E) * (fstar E t / E t)) * E t = E t - conj (anchor E) * fstar E t :=
+        by field_simp
     rw [← hh]
     exact mul_ne_zero hDt hEt
   have hNz : -(conj (anchor E) * fstar E z) + E z ≠ 0 := by
-    have hh : (1 - conj (anchor E) * (fstar E z / E z)) * E z = -(conj (anchor E) * fstar E z) + E z := by field_simp; ring
+    have hh : (1 - conj (anchor E) * (fstar E z / E z)) * E z = -(conj (anchor E) * fstar E z) +
+        E z := by field_simp; ring
     rw [← hh]
     exact mul_ne_zero hDz hEz
   field_simp [hDt, hDz, hti, hzi, hEt, hEz, hsub, hp, hNt, hNz]

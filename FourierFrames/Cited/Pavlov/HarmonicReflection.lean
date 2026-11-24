@@ -46,7 +46,8 @@ private lemma continuous_oddReflection {r : ℂ → ℝ}
     (hzero : ∀ x : ℝ, r x = 0) : Continuous (oddReflection r) := by
   have hc : IsClosed {z : ℂ | 0 ≤ z.im} := isClosed_le continuous_const continuous_im
   have hlow : ContinuousOn (fun z ↦ -r (conj z)) {z : ℂ | z.im ≤ 0} :=
-    (hcont.comp continuous_conj.continuousOn (fun z hz ↦ by simpa only [mem_ofPred_eq, conj_im, neg_nonneg] using hz)).neg
+    (hcont.comp continuous_conj.continuousOn (fun z hz ↦ by
+        simpa only [mem_ofPred_eq, conj_im, neg_nonneg] using hz)).neg
   apply continuous_if
   · intro z hz
     have hz0 : z.im = 0 := by simpa using hz
@@ -72,7 +73,8 @@ private lemma dirichlet_odd {r h : ℂ → ℝ} {R : ℝ} (hR : 0 < R)
   have hconjh : HarmonicOnNhd (fun z ↦ -h (conj z)) (ball 0 R) :=
     fun z hz ↦ harmonicAt_neg_conj (hh _ (by simpa using hz))
   have heq := TauCeti.eqOn_of_harmonicOnNhd_of_eqOn_frontier (isCompact_closedBall (0 : ℂ) R)
-    hhc hconj (hh.mono (by simp [interior_closedBall _ hR.ne'])) (hconjh.mono (by simp [interior_closedBall _ hR.ne'])) (fun z hz ↦ ?_)
+    hhc hconj (hh.mono (by simp [interior_closedBall _ hR.ne'])) (hconjh.mono (by
+        simp [interior_closedBall _ hR.ne'])) (fun z hz ↦ ?_)
   · intro z hz
     have := heq hz
     linarith

@@ -51,7 +51,8 @@ theorem taylor2 {H H1 H2 : ℝ → ℝ} {α β σ0 M : ℝ}
   have lip : ∀ u ∈ Icc α β, |H1 u - H1 σ0| ≤ M * |u - σ0| := by
     intro u hu
     have := hconv.norm_image_sub_le_of_norm_hasDerivWithin_le (f := H1) (f' := H2) (C := M)
-      (fun x hx => (h2 x hx).hasDerivWithinAt) (fun x hx => by simpa [Real.norm_eq_abs] using hM x hx)
+      (fun x hx => (h2 x hx).hasDerivWithinAt)
+      (fun x hx => by simpa [Real.norm_eq_abs] using hM x hx)
       hσ0 hu
     simpa [Real.norm_eq_abs] using this
   rcases le_total σ0 σ with hle | hle
@@ -60,7 +61,8 @@ theorem taylor2 {H H1 H2 : ℝ → ℝ} {α β σ0 M : ℝ}
       (a := σ0) (b := σ) (M := M) hle
       (fun x hx => by
         have hxm : x ∈ Icc α β := ⟨hσ0.1.trans hx.1, hx.2.trans hσ.2⟩
-        have := ((h1 x hxm).sub_const (H σ0)).sub (((hasDerivAt_id x).sub_const σ0).const_mul (H1 σ0))
+        have := ((h1 x hxm).sub_const (H σ0)).sub
+          (((hasDerivAt_id x).sub_const σ0).const_mul (H1 σ0))
         exact this.congr_deriv (by simp))
       (by simp)
       (fun x hx => by
@@ -141,12 +143,11 @@ theorem Dd_pos {x y σ : ℝ} (h : Dd x y σ ≠ 0) : 0 < Dd x y σ :=
 theorem abs_H2_le {x y σ : ℝ} (hD : 0 < Dd x y σ) :
     |H2 x y σ| ≤ Real.sqrt (x ^ 2 + y ^ 2) * Real.exp σ / Dd x y σ := by
   set R := Real.sqrt (x ^ 2 + y ^ 2) with hR
-  have hR0 : 0 ≤ R := Real.sqrt_nonneg _
   have hR2 : R ^ 2 = x ^ 2 + y ^ 2 := Real.sq_sqrt (by positivity)
   have hxR : |x| ≤ R := by
     rw [hR]; exact Real.abs_le_sqrt (by nlinarith [sq_nonneg y])
   have hxR' := abs_le.1 hxR
-  set s := Real.exp σ with hs
+  set s := Real.exp σ
   have hs0 : 0 < s := Real.exp_pos σ
   have hDe : Dd x y σ = s ^ 2 - 2 * x * s + R ^ 2 := by unfold Dd; rw [hR2]; ring
   have hN : |-x * s ^ 2 + 2 * (x ^ 2 + y ^ 2) * s - (x ^ 2 + y ^ 2) * x| ≤ R * Dd x y σ := by

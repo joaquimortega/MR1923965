@@ -118,7 +118,8 @@ theorem diskModelKernel_integral_mul {ρ : Measure ℝ} [IsProbabilityMeasure ρ
   have hvC : Integrable (fun t ↦ v t * C t) ρ :=
     diskCauchyTransform_integrable hu hun hv (M := 1) (fun t ↦ (hvn t).le) hw
   have hvbC : Integrable (fun t ↦ conj (v t) * C t) ρ :=
-    diskCauchyTransform_integrable hu hun (Complex.continuous_conj.measurable.comp hv) (M := 1) (fun t ↦ by simp [hvn t]) hw
+    diskCauchyTransform_integrable hu hun (Complex.continuous_conj.measurable.comp hv) (M :=
+        1) (fun t ↦ by simp [hvn t]) hw
   have hvint : Integrable v ρ :=
     (integrable_const (1 : ℝ)).mono' hv.aestronglyMeasurable
       (Eventually.of_forall fun t ↦ (hvn t).le)

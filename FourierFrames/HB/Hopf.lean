@@ -31,7 +31,8 @@ theorem hopf_trig {h0 : ℂ} (hh0 : h0 ≠ 0) {n : ℕ} (hn : 1 ≤ n)
     ring
   have hIcc : ∀ θ ∈ Icc (0 : ℝ) Real.pi,
       h0.re * Real.cos ((n : ℝ) * θ) - h0.im * Real.sin ((n : ℝ) * θ) ≤ 0 := by
-    have hcl : IsClosed {θ : ℝ | h0.re * Real.cos ((n : ℝ) * θ) - h0.im * Real.sin ((n : ℝ) * θ) ≤ 0} :=
+    have hcl : IsClosed {θ : ℝ | h0.re * Real.cos ((n : ℝ) * θ) - h0.im * Real.sin ((n : ℝ) * θ) ≤
+        0} :=
       isClosed_le (by fun_prop) continuous_const
     have hsub : Ioo (0 : ℝ) Real.pi ⊆ {θ : ℝ | h0.re * Real.cos ((n : ℝ) * θ) -
         h0.im * Real.sin ((n : ℝ) * θ) ≤ 0} := fun θ hθ ↦ by
@@ -116,7 +117,8 @@ theorem hopf_boundary {Θ g : ℂ → ℂ} {x₀ : ℝ} {c : ℂ} (hc : ‖c‖ 
       rw [this]
       field_simp
     rw [hw, norm_mul, hc, one_mul] at h3
-    have h4 : ‖1 + (t : ℂ) ^ n * u t‖ ^ 2 = 1 + 2 * (t ^ n * (u t).re) + t ^ (2 * n) * ‖u t‖ ^ 2 := by
+    have h4 : ‖1 + (t : ℂ) ^ n * u t‖ ^ 2 = 1 + 2 * (t ^ n * (u t).re) + t ^ (2 * n) * ‖u t‖ ^ 2 :=
+        by
       rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
       simp only [Complex.add_re, Complex.add_im, Complex.one_re, Complex.one_im, Complex.mul_re,
         Complex.mul_im, ← Complex.ofReal_pow, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
@@ -134,10 +136,13 @@ theorem hopf_boundary {Θ g : ℂ → ℂ} {x₀ : ℝ} {c : ℂ} (hc : ‖c‖ 
     push Not at hcon
     nlinarith
   have hlim : Tendsto (fun t ↦ 2 * (u t).re + t ^ n * ‖u t‖ ^ 2) (𝓝[>] 0)
-      (𝓝 (2 * (Complex.exp (I * ((n : ℝ) * θ : ℝ)) * (g x₀ / c)).re + 0 ^ n * ‖Complex.exp (I * ((n : ℝ) * θ : ℝ)) * (g x₀ / c)‖ ^ 2)) := by
+      (𝓝 (2 * (Complex.exp (I * ((n : ℝ) * θ : ℝ)) * (g x₀ / c)).re + 0 ^ n *
+          ‖Complex.exp (I * ((n : ℝ) * θ : ℝ)) * (g x₀ / c)‖ ^ 2)) := by
     refine Tendsto.add ((Complex.continuous_re.tendsto _).comp hu0 |>.const_mul 2) ?_
     refine Tendsto.mul ?_ ((hu0.norm).pow 2)
     exact ((continuous_pow n).tendsto 0).mono_left nhdsWithin_le_nhds
   have := le_of_tendsto hlim hev3
   rw [zero_pow (by omega)] at this
   linarith
+
+end FF

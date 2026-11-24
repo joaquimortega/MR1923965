@@ -48,7 +48,8 @@ theorem abs_sub_le_of_win_ne {x t : ℝ} (h : win x t ≠ 0) : |t - x| ≤ 1 := 
 theorem win_eq_one {x t : ℝ} (h : |t - x| ≤ 1) : win x t = 1 := by
   unfold win
   have := abs_le.mp h
-  rw [indicator_of_mem (show t ∈ Icc (x - 1) (x + 1) from ⟨by linarith [this.1], by linarith [this.2]⟩)]
+  rw [indicator_of_mem
+    (show t ∈ Icc (x - 1) (x + 1) from ⟨by linarith [this.1], by linarith [this.2]⟩)]
 
 theorem measurable_win (x : ℝ) : Measurable (win x) :=
   measurable_const.indicator measurableSet_Icc
@@ -134,7 +135,8 @@ theorem abs_cF_le {g : ℝ → ℝ} {M : ℝ} (hM : ∀ t, |g t| ≤ M) {R : ℝ
     unfold cF
     rw [abs_mul, abs_of_nonneg (win_nonneg _ _), abs_mul]
     have h2 : |(-Real.log (|t|) + chi t * (z.re / t))| ≤ |Real.log ‖(t : ℂ) - 0‖| + R := by
-      calc |(-Real.log (|t|) + chi t * (z.re / t))| ≤ |(-Real.log (|t|))| + |chi t * (z.re / t)| := abs_add_le _ _
+      calc |(-Real.log (|t|) + chi t * (z.re / t))|
+          ≤ |(-Real.log (|t|))| + |chi t * (z.re / t)| := abs_add_le _ _
         _ ≤ |Real.log ‖(t : ℂ) - 0‖| + R := by
             rw [abs_neg]
             have e : Real.log ‖(t : ℂ) - 0‖ = Real.log (|t|) := by simp
@@ -216,7 +218,9 @@ theorem abs_aF_le {g : ℝ → ℝ} {M : ℝ} (hM : ∀ t, |g t| ≤ M) {R : ℝ
     by_cases ht : t ∈ Icc (-(2 * R + 2)) (2 * R + 2)
     · rw [indicator_of_mem ht, indicator_of_notMem (by simpa using ht), add_zero]
       by_cases h0 : t = 0
-      · subst h0; rw [potKernel_zero]; simp
+      · subst h0; rw [potKernel_zero]
+        simp only [abs_zero, zero_mul, ofReal_zero, sub_self, norm_zero, Real.log_zero, add_zero,
+          ge_iff_le]
         exact mul_nonneg (by positivity) hM0
       · have hne : t ≠ z.re := by
           intro h; rw [h, sub_self, abs_zero] at hw; linarith
@@ -273,7 +277,8 @@ theorem continuousAt_potKernel {z₀ : ℂ} {t : ℝ} (ht : t ≠ 0) (hne : z₀
   refine ContinuousAt.add ?_ ?_
   · refine (Real.continuousAt_log ?_).comp (f := fun z : ℂ ↦ ‖1 - z / (t : ℂ)‖) ?_
     · simpa using hne'
-    · exact (continuous_norm.comp (by fun_prop : Continuous fun z : ℂ ↦ 1 - z / (t : ℂ))).continuousAt
+    · exact (continuous_norm.comp
+        (by fun_prop : Continuous fun z : ℂ ↦ 1 - z / (t : ℂ))).continuousAt
   · exact (continuous_const.mul (Complex.continuous_re.comp
       (continuous_id.div_const (t : ℂ)))).continuousAt
 
@@ -354,7 +359,8 @@ theorem integrable_sing (x : ℝ) {a : ℝ} (ha : 0 ≤ a) : Integrable (sing x 
   unfold sing
   rw [integrable_indicator_iff measurableSet_Icc]
   have h1 : IntervalIntegrable (fun t : ℝ ↦ Real.log (t - x)) volume (x - a) (x + a) := by
-    have := (intervalIntegral.intervalIntegrable_log' (a := x - a - x) (b := x + a - x)).comp_sub_right x
+    have := (intervalIntegral.intervalIntegrable_log' (a := x - a - x)
+      (b := x + a - x)).comp_sub_right x
     simpa only [sub_add_cancel] using this
   have h2 := (intervalIntegrable_iff_integrableOn_Icc_of_le (by linarith : x - a ≤ x + a)).mp h1
   refine h2.neg.congr_fun (fun t _ ↦ ?_) measurableSet_Icc
@@ -391,7 +397,8 @@ theorem abs_bF_le_sing {g : ℝ → ℝ} {M : ℝ} (hM : ∀ t, |g t| ≤ M) {R 
           have h2 : ‖(z.re : ℂ) - z‖ ≤ ‖z‖ := by
             have : (z.re : ℂ) - z = -(z.im : ℂ) * Complex.I := by
               apply Complex.ext <;> simp
-            rw [this, norm_mul, norm_neg, Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs]
+            rw [this, norm_mul, norm_neg, Complex.norm_real, Complex.norm_I, mul_one,
+              Real.norm_eq_abs]
             exact Complex.abs_im_le_norm z
           linarith
   have hneg : Real.log ‖(t : ℂ) - z‖ < 0 := by
@@ -420,7 +427,8 @@ theorem abs_bF_le_sing {g : ℝ → ℝ} {M : ℝ} (hM : ∀ t, |g t| ≤ M) {R 
     _ = M * -Real.log |t - z.re| := by ring
 
 
-theorem tendsto_decay (M : ℝ) : Tendsto (fun u : ℝ ↦ 2 * M * ((1 + u) * Real.exp (-u))) atTop (𝓝 0) := by
+theorem tendsto_decay (M : ℝ) :
+    Tendsto (fun u : ℝ ↦ 2 * M * ((1 + u) * Real.exp (-u))) atTop (𝓝 0) := by
   have h1 : Tendsto (fun u : ℝ ↦ Real.exp (-u)) atTop (𝓝 0) := Real.tendsto_exp_neg_atTop_nhds_zero
   have h2 : Tendsto (fun u : ℝ ↦ u * Real.exp (-u)) atTop (𝓝 0) := by
     simpa using Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1
@@ -436,7 +444,7 @@ theorem tail_eLpNorm {g : ℝ → ℝ} (hg : Measurable g) {M : ℝ} (hM : ∀ t
     ∃ C : ℝ≥0, ∀ z : ℂ, ‖z‖ ≤ R →
       eLpNorm ({t | C ≤ ‖bF g z t‖₊}.indicator (bF g z)) 1 volume ≤ ENNReal.ofReal ε := by
   obtain ⟨U₀, hU₀⟩ := (tendsto_decay M).eventually (gt_mem_nhds hε) |> eventually_atTop.mp
-  set C₀ : ℝ := M * |Real.log (1 + R)| + M * |U₀| + 1 with hC₀
+  set C₀ : ℝ := M * |Real.log (1 + R)| + M * |U₀| + 1
   have hC₀pos : 0 < C₀ := by
     have : 0 ≤ M * |Real.log (1 + R)| := by positivity
     have : 0 ≤ M * |U₀| := by positivity
@@ -464,7 +472,7 @@ theorem tail_eLpNorm {g : ℝ → ℝ} (hg : Measurable g) {M : ℝ} (hM : ∀ t
       rw [ha, Real.log_exp, neg_div]; ring
     rw [e]; exact this.le
   have hmeas : Measurable (bF g z) := measurable_bF hg z
-  set S : Set ℝ := {t | C₀.toNNReal ≤ ‖bF g z t‖₊} with hS
+  set S : Set ℝ := {t | C₀.toNNReal ≤ ‖bF g z t‖₊}
   have hSm : MeasurableSet S := measurableSet_le measurable_const hmeas.nnNorm
   rw [eLpNorm_one_eq_lintegral_eNorm (hmeas.indicator hSm).aestronglyMeasurable]
   have hint : Integrable (fun t ↦ M * sing z.re a t) := (integrable_sing z.re ha0.le).const_mul M
@@ -495,8 +503,7 @@ theorem bF_eq_zero_of_far {g : ℝ → ℝ} {z : ℂ} {t : ℝ} (h : 1 < |t - z.
 
 theorem integrable_bF {g : ℝ → ℝ} (hg : Measurable g) {M : ℝ} (hM : ∀ t, |g t| ≤ M) (z : ℂ) :
     Integrable (bF g z) := by
-  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0)
-  set T : ℝ := |z.re| + 1 with hT
+  set T : ℝ := |z.re| + 1
   have hint : IntegrableOn (bF g z) (Icc (-T) T) := by
     have hdom := ((integrableOn_log_norm_sub z T).abs).const_mul M
     refine hdom.mono' (measurable_bF hg z).aestronglyMeasurable ?_
@@ -521,8 +528,7 @@ theorem tendsto_integral_bF {g : ℝ → ℝ} (hg : Measurable g) {M : ℝ} (hM 
     (hM0 : 0 < M) {R : ℝ} {z₀ : ℂ} (hz₀ : ‖z₀‖ ≤ R) (w : ℕ → ℂ) (hw : Tendsto w atTop (𝓝 z₀))
     (hbd : ∀ n, ‖w n‖ ≤ R) :
     Tendsto (fun n ↦ ∫ t, bF g (w n) t) atTop (𝓝 (∫ t, bF g z₀ t)) := by
-  have hR0 : 0 ≤ R := (norm_nonneg z₀).trans hz₀
-  set μ : Measure ℝ := volume.restrict (Icc (-(R + 1)) (R + 1)) with hμ
+  set μ : Measure ℝ := volume.restrict (Icc (-(R + 1)) (R + 1))
   -- supports
   have hsupp : ∀ z : ℂ, ‖z‖ ≤ R → ∀ t, t ∉ Icc (-(R + 1)) (R + 1) → bF g z t = 0 := by
     intro z hz t ht
@@ -590,8 +596,8 @@ theorem continuousAt_integral_bF {g : ℝ → ℝ} (hg : Measurable g) {M : ℝ}
       _ ≤ R := by rw [hR]; linarith
   obtain ⟨N, hN⟩ := eventually_atTop.mp hev
   have hw : Tendsto (fun n ↦ x (n + N)) atTop (𝓝 z₀) := hx.comp (tendsto_add_atTop_nat N)
-  have := tendsto_integral_bF hg hM' hM0 (R := R) (z₀ := z₀) (by rw [hR]; linarith) (fun n ↦ x (n + N)) hw
-    (fun n ↦ hN _ (by omega))
+  have := tendsto_integral_bF hg hM' hM0 (R := R) (z₀ := z₀) (by rw [hR]; linarith)
+    (fun n ↦ x (n + N)) hw (fun n ↦ hN _ (by omega))
   exact (tendsto_add_atTop_iff_nat (f := fun n ↦ ∫ t, bF g (x n) t) N).mp this
 
 theorem continuous_multU_of_bdd_aux {g : ℝ → ℝ} (hg : Measurable g) {M : ℝ}

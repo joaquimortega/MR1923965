@@ -31,7 +31,7 @@ theorem tele {f : ℕ → ℝ} {m : ℕ} (hf : ∀ n, m ≤ n → f (n + 1) ≤ 
     induction N, hN using Nat.le_induction with
     | base => simp
     | succ N hN ih => rw [Finset.sum_Ico_succ_top hN, ih]; ring
-  set N := max m (F.sup id + 1) with hNdef
+  set N := max m (F.sup id + 1)
   have hmN : m ≤ N := le_max_left _ _
   have hsub : F ⊆ Finset.Ico m N := by
     intro n hn
@@ -61,7 +61,6 @@ theorem pt_bound {c d a u x tn : ℝ} (hc : 0 < c) (hc1 : c ≤ 1) (hd : 0 < d)
     (hxt : |x - tn| ≤ u + c * d + d) :
     a / u ^ 2 ≤ (c * ((1 + 2 * (Real.pi / (2 * c))) ^ 2 + (Real.pi / (2 * c)) ^ 2)) *
       (d / ((x - tn) ^ 2 + d ^ 2)) := by
-  have hpi := Real.pi_pos
   set L := Real.pi / (2 * c) with hL
   have hL0 : 0 < L := by positivity
   have hdL : d ≤ L * a := by
@@ -81,7 +80,6 @@ theorem pt_bound {c d a u x tn : ℝ} (hc : 0 < c) (hc1 : c ≤ 1) (hd : 0 < d)
       rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hxt' 2
     have h2 : d ^ 2 ≤ (L * u) ^ 2 := pow_le_pow_left₀ hd.le hdu 2
     nlinarith
-  have hpos : 0 < (x - tn) ^ 2 + d ^ 2 := by positivity
   calc a / u ^ 2 ≤ c * d / u ^ 2 := by gcongr
     _ ≤ _ := by
       rw [div_le_iff₀ (by positivity)]
@@ -138,7 +136,6 @@ theorem sum_q_low {t : ℕ → ℝ} (ht : Monotone t) (h0 : t 0 = 0) {x : ℝ} (
   have hle : ∀ n ∈ F, q t x n ≤ 4 / x ^ 2 * (t (n + 1) - t n) := by
     intro n hn
     have hm := ht (Nat.le_succ n)
-    have hd : 0 ≤ t (n + 1) - t n := by linarith
     have hh := hF n hn
     have : (x / 2) ^ 2 ≤ (x - t (n + 1)) ^ 2 := by nlinarith [ht (Nat.zero_le (n+1)), h0]
     unfold q
@@ -175,8 +172,8 @@ theorem sum_q_low {t : ℕ → ℝ} (ht : Monotone t) (h0 : t 0 = 0) {x : ℝ} (
 theorem sum_q_high {t : ℕ → ℝ} (ht : Monotone t) {x : ℝ} (hx : 0 < x)
     (F : Finset ℕ) (hF : ∀ n ∈ F, 2 * x ≤ t n) : ∑ n ∈ F, q t x n ≤ 2 / x := by
   rcases F.eq_empty_or_nonempty with rfl | hne
-  · simp; positivity
-  set m := F.min' hne with hm
+  · simp only [Finset.sum_empty]; positivity
+  set m := F.min' hne
   have hmF : m ∈ F := Finset.min'_mem F hne
   have hmx : 2 * x ≤ t m := hF m hmF
   have hge : ∀ n, m ≤ n → 2 * x ≤ t n := fun n hn => hmx.trans (ht hn)
@@ -227,7 +224,7 @@ theorem sum_w_le {t : ℕ → ℝ} {M : ℝ}
   set W : ℕ → ℝ := fun k =>
     (t k - t (k - 1)) ^ 2 / ((x - t k) ^ 2 + (t k - t (k - 1)) ^ 2) with hW
   have hWn : ∀ k, 0 ≤ W k := fun k => by positivity
-  set p : ℕ → Prop := fun n => n ∈ {n : ℕ | 1 ≤ n ∧ x / 2 < t n ∧ t n < 2 * x} with hp
+  set p : ℕ → Prop := fun n => n ∈ {n : ℕ | 1 ≤ n ∧ x / 2 < t n ∧ t n < 2 * x}
   classical
   set G : Finset ℕ := F.image (· + 1) with hG
   have hGp : ∀ k ∈ G, p k := by
@@ -387,10 +384,11 @@ theorem RegData.term_le (h : RegData ψ t C M) (x : ℝ) (n : ℕ) :
       have := Real.pi_pos; positivity
     linarith
   have hua : a ≤ ‖(x : ℂ) - z‖ := by
-    have := Complex.abs_im_le_norm ((x : ℂ) - z)
-    simp at this
+    have h1 := Complex.abs_im_le_norm ((x : ℂ) - z)
+    have h2 : ((x : ℂ) - z).im = -z.im := by simp
+    rw [h2, abs_neg] at h1
     rw [ha]
-    exact (le_abs_self _).trans (by rw [abs_neg]; exact this)
+    exact (le_abs_self _).trans (by rw [abs_neg]; exact h1)
   refine ⟨by positivity, ?_⟩
   have hxt : |x - t (n + 1)| ≤ ‖(x : ℂ) - z‖ + cAngle ψ t C * (t (n + 1) - t n) +
       (t (n + 1) - t n) := by
@@ -416,7 +414,7 @@ theorem RegData.tendsto_phaseDeriv_of_hasSum (h : RegData ψ t C M) {g : ℝ →
       -(zPt ψ t C (n + 1)).im / ‖(x : ℂ) - zPt ψ t C (n + 1)‖ ^ 2) (g x)) :
     Tendsto g (cocompact ℝ) (𝓝 0) := by
   have hc := h.cAngle_pos
-  set E := B2.Econst (cAngle ψ t C) with hE
+  set E := B2.Econst (cAngle ψ t C)
   have hE0 : 0 < E := B2.Econst_pos hc
   have hm := h.mono.monotone
   -- partial sum bound
@@ -427,7 +425,6 @@ theorem RegData.tendsto_phaseDeriv_of_hasSum (h : RegData ψ t C M) {g : ℝ →
       fun n => (h.term_le x n).1
     refine ⟨(hg x).nonneg (fun n => (h.term_le x n).1), ?_⟩
     rw [← (hg x).tsum_eq]
-    have hb0 : 0 ≤ b := (Finset.sum_empty (f := fun n => B2.q t x n) ▸ hb ∅)
     refine Real.tsum_le_of_sum_le hnn (fun F => ?_)
     calc _ ≤ ∑ n ∈ F, E * B2.q t x n := Finset.sum_le_sum (fun n _ => (h.term_le x n).2)
       _ = E * ∑ n ∈ F, B2.q t x n := by rw [Finset.mul_sum]
@@ -450,7 +447,7 @@ theorem RegData.tendsto_phaseDeriv_of_hasSum (h : RegData ψ t C M) {g : ℝ →
     linarith
   · rw [Metric.tendsto_nhds]
     intro ε hε
-    set M0 := max M 0 with hM0
+    set M0 := max M 0
     have hM0n : 0 ≤ M0 := le_max_right _ _
     set D := 3 * E * (M0 + 1) / ε with hD
     have hD0 : 0 < D := by positivity

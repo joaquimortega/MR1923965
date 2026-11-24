@@ -63,7 +63,6 @@ private lemma P_far_le {x δ : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : 0 < z.im)
     rw [sub_add_cancel] at this
     linarith [hnear.trans (min_le_left 1 (δ/2))]
   have hden : 0 < (t-z.re)^2+z.im^2 := by positivity
-  have hδsq : 0 < δ^2/4 := by positivity
   have hlow : δ^2/4 ≤ (t-z.re)^2+z.im^2 := by nlinarith [sq_abs (t-z.re), sq_nonneg z.im]
   have hr2 : z.re^2 ≤ (|x|+1)^2 := by
     have := sq_le_sq₀ (abs_nonneg z.re) (by positivity : 0 ≤ |x|+1) |>.mpr hr
@@ -100,8 +99,6 @@ theorem tendsto_schwarzIntegral_re_boundary {u : ℝ → ℝ} (hu : LogIntegrabl
   obtain ⟨δ,hδ,hδu⟩ := Metric.continuousAt_iff.mp hc (ε/2) (half_pos hε)
   let C := (2+(1+2*(|x|+1)^2)/(δ^2/4))/Real.pi
   let L := ∫ t : ℝ, |u t-u x|/(1+t^2)
-  have hC : 0 ≤ C := by dsimp [C]; positivity
-  have hL : 0 ≤ L := integral_nonneg (fun t ↦ by positivity)
   have hiL : Integrable (fun t : ℝ ↦ |u t-u x|/(1+t^2)) :=
     (hu.sub_const (u x)).abs_weight
   let B : ℂ → ℝ := fun z ↦ C*z.im*L
@@ -113,7 +110,8 @@ theorem tendsto_schwarzIntegral_re_boundary {u : ℝ → ℝ} (hu : LogIntegrabl
     filter_upwards [Metric.closedBall_mem_nhds (x : ℂ) (lt_min zero_lt_one (half_pos hδ))] with z hz
     have hr : |z.re-x| ≤ ‖z-(x : ℂ)‖ := by simpa using Complex.abs_re_le_norm (z-(x : ℂ))
     exact hr.trans (by simpa only [Metric.mem_closedBall, dist_eq_norm] using hz)
-  filter_upwards [self_mem_nhdsWithin, hBlim.eventually_lt_const (half_pos hε), hnear] with z hz hB hn
+  filter_upwards [self_mem_nhdsWithin, hBlim.eventually_lt_const (half_pos hε),
+      hnear] with z hz hB hn
   change 0 < z.im at hz
   rw [Real.dist_eq, schwarzIntegral_re_sub_const hu hz (u x)]
   calc
@@ -128,7 +126,8 @@ theorem tendsto_schwarzIntegral_re_boundary {u : ℝ → ℝ} (hu : LogIntegrabl
       · have huε : |u t-u x| ≤ ε/2 := (hδu (by simpa [Real.dist_eq] using ht)).le
         have hnearbound := mul_le_mul_of_nonneg_left huε (P_nonneg hz t)
         nlinarith [show 0 ≤ (C*z.im)*(|u t-u x|/(1+t^2)) by positivity]
-      · have hfar := mul_le_mul_of_nonneg_right (P_far_le hδ hz hn (le_of_not_gt ht)) (abs_nonneg (u t-u x))
+      · have hfar := mul_le_mul_of_nonneg_right (P_far_le hδ hz hn (le_of_not_gt ht))
+            (abs_nonneg (u t-u x))
         have hident : (C*z.im/(1+t^2))*|u t-u x| = (C*z.im)*(|u t-u x|/(1+t^2)) := by ring
         change P z t*|u t-u x| ≤ (ε/2)*P z t + _
         change P z t*|u t-u x| ≤ C*z.im/(1+t^2)*|u t-u x| at hfar

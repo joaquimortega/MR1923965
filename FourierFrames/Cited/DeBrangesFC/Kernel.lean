@@ -230,8 +230,8 @@ theorem kernel_identity (hax : DBAxioms ι) {k : ℂ → H} (hk : IsKernelFamily
       (z - ζ) * (conj w - conj ζ) *
         (ι (k w) z - ι (k (conj ζ)) z * ι (k w) (conj ζ) / ι (k (conj ζ)) (conj ζ)) := by
   have hζ' : (conj ζ).im ≠ 0 := by simpa using hζ
-  set a := ι (k ζ) ζ with ha
-  set b := ι (k (conj ζ)) (conj ζ) with hb
+  set a := ι (k ζ) ζ
+  set b := ι (k (conj ζ)) (conj ζ)
   have ha0 : a ≠ 0 := kernel_diag_ne_zero hax hk hζ
   have hb0 : b ≠ 0 := kernel_diag_ne_zero hax hk hζ'
   set p : H := k w - (ι (k w) ζ / a) • k ζ with hp

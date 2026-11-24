@@ -50,7 +50,7 @@ theorem continuousWithinAt_argUp' {z₀ : ℂ} {t : ℝ} (ht : t ≠ 0)
     refine continuousWithinAt_arg_comp (f := fun z ↦ 1 - z / (t : ℂ)) ?_ ?_ hne'
     · fun_prop
     · intro z hz
-      show 0 ≤ (1 - z / (t : ℂ)).im
+      change 0 ≤ (1 - z / (t : ℂ)).im
       rw [Complex.sub_im, Complex.one_im, Complex.div_ofReal_im]
       have : z.im / t ≤ 0 := div_nonpos_of_nonneg_of_nonpos hz h.le
       linarith
@@ -58,9 +58,10 @@ theorem continuousWithinAt_argUp' {z₀ : ℂ} {t : ℝ} (ht : t ≠ 0)
     have ht' : 0 < t := lt_of_le_of_ne (not_lt.mp h) (Ne.symm ht)
     refine ContinuousWithinAt.neg (continuousWithinAt_arg_comp
       (f := fun z ↦ conj (1 - z / (t : ℂ))) ?_ ?_ ?_)
-    · exact (Complex.continuous_conj.comp (by fun_prop : Continuous fun z : ℂ ↦ 1 - z / (t : ℂ))).continuousWithinAt
+    · exact (Complex.continuous_conj.comp
+        (by fun_prop : Continuous fun z : ℂ ↦ 1 - z / (t : ℂ))).continuousWithinAt
     · intro z hz
-      show 0 ≤ (conj (1 - z / (t : ℂ))).im
+      change 0 ≤ (conj (1 - z / (t : ℂ))).im
       rw [Complex.conj_im, Complex.sub_im, Complex.one_im, Complex.div_ofReal_im]
       have : 0 ≤ z.im / t := div_nonneg hz ht'.le
       linarith
@@ -139,7 +140,7 @@ theorem continuousWithinAt_sigma_integral {g : ℝ → ℝ} (hg : Measurable g) 
 
 theorem continuousOn_potC' {g : ℝ → ℝ} (hg : Measurable g) {M : ℝ} (hM : ∀ t, |g t| ≤ M) :
     ContinuousOn (potC' g) {z : ℂ | 0 ≤ z.im} := by
-  intro z₀ hz₀
+  intro z₀ _
   have hre : Continuous fun z : ℂ ↦ (potC' g z).re := by
     have : (fun z : ℂ ↦ (potC' g z).re) = OCS.multU g 0 :=
       funext fun z ↦ potC'_re hg hM z

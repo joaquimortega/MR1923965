@@ -32,7 +32,8 @@ def mult (a : ℝ) : ℕ := analyticOrderNatAt F (a : ℂ)
 
 /-- An injection of `Z_r` into `ℕ` (it is countable). -/
 def rankZ : Zr F → ℕ := by
-  classical exact if h : (Zr F).Countable then Classical.choose (Set.countable_iff_exists_injective.mp h)
+  classical exact if h : (Zr F).Countable then
+      Classical.choose (Set.countable_iff_exists_injective.mp h)
     else fun _ ↦ 0
 
 /-- The genus used for the zero `a`. -/
@@ -202,8 +203,8 @@ theorem Sfac_local (hF : Differentiable ℂ F) (h : ∃ z, F z ≠ 0) {a : ℝ} 
   · subst ha0
     refine ⟨S0 F, (differentiable_S0 hF h).analyticAt _, by simpa using S0_zero hF h, fun z ↦ ?_⟩
     simp [Sfac, mult]
-  · set a' : Zr F := ⟨a, ha, ha0⟩ with ha'
-    set T : ℂ → ℂ := fun z ↦ ∏' k : Zr F, (if k = a' then 1 else facF F k z) with hT
+  · set a' : Zr F := ⟨a, ha, ha0⟩
+    set T : ℂ → ℂ := fun z ↦ ∏' k : Zr F, (if k = a' then 1 else facF F k z)
     have hLU : LUProd (fun (k : Zr F) (z : ℂ) ↦ if k = a' then 1 else facF F k z) := by
       refine (luprod_facF hF h).mono (fun k ↦ ?_) (fun k z ↦ ?_)
       · by_cases hk : k = a'

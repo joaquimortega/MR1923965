@@ -88,7 +88,8 @@ theorem Gk_bounds (hw : OCS.IsMultWeight m a b) {κ : ℝ}
   have hE : Real.exp (Real.pi * |z.im| + κ * (z.re + s)) * Real.exp (-(κ * (z.re + s))) =
       Real.exp (Real.pi * |z.im|) := by
     rw [← Real.exp_add]; congr 1; ring
-  simp only [Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im, add_zero] at h1 h2
+  simp only [Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
+    add_zero] at h1 h2
   rw [norm_Gk]
   have hpos := Real.exp_pos (-(κ * (z.re + s)))
   constructor
@@ -126,7 +127,6 @@ theorem sinh_lower_large {t : ℝ} (ht : 1 ≤ t) : Real.exp t / 4 ≤ Real.sinh
     have := Real.add_one_le_exp (2 * t); linarith
   have e3 : Real.exp (-t) * Real.exp (2 * t) = Real.exp t := by
     rw [← Real.exp_add]; congr 1; ring
-  have hp := Real.exp_pos t
   have hq := Real.exp_pos (-t)
   nlinarith
 
@@ -135,7 +135,7 @@ theorem sin_lower : ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ w : ℂ, ∃ n : ℤ,
     c₀ * Real.exp (Real.pi * |w.im|) * min 1 ‖w - n‖ ≤ ‖Complex.sin (Real.pi * w)‖ := by
   refine ⟨min (1 / 4) (2 * Real.exp (-2)), lt_min (by norm_num) (by positivity), fun w ↦ ?_⟩
   refine ⟨round w.re, ?_⟩
-  set n : ℤ := round w.re with hn
+  set n : ℤ := round w.re
   have hsq := norm_sin_sq (Real.pi * w)
   have hre : ((Real.pi : ℂ) * w).re = Real.pi * w.re := by simp
   have him : ((Real.pi : ℂ) * w).im = Real.pi * w.im := by simp
@@ -143,7 +143,6 @@ theorem sin_lower : ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ w : ℂ, ∃ n : ℤ,
   have hδ : |w.re - n| ≤ 1 / 2 := abs_sub_round w.re
   have hm0 : 0 ≤ min 1 ‖w - n‖ := le_min zero_le_one (norm_nonneg _)
   have hm1 : min 1 ‖w - n‖ ≤ 1 := min_le_left _ _
-  have hE0 := Real.exp_pos (Real.pi * |w.im|)
   have hc1 : min (1 / 4) (2 * Real.exp (-2)) ≤ 1 / 4 := min_le_left _ _
   have hc2 : min (1 / 4) (2 * Real.exp (-2)) ≤ 2 * Real.exp (-2) := min_le_right _ _
   have hsinh : |Real.sinh (Real.pi * w.im)| = Real.sinh (Real.pi * |w.im|) := by
@@ -153,8 +152,6 @@ theorem sin_lower : ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ w : ℂ, ∃ n : ℤ,
   by_cases hy : 1 / 2 ≤ |w.im|
   · have ht : 1 ≤ Real.pi * |w.im| := by nlinarith [Real.pi_gt_three]
     have h1 := sinh_lower_large ht
-    have h2 : 0 ≤ Real.sinh (Real.pi * |w.im|) := by
-      have := Real.exp_pos (Real.pi * |w.im|); linarith
     have h3 : Real.sinh (Real.pi * |w.im|) ≤ ‖Complex.sin (Real.pi * w)‖ := by
       by_contra hc; push Not at hc
       nlinarith [Real.sin_sq_add_cos_sq (Real.pi * w.re), sq_nonneg (Real.sin (Real.pi * w.re)),
@@ -565,14 +562,13 @@ theorem translate_limit (hw : OCS.IsMultWeight m a b) (hlim : Tendsto m (cocompa
       TendstoLocallyUniformly
         (fun k z ↦ OCS.multF m 0 (z + s (φ k)) * Complex.exp (-((κ * s (φ k) : ℝ) : ℂ)))
         (fun z ↦ (c : ℂ) * Complex.exp ((κ : ℂ) * z) * Complex.sin (Real.pi * (z - θ))) atTop := by
-  have ha := hw.pos
   -- a subsequence along which `t_k` converges
   have htb : ∀ k, tt m s k ∈ Icc (-(1 / a)) (1 / a) := fun k ↦ by
     have := abs_le.1 (tt_bound hw (s k))
     exact ⟨this.1, this.2⟩
   obtain ⟨θ, -, ψ, hψ, hθ⟩ := tendsto_subseq_of_bounded (isBounded_Icc _ _) htb
   have hs' : Tendsto (fun k ↦ |s (ψ k)|) atTop atTop := hs.comp hψ.tendsto_atTop
-  obtain ⟨c₁, c₂, hc₁, hc₂, hc⟩ := Gk_bounds hw hU
+  obtain ⟨c₁, c₂, _, hc₂, hc⟩ := Gk_bounds hw hU
   have hF : ∀ k, OCS.MemBernstein Real.pi (Gk m κ (s (ψ k))) := fun k ↦
     OCS.memBernstein_of_norm_le (differentiable_Gk hw κ _) Real.pi_pos.le (M := c₂) fun z ↦
       (hc _ z).2.trans (by

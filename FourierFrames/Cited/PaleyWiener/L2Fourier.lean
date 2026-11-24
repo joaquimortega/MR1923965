@@ -47,7 +47,8 @@ theorem integral_smul_F2 (Φ : Lp (α := ℝ) ℂ 2) (ψ : 𝓢(ℝ, ℂ)) :
 
 /-- Two locally integrable functions with the same pairings against all Schwartz functions
 agree a.e. -/
-theorem ae_eq_of_schwartz_pairing {u v : ℝ → ℂ} (hu : LocallyIntegrable u) (hv : LocallyIntegrable v)
+theorem ae_eq_of_schwartz_pairing {u v : ℝ →
+    ℂ} (hu : LocallyIntegrable u) (hv : LocallyIntegrable v)
     (h : ∀ ψ : 𝓢(ℝ, ℂ), ∫ x, ψ x • u x = ∫ x, ψ x • v x) : u =ᵐ[volume] v := by
   refine ae_eq_of_integral_contDiff_smul_eq hu hv fun g hg hcs ↦ ?_
   have hc : HasCompactSupport (fun x ↦ ((g x : ℝ) : ℂ)) :=

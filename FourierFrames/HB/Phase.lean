@@ -28,7 +28,8 @@ theorem eq_of_continuous_int_valued {g : ℝ → ℝ} (hg : Continuous g) (hint 
   obtain ⟨a, ha⟩ := hint x
   obtain ⟨b, hb⟩ := hint 0
   have hpre : IsPreconnected (Set.range g) := isPreconnected_range hg
-  have key : ∀ {u v : ℝ}, u ∈ Set.range g → v ∈ Set.range g → u < v → ∀ w, u ≤ w → w ≤ v → w ∈ Set.range g :=
+  have key : ∀ {u v : ℝ}, u ∈ Set.range g → v ∈ Set.range g → u < v → ∀ w, u ≤ w → w ≤ v →
+      w ∈ Set.range g :=
     fun hu hv _ w h1 h2 ↦ hpre.Icc_subset hu hv ⟨h1, h2⟩
   have hab : a ≠ b := fun h ↦ hne (by rw [ha, hb, h])
   have hmem : ∀ c : ℤ, ((c : ℝ) + 1 / 2) ∈ Set.range g → False := by
@@ -66,7 +67,7 @@ theorem phaseDeriv_mul {E F : ℂ → ℂ} (hE : Differentiable ℂ E) (hF : Dif
     phaseDeriv (fun z ↦ E z * F z) x = phaseDeriv E x + phaseDeriv F x := by
   unfold phaseDeriv
   rw [deriv_fun_mul (hE _) (hF _)]
-  show -((deriv E (x : ℂ) * F x + E x * deriv F (x : ℂ)) / (E x * F x)).im = _
+  change -((deriv E (x : ℂ) * F x + E x * deriv F (x : ℂ)) / (E x * F x)).im = _
   have : (deriv E (x : ℂ) * F x + E x * deriv F (x : ℂ)) / (E x * F x) =
       deriv E (x : ℂ) / E x + deriv F (x : ℂ) / F x := by
     field_simp
@@ -77,7 +78,7 @@ theorem exists_isPhaseFunction {E : ℂ → ℂ} (hE : Differentiable ℂ E) (h0
     ∃ φ : ℝ → ℝ, IsPhaseFunction E φ ∧ ∀ x : ℝ, HasDerivAt φ (phaseDeriv E x) x := by
   set ρ : ℝ → ℝ := phaseDeriv E with hρ
   have hρc : Continuous ρ := continuous_phaseDeriv hE h0
-  set r : ℝ → ℝ := fun x ↦ (deriv E (x : ℂ) / E x).re with hr
+  set r : ℝ → ℝ := fun x ↦ (deriv E (x : ℂ) / E x).re
   have hrc : Continuous r := by
     have h1 : Continuous fun x : ℝ ↦ deriv E (x : ℂ) :=
       (hE.contDiff.continuous_deriv le_rfl).comp Complex.continuous_ofReal
@@ -106,7 +107,7 @@ theorem exists_isPhaseFunction {E : ℂ → ℂ} (hE : Differentiable ℂ E) (h0
     have hq : deriv E (x : ℂ) = (deriv E (x : ℂ) / E x) * E x := by
       field_simp [h0 x]
     rw [hρx, hrx]
-    set q := deriv E (x : ℂ) / E x with hq'
+    set q := deriv E (x : ℂ) / E x
     have hqq : q = (q.re : ℂ) + (q.im : ℂ) * I := (Complex.re_add_im q).symm
     rw [hq]
     nth_rewrite 1 [hqq]
@@ -199,7 +200,7 @@ theorem IsPhaseFunction.mul {E F : ℂ → ℂ} {φ ψ : ℝ → ℝ} (hφ : IsP
   refine ⟨hφ.1.add hψ.1, fun x ↦ ?_⟩
   have h1 := hφ.2 x
   have h2 := hψ.2 x
-  show E x * F x = _
+  change E x * F x = _
   rw [norm_mul]
   nth_rewrite 1 [h1, h2]
   push_cast
@@ -255,7 +256,6 @@ theorem IsHB.phaseDeriv_pos_or_eventuallyEq {E : ℂ → ℂ} (hE : IsHB E) {x :
   right
   set c : ℂ := conj (E x) / E x with hc
   have hcn : ‖c‖ = 1 := norm_conj_div hx
-  have hc0 : c ≠ 0 := by intro h; rw [h] at hcn; simp at hcn
   have hEa : AnalyticAt ℂ E x := hE.1.analyticAt _
   have hfa : AnalyticAt ℂ (fstar E) x := (Differentiable.fstar hE.1).analyticAt _
   have hΘa : AnalyticAt ℂ (fun z ↦ fstar E z / E z) x := hfa.div hEa hx
@@ -267,7 +267,8 @@ theorem IsHB.phaseDeriv_pos_or_eventuallyEq {E : ℂ → ℂ} (hE : IsHB E) {x :
     filter_upwards [h, hEne] with z hz hEz
     rw [sub_eq_zero, div_eq_iff hEz] at hz
     exact hz
-  obtain ⟨n, g, hga, hg0, hfg⟩ := (AnalyticAt.exists_eventuallyEq_pow_smul_ne_zero_iff hfa').mpr hnev
+  obtain ⟨n, g, hga, hg0, hfg⟩ :=
+      (AnalyticAt.exists_eventuallyEq_pow_smul_ne_zero_iff hfa').mpr hnev
   have hfx : fstar E x / E x - c = 0 := by
     rw [fstar_ofReal]; simp [hc]
   have hn : 1 ≤ n := by
@@ -339,7 +340,7 @@ theorem IsHB.phaseDeriv_pos_of_exists_lt {E : ℂ → ℂ} (hE : IsHB E) {x : �
     (h : ∃ z : ℂ, 0 < z.im ∧ ‖E (conj z)‖ < ‖E z‖) : 0 < phaseDeriv E x := by
   rcases hE.phaseDeriv_pos_or_eventuallyEq hx with h' | h'
   · exfalso
-    obtain ⟨z, hz, hlt⟩ := h
+    obtain ⟨z, _, hlt⟩ := h
     have hall := fstar_eq_of_eventuallyEq hE.1 h'
     have := hall z
     have h2 : ‖fstar E z‖ = ‖E (conj z)‖ := norm_fstar E z
@@ -439,7 +440,7 @@ theorem IsPhaseFunction.rotate {E : ℂ → ℂ} {φ : ℝ → ℝ} (h : IsPhase
     IsPhaseFunction (fun z ↦ Complex.exp (I * θ) * E z) (fun x ↦ φ x - θ) := by
   refine ⟨h.1.sub continuous_const, fun x ↦ ?_⟩
   have h1 := h.2 x
-  show Complex.exp (I * θ) * E x = _
+  change Complex.exp (I * θ) * E x = _
   rw [norm_mul, Complex.norm_exp_I_mul_ofReal, one_mul]
   nth_rewrite 1 [h1]
   rw [← mul_assoc, mul_comm (Complex.exp _), mul_assoc, ← Complex.exp_add]

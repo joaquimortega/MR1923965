@@ -29,7 +29,8 @@ theorem integral_cos_sq_phase_ge {φ φ' : ℝ → ℝ} (hφ : ∀ x, HasDerivAt
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hGd x) hint
   have hmono : Monotone (fun x ↦ φ x - m₁ * x) := by
     apply monotone_of_deriv_nonneg
-    · exact fun x ↦ ((hφ x).fun_sub (by simpa using (hasDerivAt_id' x).const_mul m₁)).differentiableAt
+    · exact fun x ↦
+        ((hφ x).fun_sub (by simpa using (hasDerivAt_id' x).const_mul m₁)).differentiableAt
     · intro x
       have hd : HasDerivAt (fun x ↦ φ x - m₁ * x) (φ' x - m₁) x := by
         have h3 : HasDerivAt (fun x : ℝ ↦ m₁ * x) m₁ x := by
@@ -41,8 +42,6 @@ theorem integral_cos_sq_phase_ge {φ φ' : ℝ → ℝ} (hφ : ∀ x, HasDerivAt
     have := hmono hT
     simp at this; linarith
   have hsin1 := Real.neg_one_le_sin (2 * φ T)
-  have hsin2 := Real.sin_le_one (2 * φ T)
-  have hsin3 := Real.neg_one_le_sin (2 * φ 0)
   have hsin4 := Real.sin_le_one (2 * φ 0)
   have hGT : (m₁ * T / 2 - 1 / 2) ≤ G T - G 0 := by
     simp only [hG]; linarith

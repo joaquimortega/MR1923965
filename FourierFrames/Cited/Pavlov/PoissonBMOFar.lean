@@ -63,7 +63,6 @@ lemma abs_conjugatePoissonFarFraction_shell_le {y x c r : ℝ}
   have hrpos : 0 < ((2:ℝ)^(k+1)*r)^2 := by positivity
   apply (div_le_div_iff₀ hspos hrpos).mpr
   have hsq : ((2:ℝ)^(k+1)*r)^2 ≤ (c-t)^2 := by
-    have hh : 0 ≤ (2:ℝ)^(k+1)*r := by positivity
     nlinarith [ht.1, sq_abs (t-c), sq_nonneg ((2:ℝ)^(k+1)*r-|t-c|)]
   nlinarith [mul_le_mul_of_nonneg_right hx (mul_nonneg (by norm_num : (0:ℝ) ≤ 2) hrpos.le),
     mul_le_mul_of_nonneg_left hsq (mul_nonneg (by norm_num : (0:ℝ) ≤ 2) hr.le)]

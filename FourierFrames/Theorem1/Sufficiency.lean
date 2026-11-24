@@ -11,22 +11,23 @@ import FourierFrames.Theorem1.Sufficiency.LevelSet
 import FourierFrames.Theorem1.Sufficiency.Phase
 import FourierFrames.Theorem1.Sufficiency.RealFactor.Main
 
-open MeasureTheory Metric Set Complex Filter Topology
-open scoped ENNReal NNReal ComplexConjugate
-
-namespace FF
-
 /-!
 # M04 — Theorem 1, sufficiency (pp. 795–797)
 
 See `blueprint/M04_Sufficiency.md`.
 -/
 
+open MeasureTheory Metric Set Complex Filter Topology
+open scoped ENNReal NNReal ComplexConjugate
+
+namespace FF
+
 /-! ## Helpers on separation, sampling sums and exceptional levels -/
 
 namespace Suff
 
-/-- `α` is *exceptional* for `E`: `e^{iα}E - e^{-iα}E^* ∈ H(E)` (the hypothesis of Theorem E fails). -/
+/-- `α` is *exceptional* for `E`: `e^{iα}E - e^{-iα}E^*
+    ∈ H(E)` (the hypothesis of Theorem E fails). -/
 def Exceptional (E : ℂ → ℂ) (α : ℝ) : Prop :=
   MemHE E (fun z ↦ Complex.exp (I * α) * E z - Complex.exp (-(I * α)) * fstar E z)
 
@@ -65,8 +66,6 @@ theorem eventually_not_exceptional {E : ℂ → ℂ} (hE : IsStrictHB E) :
   have hsub : {n : ℕ | Exceptional E (Real.pi / 2 + Real.pi / (n + 2))}.Subsingleton := by
     intro n hn m hm
     obtain ⟨k, hk⟩ := memHE_sAlpha_unique hE.1 hn hm
-    have hn2 : (0 : ℝ) < n + 2 := by positivity
-    have hm2 : (0 : ℝ) < m + 2 := by positivity
     have h1 : 1 / ((m : ℝ) + 2) - 1 / ((n : ℝ) + 2) = k := by
       have : Real.pi * (1 / ((m : ℝ) + 2) - 1 / ((n : ℝ) + 2)) = Real.pi * k := by
         rw [mul_comm Real.pi (k : ℝ), ← hk]; field_simp; ring
@@ -217,7 +216,8 @@ theorem HEEqPW.phase_mul_bijective (hPW : PaleyWienerThm) (hE : TheoremE) {E G :
 /-- **Theorem 1** (p. 795), sufficiency. -/
 theorem theorem1_sufficiency (hPW : PaleyWienerThm) (hE : TheoremE)
     {Λ : Set ℝ} (hΛ : IsSeparated Λ) {E F : ℂ → ℂ} (hEHB : IsHB E) (hFHB : IsHB F)
-    (hEPW : HEEqPW E) (hzero : ∀ z : ℂ, E z * F z + fstar E z * fstar F z = 0 ↔ ∃ x ∈ Λ, z = (x : ℂ)) :
+    (hEPW : HEEqPW E) (hzero : ∀ z : ℂ, E z * F z + fstar E z * fstar F z = 0 ↔ ∃ x ∈ Λ,
+        z = (x : ℂ)) :
     IsSampling Λ := by
   have hπ := Real.pi_pos
   have hstrict : IsStrictHB E := HEEqPW.isStrictHB hEHB hEPW
@@ -254,7 +254,6 @@ theorem theorem1_sufficiency (hPW : PaleyWienerThm) (hE : TheoremE)
     (hlev.mono fun n hn f hf ↦ hC₀ G hGHB hG0 _ hψ _ hn f hf)
   obtain ⟨B, hB⟩ := plancherelPolya hPW hδ
   refine ⟨C₀⁻¹, B, inv_pos.mpr hC₀pos, fun f hf ↦ ⟨?_, hB Λ hsep f hf⟩⟩
-  have hC0 : (C₀ : ℝ≥0∞) ≠ 0 := by exact_mod_cast hC₀pos.ne'
   calc ((C₀⁻¹ : ℝ≥0) : ℝ≥0∞) * pwNormSq f
       ≤ ((C₀⁻¹ : ℝ≥0) : ℝ≥0∞) * ((C₀ : ℝ≥0∞) *
           sampleSum (phaseLevel (fun x ↦ φE x + φG x) (Real.pi / 2)) f) :=

@@ -30,7 +30,8 @@ theorem centeredCutoff_memLp_two {u : ℝ → ℝ} (hu : LocallyIntegrable u)
   apply MemLp.ofReal
   have hm : AEStronglyMeasurable (fun t ↦ u t-intervalMean u a b)
       (volume.restrict (Icc a b)) := ((hu.integrableOn_isCompact isCompact_Icc).sub
-    (integrableOn_const isCompact_Icc.measure_lt_top.ne (C := intervalMean u a b))).aestronglyMeasurable
+    (integrableOn_const isCompact_Icc.measure_lt_top.ne (C :=
+        intervalMean u a b))).aestronglyMeasurable
   apply (memLp_two_iff_integrable_sq_norm hm).mpr
   simpa only [IntegrableOn, Real.norm_eq_abs, sq_abs] using hs
 

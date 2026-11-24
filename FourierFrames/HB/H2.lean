@@ -63,7 +63,8 @@ theorem IsH2Upper.add {g h : ℂ → ℂ} (hg : IsH2Upper g) (hh : IsH2Upper h) 
   calc ∫⁻ x : ℝ, ‖(g ((x : ℂ) + (y : ℂ) * I) + h ((x : ℂ) + (y : ℂ) * I))‖ₑ ^ 2
       ≤ ∫⁻ x : ℝ, (2 * ‖g ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2 + 2 * ‖h ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2) :=
         lintegral_mono fun x ↦ enorm_add_sq_le _ _
-    _ = 2 * (∫⁻ x : ℝ, ‖g ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2) + 2 * (∫⁻ x : ℝ, ‖h ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2) := by
+    _ = 2 * (∫⁻ x : ℝ, ‖g ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2) + 2 *
+        (∫⁻ x : ℝ, ‖h ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2) := by
         rw [lintegral_add_left ((measurable_line_sq hd1 hy).const_mul 2), lintegral_const_mul _
           (measurable_line_sq hd1 hy), lintegral_const_mul _ (measurable_line_sq hd2 hy)]
     _ ≤ _ := by
@@ -125,7 +126,8 @@ theorem enorm_sq_le_setLIntegral_ball {G : ℂ → ℂ} {c : ℂ} {r : ℝ} (hr 
   have h := area_ge hr hG
   have hpos : ENNReal.ofReal (Real.pi * r ^ 2) ≠ 0 := by
     simp only [ne_eq, ENNReal.ofReal_eq_zero, not_le]; positivity
-  calc ‖G c‖ₑ ^ 2 = (ENNReal.ofReal (Real.pi * r ^ 2))⁻¹ * (ENNReal.ofReal (Real.pi * r ^ 2) * ‖G c‖ₑ ^ 2) := by
+  calc ‖G c‖ₑ ^ 2 = (ENNReal.ofReal (Real.pi * r ^ 2))⁻¹ *
+      (ENNReal.ofReal (Real.pi * r ^ 2) * ‖G c‖ₑ ^ 2) := by
         rw [← mul_assoc, ENNReal.inv_mul_cancel hpos ENNReal.ofReal_ne_top, one_mul]
     _ ≤ _ := by gcongr
 
@@ -157,7 +159,7 @@ theorem enorm_sq_le_of_lines {G : ℂ → ℂ} {c : ℂ} {r : ℝ} (hr : 0 < r)
     have h1 : |(z - c).im| ≤ ‖z - c‖ := Complex.abs_im_le_norm _
     simp only [Complex.sub_im] at h1
     have := abs_lt.mp (lt_of_le_of_lt h1 hz)
-    show c.im - r < z.im ∧ z.im < c.im + r
+    change c.im - r < z.im ∧ z.im < c.im + r
     constructor <;> linarith [this.1, this.2]
   have hFm : Measurable fun z ↦ ‖G' z‖ₑ ^ 2 := (hm.eNorm).pow_const 2
   have h1 : ∫⁻ z in ball c r, ‖G' z‖ₑ ^ 2 ≤ ENNReal.ofReal (2 * r) * K := by
@@ -166,7 +168,7 @@ theorem enorm_sq_le_of_lines {G : ℂ → ℂ} {c : ℂ} {r : ℝ} (hr : 0 < r)
           lintegral_mono_set hsub
       _ = ∫⁻ s in Ioo (c.im - r) (c.im + r), ∫⁻ x : ℝ, ‖G' ((x : ℂ) + (s : ℂ) * I)‖ₑ ^ 2 :=
           lintegral_strip hFm measurableSet_Ioo
-      _ ≤ ∫⁻ s in Ioo (c.im - r) (c.im + r), K := by
+      _ ≤ ∫⁻ _ in Ioo (c.im - r) (c.im + r), K := by
           refine lintegral_mono_ae ((ae_restrict_iff' measurableSet_Ioo).mpr ?_)
           filter_upwards [hK] with s hs hsI
           exact le_trans (lintegral_mono fun x ↦ hG'le _) (hs hsI)
@@ -202,7 +204,7 @@ theorem IsH2Upper.enorm_sq_le {g : ℂ → ℂ}
     have h1 : |(w - z).im| ≤ ‖w - z‖ := Complex.abs_im_le_norm _
     simp only [Complex.sub_im] at h1
     have := abs_le.mp (h1.trans hw)
-    show 0 < w.im
+    change 0 < w.im
     linarith [this.1]
   have := enorm_sq_le_of_lines hr (hd.mono hsub) (K := C) (by
     refine Filter.Eventually.of_forall fun s hs ↦ hC s ?_
@@ -242,7 +244,7 @@ theorem not_isH2Upper_div_of_zero {E f : ℂ → ℂ} (hE : Differentiable ℂ E
     (hf : Differentiable ℂ f) (hE0 : ∀ z : ℂ, 0 < z.im → E z ≠ 0) {x₀ : ℝ} (hx₀ : E x₀ = 0)
     (hfx : f x₀ ≠ 0) : ¬ IsH2Upper (fun z ↦ f z / E z) := by
   intro ⟨hd, C, hC⟩
-  set a : ℝ := ‖f x₀‖ with ha
+  set a : ℝ := ‖f x₀‖
   have hapos : 0 < a := norm_pos_iff.mpr hfx
   -- Lipschitz bound for `E` near `x₀`
   obtain ⟨L, hLpos, hL⟩ : ∃ L : ℝ, 0 < L ∧ ∀ w : ℂ, ‖w - x₀‖ ≤ 1 → ‖E w‖ ≤ L * ‖w - x₀‖ := by
@@ -250,7 +252,8 @@ theorem not_isH2Upper_div_of_zero {E f : ℂ → ℂ} (hE : Differentiable ℂ E
       (hE.contDiff.continuous_deriv le_rfl).continuousOn
     refine ⟨max L₀ 1, lt_of_lt_of_le one_pos (le_max_right _ _), fun w hw ↦ ?_⟩
     have hw' : w ∈ closedBall (x₀ : ℂ) 1 := by rwa [mem_closedBall, dist_eq_norm]
-    have := Convex.norm_image_sub_le_of_norm_deriv_le (f := E) (s := closedBall (x₀ : ℂ) 1) (C := max L₀ 1)
+    have := Convex.norm_image_sub_le_of_norm_deriv_le (f := E) (s := closedBall (x₀ : ℂ) 1) (C :=
+        max L₀ 1)
       (fun x _ ↦ hE.differentiableAt) (fun x hx ↦ (hL₀ x hx).trans (le_max_left L₀ 1))
       (convex_closedBall _ _) (mem_closedBall_self zero_le_one) hw'
     rwa [hx₀, sub_zero] at this
@@ -265,13 +268,14 @@ theorem not_isH2Upper_div_of_zero {E f : ℂ → ℂ} (hE : Differentiable ℂ E
     linarith
   set δ : ℝ := min 1 δ₂ / 4 with hδ
   have hδpos : 0 < δ := by positivity
-  set y : ℝ := min δ (a ^ 2 / (8 * L ^ 2 * (C + 1))) with hy
+  set y : ℝ := min δ (a ^ 2 / (8 * L ^ 2 * (C + 1)))
   have hypos : 0 < y := lt_min hδpos (by positivity)
   have hyδ : y ≤ δ := min_le_left _ _
   have hCy := hC y hypos
   -- pointwise lower bound on the segment
   have hpt : ∀ x ∈ Icc ((x₀ : ℝ) - y) (x₀ + y),
-      ENNReal.ofReal ((a / (4 * L * y)) ^ 2) ≤ ‖f ((x : ℂ) + (y : ℂ) * I) / E ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2 := by
+      ENNReal.ofReal ((a / (4 * L * y)) ^ 2) ≤ ‖f ((x : ℂ) + (y : ℂ) * I) /
+          E ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2 := by
     intro x hx
     set w : ℂ := (x : ℂ) + (y : ℂ) * I with hw
     have hwx : ‖w - x₀‖ ≤ 2 * y := by
@@ -279,14 +283,14 @@ theorem not_isH2Upper_div_of_zero {E f : ℂ → ℂ} (hE : Differentiable ℂ E
       rw [h1]
       refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
       simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
-        Complex.ofReal_im, Complex.I_im, mul_one, sub_self, add_zero, Complex.add_im, Complex.mul_im,
+        Complex.ofReal_im, Complex.I_im, mul_one, sub_self, add_zero, Complex.add_im,
+            Complex.mul_im,
         zero_add]
       have : |x - x₀| ≤ y := abs_le.mpr ⟨by linarith [hx.1], by linarith [hx.2]⟩
       rw [abs_of_pos hypos]
       linarith
     have hmin1 : min 1 δ₂ ≤ 1 := min_le_left _ _
     have hmin2 : min 1 δ₂ ≤ δ₂ := min_le_right _ _
-    have hwle : 2 * y ≤ min 1 δ₂ / 2 := by rw [hδ] at hyδ; linarith
     have hEw : ‖E w‖ ≤ L * (2 * y) :=
       (hL w (by linarith)).trans (mul_le_mul_of_nonneg_left hwx hLpos.le)
     have hfw : a / 2 ≤ ‖f w‖ := hf w (by

@@ -75,13 +75,12 @@ theorem RegData.hasSum_UPsi (h : RegData ψ t C M) (z : ℂ) :
   rw [h.iUnion_cell] at h1
   have h2 : ∫ s in Ioi (0 : ℝ), upsiInt ψ z s = UPsi ψ z := by
     unfold UPsi
-    show _ = ∫ s, upsiInt ψ z s
-    rw [← integral_add_compl measurableSet_Ioi hint]
+    change _ = ∫ s, upsiInt ψ z s
     have : ∫ s in (Ioi (0 : ℝ))ᶜ, upsiInt ψ z s = 0 := by
       rw [compl_Ioi]
       refine setIntegral_eq_zero_of_forall_eq_zero fun s hs => ?_
       simp [upsiInt, h.deriv_eq_zero_of_nonpos hs]
-    rw [this, add_zero]
+    rw [← integral_add_compl measurableSet_Ioi hint, this, add_zero]
   rw [h2] at h1
   exact h1
 
@@ -102,7 +101,7 @@ theorem RegData.cellTerm_eq (h : RegData ψ t C M) {z : ℂ} (n : ℕ) :
       (hsub.trans Ioc_subset_Icc_self)
   have hL : IntegrableOn (fun s : ℝ => Real.log ‖1 - z / (s : ℂ)‖ * deriv ψ s)
       (cell t (n + 1)) := by
-    obtain ⟨B, hB0, hB⟩ := h.exists_bound_deriv
+    obtain ⟨B, _, hB⟩ := h.exists_bound_deriv
     exact (((log_one_sub_div_integrableOn z hR).mono_set hsub).mul_bdd
       h.continuous_deriv.aestronglyMeasurable (c := B)
       (Filter.Eventually.of_forall fun s => by simpa using hB s))

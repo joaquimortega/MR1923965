@@ -84,7 +84,6 @@ theorem translate_lower_bound_aux (hE : TheoremE) {E : ℂ → ℂ}
     (hEHB : IsHB E) (hEPW : HEEqPW E) {φ : ℝ → ℝ} (hφ : IsPhaseFunction E φ) {α : ℝ}
     (hα : ¬ MemHE E (sAlpha E α)) {g : ℂ → ℂ} (hg : MemPW g) (hP : pwNormSq g ≠ 0) :
     ∃ ε₀ : ℝ≥0, 0 < ε₀ ∧ ∀ t : ℝ, (ε₀ : ℝ≥0∞) ≤ sampleSum (phaseLevel φ α) (fun z ↦ g (z - t)) := by
-  have hπ := Real.pi_pos
   have hstrict : IsStrictHB E := HEEqPW.isStrictHB hEHB hEPW
   have hE0 : ∀ x : ℝ, E x ≠ 0 := HEEqPW.ne_zero_ofReal hEHB hEPW
   obtain ⟨c, C, hc, hcC⟩ := hEPW.2

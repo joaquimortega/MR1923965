@@ -130,7 +130,7 @@ theorem Grid.integral_A2_of_cells {Γ : Set ℝ} (g : Grid Γ)
   let e := min g.upper (b-a)
   have he : 0 ≤ e := le_min g.upper_pos.le (sub_pos.mpr hab).le
   have hp (x : ℝ) (hx : x ∈ Icc a b) : 0 < w x := by
-    obtain ⟨k, hk, hxk⟩ := hcov x hx
+    obtain ⟨k, _, hxk⟩ := hcov x hx
     exact (mul_pos hc (hv k)).trans_le (hcell k x hxk).1
   have hI := g.integral_le_min_cell_sum s (fun k ↦ C*v k)
     (fun k _ ↦ (mul_pos hC (hv k)).le) hab.le
@@ -139,10 +139,9 @@ theorem Grid.integral_A2_of_cells {Γ : Set ℝ} (g : Grid Γ)
     (fun k _ ↦ (mul_pos (inv_pos.mpr hc) (inv_pos.mpr (hv k))).le) hab.le
     (hwi.integrableOn_isCompact isCompact_Icc) hcov (fun k _ x hx ↦ ?_)
   · rw [← Finset.mul_sum] at hI hJ
-    have hI0 : 0 ≤ ∫ x in Icc a b, w x :=
-      integral_nonneg_of_ae ((ae_restrict_mem measurableSet_Icc).mono (fun x hx ↦ (hp x hx).le))
     have hJ0 : 0 ≤ ∫ x in Icc a b, (w x)⁻¹ :=
-      integral_nonneg_of_ae ((ae_restrict_mem measurableSet_Icc).mono (fun x hx ↦ (inv_pos.mpr (hp x hx)).le))
+      integral_nonneg_of_ae ((ae_restrict_mem measurableSet_Icc).mono (fun x hx ↦
+          (inv_pos.mpr (hp x hx)).le))
     have hsum : 0 ≤ ∑ k ∈ s, v k := Finset.sum_nonneg (fun k _ ↦ (hv k).le)
     have hm := mul_le_mul hI hJ hJ0 (mul_nonneg he (mul_nonneg hC.le hsum))
     have hdn := hdiscrete m n hmn

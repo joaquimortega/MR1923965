@@ -98,7 +98,7 @@ theorem IsHB.isStrictHB_or_fstar_eq {E : ℂ → ℂ} (hE : IsHB E) :
   obtain ⟨z1, hz1, hle⟩ := h
   have hEz1 : E z1 ≠ 0 := hE.2.1 z1 hz1
   have heq : ‖E (conj z1)‖ = ‖E z1‖ := le_antisymm (hE.2.2 z1 hz1) hle
-  set U : Set ℂ := {z : ℂ | 0 < z.im} with hU
+  set U : Set ℂ := {z : ℂ | 0 < z.im}
   have hUo : IsOpen U := isOpen_lt continuous_const Complex.continuous_im
   have hfd : Differentiable ℂ (fstar E) := Differentiable.fstar hE.1
   have hGd : DifferentiableOn ℂ (fun z ↦ fstar E z / E z) U := fun z hz ↦
@@ -106,7 +106,7 @@ theorem IsHB.isStrictHB_or_fstar_eq {E : ℂ → ℂ} (hE : IsHB E) :
   have hmax : IsMaxOn (fun z ↦ ‖fstar E z / E z‖) U z1 := by
     intro z hz
     have hz' : 0 < z.im := hz
-    show ‖fstar E z / E z‖ ≤ ‖fstar E z1 / E z1‖
+    change ‖fstar E z / E z‖ ≤ ‖fstar E z1 / E z1‖
     have h1 : ‖fstar E z1 / E z1‖ = 1 := by
       rw [norm_div, norm_fstar, heq, div_self (norm_ne_zero_iff.mpr hEz1)]
     rw [h1, norm_div, div_le_one (norm_pos_iff.mpr (hE.2.1 z hz'))]
@@ -126,7 +126,7 @@ theorem IsHB.isStrictHB_or_fstar_eq {E : ℂ → ℂ} (hE : IsHB E) :
     fun z _ ↦ (hfd.sub (hE.1.const_mul c)).analyticAt z
   have hz0 := hana.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ
     (mem_univ z1) (Filter.mem_of_superset (hUo.mem_nhds hz1) fun w hw ↦ by
-      show fstar E w - c * E w = 0
+      change fstar E w - c * E w = 0
       rw [hUeq w hw, sub_self]) (mem_univ z)
   simpa [sub_eq_zero] using hz0
 
@@ -136,7 +136,7 @@ theorem IsHB.isStrictHB_of_exists_lt {E : ℂ → ℂ} (hE : IsHB E)
   rcases hE.isStrictHB_or_fstar_eq with h' | ⟨c, hc, hfc⟩
   · exact h'
   · exfalso
-    obtain ⟨z, hz, hlt⟩ := h
+    obtain ⟨z, _, hlt⟩ := h
     have : ‖E (conj z)‖ = ‖E z‖ := by
       have := hfc z
       have h2 : ‖fstar E z‖ = ‖E (conj z)‖ := norm_fstar E z
@@ -181,7 +181,7 @@ theorem IsHB.of_tendstoLocallyUniformly {ι : Type*} {p : Filter ι} [p.NeBot]
         exact hεs hw'
       obtain ⟨w0, hw0, hmin⟩ := (isCompact_sphere z0 r).exists_isMinOn
         (NormedSpace.sphere_nonempty.mpr hrpos.le) hd.continuous.norm.continuousOn
-      set m := ‖E₀ w0‖ with hm
+      set m := ‖E₀ w0‖
       have hmpos : 0 < m := norm_pos_iff.mpr (hsph w0 hw0)
       have hu := (tendstoLocallyUniformly_iff_forall_isCompact.mp hlim) (closedBall z0 r)
         (isCompact_closedBall z0 r)

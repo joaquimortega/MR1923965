@@ -146,7 +146,7 @@ theorem exists_seq_kernelSpan [CompleteSpace H] (hax : DBAxioms ι) {k : ℂ →
 theorem memHE_iota [CompleteSpace H] (hax : DBAxioms ι) {k : ℂ → H} (hk : IsKernelFamily ι k)
     (h : H) :
     MemHE (kernelE ι k) (ι h) ∧ heNormSq (kernelE ι k) (ι h) ≤ ENNReal.ofReal (‖h‖ ^ 2) := by
-  set E := kernelE ι k with hEdef
+  set E := kernelE ι k
   have hE := (isStrictHB_kernelE hax hk).1
   obtain ⟨x, hxS, hxlim⟩ := exists_seq_kernelSpan hax hk h
   have hxE : ∀ n, MemHE E (ι (x n)) := fun n ↦ memHE_of_mem_kernelSpan hax hk (hxS n)
@@ -231,7 +231,7 @@ theorem heNormSq_iota [CompleteSpace H] (hax : DBAxioms ι) {k : ℂ → H} (hk 
 in `H(E)` and the identity theorem. -/
 theorem mem_range_of_memHE [CompleteSpace H] (hax : DBAxioms ι) {k : ℂ → H}
     (hk : IsKernelFamily ι k) {f : ℂ → ℂ} (hf : MemHE (kernelE ι k) f) : f ∈ Set.range ι := by
-  set E := kernelE ι k with hEdef
+  set E := kernelE ι k
   have hE := (isStrictHB_kernelE hax hk).1
   have hmem : ∀ h, MemHE E (ι h) := fun h ↦ (memHE_iota hax hk h).1
   let Λ : H →ₗ[ℂ] ℂ :=

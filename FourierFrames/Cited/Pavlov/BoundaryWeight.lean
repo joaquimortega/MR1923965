@@ -17,8 +17,8 @@ namespace FF.Pavlov
 theorem CardinalData.boundary_log_bmo {Γ : Set ℝ} (d : CardinalData Γ)
     (g : Grid Γ) (hΓ : IsSeparated Γ) :
     MemBMO (fun x : ℝ ↦ Real.log ‖d.G (x : ℂ)‖) := by
-  obtain ⟨ε, c, C, hε, hεl, hc, hC, hbd⟩ := generating_cell_bounds g d
-  obtain ⟨K, hK, hw, hwi, hpos, hmean⟩ := d.shifted_A2_of_bounds g hΓ ε c C hc hC
+  obtain ⟨ε, c, C, _, _, hc, hC, hbd⟩ := generating_cell_bounds g d
+  obtain ⟨K, _, hw, hwi, hpos, hmean⟩ := d.shifted_A2_of_bounds g hΓ ε c C hc hC
     (fun k x hx ↦ (hbd k x hx).1)
   have hlog := memBMO_log_of_A2 hw hwi (Filter.Eventually.of_forall hpos) hmean
   have hhalf := memBMO_const_mul hlog (1/2)

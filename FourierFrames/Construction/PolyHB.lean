@@ -41,7 +41,6 @@ theorem div_sqrt_lt {y u v : ℝ} (hy : 0 < y) (huv : v < u) :
       · nlinarith [mul_pos h hB]
     · -- v < u < 0 : |u| < |v|
       have hvu : u ^ 2 < v ^ 2 := by nlinarith
-      have hq : 0 < -u * B := mul_pos (neg_pos.2 hu) hB
       have hp : 0 < -v * A := mul_pos (by linarith) hA
       have hsq : (-u * B) ^ 2 < (-v * A) ^ 2 := by
         have : (-u * B) ^ 2 = u ^ 2 * (v ^ 2 + y ^ 2) := by rw [mul_pow, hB2]; ring
@@ -51,7 +50,6 @@ theorem div_sqrt_lt {y u v : ℝ} (hy : 0 < y) (huv : v < u) :
       linarith
   · -- 0 < v < u
     have hvu : v ^ 2 < u ^ 2 := by nlinarith
-    have hq : 0 < v * A := mul_pos hv hA
     have hp : 0 < u * B := mul_pos (by linarith) hB
     have hsq : (v * A) ^ 2 < (u * B) ^ 2 := by
       have e1 : (v * A) ^ 2 = v ^ 2 * (u ^ 2 + y ^ 2) := by rw [mul_pow, hA2]
@@ -143,7 +141,7 @@ theorem im_prod_div_pos' {n : ℕ} {a b : Fin (n + 1) → ℝ}
       ((∑ k, (arg (z - b k) - arg (z - a k)) : ℝ) : ℂ) * I := by
     rw [← Finset.sum_mul]; push_cast; rfl
   rw [e, Complex.im_ofReal_mul, Complex.exp_ofReal_mul_I_im]
-  set S := ∑ k, (arg (z - b k) - arg (z - a k)) with hS
+  set S := ∑ k, (arg (z - b k) - arg (z - a k))
   have hSpos : 0 < S := Finset.sum_pos (fun k _ ↦ sub_pos.2 (PolyHB.arg_sub_strictMono hz (hab k)))
     Finset.univ_nonempty
   have hSlt : S < Real.pi := by

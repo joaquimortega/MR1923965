@@ -66,23 +66,22 @@ theorem exists_window {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi ψ) (h0 : ∀ x 
   have hcont : Continuous ψ := hψ.1.continuous
   have hmono : Monotone ψ := hψ.2.1
   have hinf := tendsto_atTop_of_h0 hψ h0
-  set s' : ℝ := max (s + 1) 3 with hs'
+  set s' : ℝ := max (s + 1) 3
   have hs'3 : 3 ≤ s' := le_max_right _ _
-  have hs'pos : 0 < s' := by linarith
   have hs's : s + 1 ≤ s' := le_max_left _ _
   set ε : ℝ := η / s' with hε
   have hεpos : 0 < ε := by positivity
   obtain ⟨R₀, hR₀⟩ := eventually_atTop.1 (hsmall.eventually (eventually_le_nhds hεpos))
-  set R : ℝ := max R₀ 1 with hR
+  set R : ℝ := max R₀ 1
   have hR1 : 1 ≤ R := le_max_right _ _
   have hRε : ∀ x, R ≤ x → x * deriv ψ x ≤ ε := fun x hx ↦
     hR₀ x ((le_max_left _ _).trans hx)
-  set R' : ℝ := max R (max 19 (2 * A₀ + 3)) with hR'
+  set R' : ℝ := max R (max 19 (2 * A₀ + 3))
   have hR'R : R ≤ R' := le_max_left _ _
   have hR'19 : 19 ≤ R' := (le_max_left _ _).trans (le_max_right _ _)
   have hR'A : 2 * A₀ + 3 ≤ R' := (le_max_right _ _).trans (le_max_right _ _)
   -- integer `n`
-  set n : ℤ := ⌈ψ R'⌉ with hn
+  set n : ℤ := ⌈ψ R'⌉
   have hn1 : ψ R' ≤ n + 1 / 2 := by
     have := Int.le_ceil (ψ R'); linarith
   obtain ⟨b, hb⟩ := eventually_atTop.1 (hinf.eventually (eventually_ge_atTop ((n : ℝ) + 1 / 2)))
@@ -115,7 +114,6 @@ theorem exists_window {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi ψ) (h0 : ∀ x 
     linarith
   · rintro l ⟨k, hk⟩ ⟨hl1, hl2⟩
     have hl1' : x₀ ≤ l := by linarith
-    have hl2' : l ≤ x₀ * Real.exp s' := by linarith
     refine ⟨k - n - 1, ?_⟩
     have hlpos : 0 < l := by linarith
     have hup : ψ l - ψ x₀ ≤ ε * (Real.log l - Real.log x₀) :=

@@ -86,6 +86,107 @@ theorem exists_finset_of_bounds (a b : ℝ) :
   constructor <;> linarith [abs_lt.mp h7]
 
 
+/-- The `η`-approximate form of `levelSet_limit_aux`: for every `η ≠ 0`,
+`‖f‖² ≤ C₀ (Σ_{ψ(x) ≡ π/2} |f(x)|² + 2 η)`. -/
+private theorem levelSet_limit_main (hPW : PaleyWienerThm) {ψ : ℝ → ℝ} (hψc : Continuous ψ)
+    (hψm : StrictMono ψ) (hψs : Function.Surjective ψ) {δ : ℝ} (hδ : 0 < δ)
+    (hsep : IsSepBy δ (phaseLevel ψ (Real.pi / 2))) {C₀ : ℝ≥0∞}
+    {ε : ℕ → ℝ} (hε0 : ∀ n, 0 < ε n) (hεπ : ∀ n, ε n < Real.pi)
+    (hεlim : Tendsto ε atTop (𝓝 0))
+    (hlev : ∀ᶠ n in atTop, ∀ f : ℂ → ℂ, MemPW f →
+      pwNormSq f ≤ C₀ * sampleSum (phaseLevel ψ (Real.pi / 2 + ε n)) f)
+    {f : ℂ → ℂ} (hf : MemPW f) :
+    ∀ η : ℝ≥0∞, η ≠ 0 → pwNormSq f ≤
+      C₀ * (sampleSum (phaseLevel ψ (Real.pi / 2)) f + 2 * η) := by
+  have hπ := Real.pi_pos
+  set e : ℝ ≃o ℝ := hψm.orderIsoOfSurjective ψ hψs
+  have he_apply : ∀ x, e x = ψ x := fun x ↦ rfl
+  have hgc : Continuous fun x : ℝ ↦ ‖f (x : ℂ)‖ₑ ^ 2 :=
+    (ENNReal.continuous_pow 2).comp (hf.1.continuous.comp Complex.continuous_ofReal).eNorm
+  set T := sampleSum (phaseLevel ψ (Real.pi / 2)) f
+  intro η hη
+  obtain ⟨R, hR⟩ := plancherelPolya_tail_union hPW hδ hf hη
+  set κ : ℝ := ψ (-R) - ψ (-R - 1)
+  have hκpos : 0 < κ := by
+    have := hψm (show -R - 1 < -R by linarith)
+    linarith
+  obtain ⟨N, hN⟩ := exists_finset_of_bounds (ψ (-R - 1)) (ψ (R + 1))
+  set K : Finset ℤ := Finset.Icc (-(N : ℤ)) N
+  let x : ℤ → ℝ := fun k ↦ e.symm (Real.pi / 2 + k * Real.pi)
+  let u : ℕ → ℤ → ℝ := fun n k ↦ e.symm (Real.pi / 2 + ε n + k * Real.pi)
+  have hxinj : Function.Injective x := by
+    intro j k hjk
+    have := e.symm.injective hjk
+    have : (j : ℝ) = k := by nlinarith
+    exact_mod_cast this
+  have huinj : ∀ n, Function.Injective (u n) := by
+    intro n j k hjk
+    have := e.symm.injective hjk
+    have : (j : ℝ) = k := by nlinarith
+    exact_mod_cast this
+  have hxsub : x '' (K : Set ℤ) ⊆ phaseLevel ψ (Real.pi / 2) := by
+    rintro _ ⟨k, -, rfl⟩
+    refine ⟨k, ?_⟩
+    have := e.apply_symm_apply (Real.pi / 2 + k * Real.pi)
+    rw [he_apply] at this
+    exact this
+  have hTK : ∑ k ∈ K, ‖f (x k : ℂ)‖ₑ ^ 2 ≤ T := by
+    rw [← sampleSum_image_finset hxinj]
+    exact sampleSum_mono hxsub f
+  have hTKfin : ∑ k ∈ K, ‖f (x k : ℂ)‖ₑ ^ 2 ≠ ⊤ := by
+    apply ne_of_lt
+    apply ENNReal.sum_lt_top.mpr
+    intro k _
+    exact ENNReal.pow_lt_top (eNorm_lt_top)
+  -- convergence of the finite sums
+  have hconv : Tendsto (fun n ↦ ∑ k ∈ K, ‖f (u n k : ℂ)‖ₑ ^ 2) atTop
+      (𝓝 (∑ k ∈ K, ‖f (x k : ℂ)‖ₑ ^ 2)) := by
+    apply tendsto_finsetSum
+    intro k _
+    have h1 : Tendsto (fun n ↦ Real.pi / 2 + ε n + k * Real.pi) atTop
+        (𝓝 (Real.pi / 2 + 0 + k * Real.pi)) :=
+      (tendsto_const_nhds.add hεlim).add tendsto_const_nhds
+    have h2 : Tendsto (fun n ↦ u n k) atTop (𝓝 (x k)) := by
+      have := (e.symm.continuous.tendsto _).comp h1
+      simpa [u, x, Function.comp_def] using this
+    exact (hgc.tendsto _).comp h2
+  have hev1 : ∀ᶠ n in atTop, ∑ k ∈ K, ‖f (u n k : ℂ)‖ₑ ^ 2 <
+      ∑ k ∈ K, ‖f (x k : ℂ)‖ₑ ^ 2 + η :=
+    hconv.eventually (gt_mem_nhds (ENNReal.lt_add_right hTKfin hη))
+  have hev2 : ∀ᶠ n in atTop, ε n < κ := hεlim.eventually (gt_mem_nhds hκpos)
+  obtain ⟨n, hn1, hn2, hn3⟩ := (hlev.and (hev2.and hev1)).exists
+  obtain ⟨A, B, hAB, hA, hB⟩ := phaseLevel_sepBy_two_aux hψc hψm hsep (hε0 n) (hεπ n)
+  have htail : sampleSum (phaseLevel ψ (Real.pi / 2 + ε n) ∩ {x : ℝ | R ≤ |x|}) f ≤ η := by
+    rw [hAB]; exact hR A B hA hB
+  have hsplit := sampleSum_split_aux (phaseLevel ψ (Real.pi / 2 + ε n)) f R
+  have hfin : sampleSum (phaseLevel ψ (Real.pi / 2 + ε n) ∩ {x : ℝ | |x| < R}) f ≤
+      ∑ k ∈ K, ‖f (u n k : ℂ)‖ₑ ^ 2 := by
+    apply sampleSum_le_of_subset_image (huinj n)
+    rintro y ⟨⟨k, hk⟩, hyR⟩
+    have hyR' : |y| < R := hyR
+    obtain ⟨hy1, hy2⟩ := abs_lt.mp hyR'
+    refine ⟨k, ?_, ?_⟩
+    · apply hN k
+      · have h1 : ψ (-R) < ψ y := hψm hy1
+        have := hk
+        linarith
+      · have h1 : ψ y < ψ R := hψm hy2
+        have h2 : ψ R ≤ ψ (R + 1) := hψm.monotone (by linarith)
+        have := hε0 n
+        linarith
+    · have := e.symm_apply_apply y
+      rw [he_apply, hk] at this
+      exact this
+  calc pwNormSq f ≤ C₀ * sampleSum (phaseLevel ψ (Real.pi / 2 + ε n)) f := hn1 f hf
+    _ = C₀ * (sampleSum (phaseLevel ψ (Real.pi / 2 + ε n) ∩ {x : ℝ | |x| < R}) f +
+          sampleSum (phaseLevel ψ (Real.pi / 2 + ε n) ∩ {x : ℝ | R ≤ |x|}) f) := by
+        rw [← hsplit]
+    _ ≤ C₀ * ((∑ k ∈ K, ‖f (x k : ℂ)‖ₑ ^ 2 + η) + η) :=
+        mul_le_mul' le_rfl (add_le_add (hfin.trans hn3.le) htail)
+    _ ≤ C₀ * (T + 2 * η) := by
+        rw [two_mul, ← add_assoc]
+        gcongr
+
 theorem levelSet_limit_aux (hPW : PaleyWienerThm) {ψ : ℝ → ℝ} (hψc : Continuous ψ)
     (hψm : StrictMono ψ) (hψs : Function.Surjective ψ) {δ : ℝ} (hδ : 0 < δ)
     (hsep : IsSepBy δ (phaseLevel ψ (Real.pi / 2))) {C₀ : ℝ≥0∞} (hC₀ : C₀ ≠ ∞)
@@ -95,95 +196,8 @@ theorem levelSet_limit_aux (hPW : PaleyWienerThm) {ψ : ℝ → ℝ} (hψc : Con
       pwNormSq f ≤ C₀ * sampleSum (phaseLevel ψ (Real.pi / 2 + ε n)) f) :
     ∀ f : ℂ → ℂ, MemPW f → pwNormSq f ≤ C₀ * sampleSum (phaseLevel ψ (Real.pi / 2)) f := by
   intro f hf
-  have hπ := Real.pi_pos
-  set e : ℝ ≃o ℝ := hψm.orderIsoOfSurjective ψ hψs with he
-  have he_apply : ∀ x, e x = ψ x := fun x ↦ rfl
-  have hgc : Continuous fun x : ℝ ↦ ‖f (x : ℂ)‖ₑ ^ 2 :=
-    (ENNReal.continuous_pow 2).comp (hf.1.continuous.comp Complex.continuous_ofReal).eNorm
-  set T := sampleSum (phaseLevel ψ (Real.pi / 2)) f with hT
-  have main : ∀ η : ℝ≥0∞, η ≠ 0 → pwNormSq f ≤ C₀ * (T + 2 * η) := by
-    intro η hη
-    obtain ⟨R, hR⟩ := plancherelPolya_tail_union hPW hδ hf hη
-    set κ : ℝ := ψ (-R) - ψ (-R - 1) with hκ
-    have hκpos : 0 < κ := by
-      have := hψm (show -R - 1 < -R by linarith)
-      linarith
-    obtain ⟨N, hN⟩ := exists_finset_of_bounds (ψ (-R - 1)) (ψ (R + 1))
-    set K : Finset ℤ := Finset.Icc (-(N : ℤ)) N with hK
-    let x : ℤ → ℝ := fun k ↦ e.symm (Real.pi / 2 + k * Real.pi)
-    let u : ℕ → ℤ → ℝ := fun n k ↦ e.symm (Real.pi / 2 + ε n + k * Real.pi)
-    have hxinj : Function.Injective x := by
-      intro j k hjk
-      have := e.symm.injective hjk
-      have : (j : ℝ) = k := by nlinarith
-      exact_mod_cast this
-    have huinj : ∀ n, Function.Injective (u n) := by
-      intro n j k hjk
-      have := e.symm.injective hjk
-      have : (j : ℝ) = k := by nlinarith
-      exact_mod_cast this
-    have hxsub : x '' (K : Set ℤ) ⊆ phaseLevel ψ (Real.pi / 2) := by
-      rintro _ ⟨k, -, rfl⟩
-      refine ⟨k, ?_⟩
-      have := e.apply_symm_apply (Real.pi / 2 + k * Real.pi)
-      rw [he_apply] at this
-      exact this
-    have hTK : ∑ k ∈ K, ‖f (x k : ℂ)‖ₑ ^ 2 ≤ T := by
-      rw [← sampleSum_image_finset hxinj]
-      exact sampleSum_mono hxsub f
-    have hTKfin : ∑ k ∈ K, ‖f (x k : ℂ)‖ₑ ^ 2 ≠ ⊤ := by
-      apply ne_of_lt
-      apply ENNReal.sum_lt_top.mpr
-      intro k _
-      exact ENNReal.pow_lt_top (eNorm_lt_top)
-    -- convergence of the finite sums
-    have hconv : Tendsto (fun n ↦ ∑ k ∈ K, ‖f (u n k : ℂ)‖ₑ ^ 2) atTop
-        (𝓝 (∑ k ∈ K, ‖f (x k : ℂ)‖ₑ ^ 2)) := by
-      apply tendsto_finsetSum
-      intro k _
-      have h1 : Tendsto (fun n ↦ Real.pi / 2 + ε n + k * Real.pi) atTop
-          (𝓝 (Real.pi / 2 + 0 + k * Real.pi)) :=
-        (tendsto_const_nhds.add hεlim).add tendsto_const_nhds
-      have h2 : Tendsto (fun n ↦ u n k) atTop (𝓝 (x k)) := by
-        have := (e.symm.continuous.tendsto _).comp h1
-        simpa [u, x, Function.comp_def] using this
-      exact (hgc.tendsto _).comp h2
-    have hev1 : ∀ᶠ n in atTop, ∑ k ∈ K, ‖f (u n k : ℂ)‖ₑ ^ 2 <
-        ∑ k ∈ K, ‖f (x k : ℂ)‖ₑ ^ 2 + η :=
-      hconv.eventually (gt_mem_nhds (ENNReal.lt_add_right hTKfin hη))
-    have hev2 : ∀ᶠ n in atTop, ε n < κ := hεlim.eventually (gt_mem_nhds hκpos)
-    obtain ⟨n, hn1, hn2, hn3⟩ := (hlev.and (hev2.and hev1)).exists
-    obtain ⟨A, B, hAB, hA, hB⟩ := phaseLevel_sepBy_two_aux hψc hψm hsep (hε0 n) (hεπ n)
-    have htail : sampleSum (phaseLevel ψ (Real.pi / 2 + ε n) ∩ {x : ℝ | R ≤ |x|}) f ≤ η := by
-      rw [hAB]; exact hR A B hA hB
-    have hsplit := sampleSum_split_aux (phaseLevel ψ (Real.pi / 2 + ε n)) f R
-    have hfin : sampleSum (phaseLevel ψ (Real.pi / 2 + ε n) ∩ {x : ℝ | |x| < R}) f ≤
-        ∑ k ∈ K, ‖f (u n k : ℂ)‖ₑ ^ 2 := by
-      apply sampleSum_le_of_subset_image (huinj n)
-      rintro y ⟨⟨k, hk⟩, hyR⟩
-      have hyR' : |y| < R := hyR
-      obtain ⟨hy1, hy2⟩ := abs_lt.mp hyR'
-      refine ⟨k, ?_, ?_⟩
-      · apply hN k
-        · have h1 : ψ (-R) < ψ y := hψm hy1
-          have := hk
-          linarith
-        · have h1 : ψ y < ψ R := hψm hy2
-          have h2 : ψ R ≤ ψ (R + 1) := hψm.monotone (by linarith)
-          have := hε0 n
-          linarith
-      · have := e.symm_apply_apply y
-        rw [he_apply, hk] at this
-        exact this
-    calc pwNormSq f ≤ C₀ * sampleSum (phaseLevel ψ (Real.pi / 2 + ε n)) f := hn1 f hf
-      _ = C₀ * (sampleSum (phaseLevel ψ (Real.pi / 2 + ε n) ∩ {x : ℝ | |x| < R}) f +
-            sampleSum (phaseLevel ψ (Real.pi / 2 + ε n) ∩ {x : ℝ | R ≤ |x|}) f) := by
-          rw [← hsplit]
-      _ ≤ C₀ * ((∑ k ∈ K, ‖f (x k : ℂ)‖ₑ ^ 2 + η) + η) :=
-          mul_le_mul' le_rfl (add_le_add (hfin.trans hn3.le) htail)
-      _ ≤ C₀ * (T + 2 * η) := by
-          rw [two_mul, ← add_assoc]
-          gcongr
+  set T := sampleSum (phaseLevel ψ (Real.pi / 2)) f
+  have main := levelSet_limit_main hPW hψc hψm hψs hδ hsep hε0 hεπ hεlim hlev hf
   -- the limit `η → 0`
   have hlim : Tendsto (fun m : ℕ ↦ C₀ * (T + 2 * (((m + 1 : ℕ) : ℝ≥0∞))⁻¹)) atTop
       (𝓝 (C₀ * (T + 2 * 0))) := by

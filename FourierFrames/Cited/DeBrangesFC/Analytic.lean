@@ -177,7 +177,7 @@ theorem analyticOrderAt_le_of_isH2Upper_div {E f : ℂ → ℂ} (hE : Differenti
   obtain ⟨m₀, hm₀⟩ := ENat.ne_top_iff_exists.mp hEtop
   rw [← hk₀, ← hm₀] at hlt
   have hkm : k₀ < m₀ := by exact_mod_cast hlt
-  set P : ℂ → ℂ := fun z ↦ (z - x) ^ k₀ with hPdef
+  set P : ℂ → ℂ := fun z ↦ (z - x) ^ k₀
   have hP : Differentiable ℂ P := by fun_prop
   have hPx : analyticOrderAt P x = k₀ := analyticOrderAt_centeredMonomial
   have hPne : ∀ z, z ≠ x → P z ≠ 0 := fun z hz ↦ pow_ne_zero _ (sub_ne_zero.mpr hz)

@@ -8,7 +8,7 @@ import FourierFrames.Defs
 /-!
 # P2b — The John–Nirenberg inequality (`JohnNirenberg`)
 
-See `blueprint/P2_DS_JN.md`, Part B.  Route: dyadic Calderón–Zygmund (stopping-time) decomposition at
+See `blueprint/P2_DS_JN.md`, Part B. Route: dyadic Calderón–Zygmund (stopping-time) decomposition at
 level `2M` on `[a,b]`, Lebesgue differentiation from Mathlib
 (`IsUnifLocDoublingMeasure.ae_tendsto_average`), and iteration; constants `C = 2`, `c = log 2 / 4`.
 -/
@@ -36,8 +36,6 @@ theorem dyadic_eq (a b : ℝ) (n k : ℕ) :
 
 theorem mem_dyadic_dyadicIdx {a b : ℝ} (hab : a < b) (n : ℕ) {x : ℝ} (hx : x ∈ Ico a b) :
     x ∈ dyadic a b n (dyadicIdx a b n x) := by
-  have hba : 0 < b - a := sub_pos.2 hab
-  have h2 : (0 : ℝ) < 2 ^ n := by positivity
   set y : ℝ := (x - a) / (b - a) * 2 ^ n with hy
   have hy0 : 0 ≤ y := by
     have : 0 ≤ x - a := sub_nonneg.2 hx.1
@@ -68,7 +66,8 @@ theorem dyadicIdx_eq_of_mem {a b : ℝ} (hab : a < b) {n k : ℕ} {x : ℝ} (hx 
   have h3 : (x - a) / ((b - a) / 2 ^ n) < k + 1 := by
     rw [div_lt_iff₀ hw]; linarith [hx.2]
   unfold dyadicIdx
-  rw [hxy, Nat.floor_eq_iff (div_nonneg (by linarith [hx.1, (by positivity : (0:ℝ) ≤ k * ((b-a)/2^n))]) hw.le)]
+  rw [hxy, Nat.floor_eq_iff (div_nonneg (by
+      linarith [hx.1, (by positivity : (0:ℝ) ≤ k * ((b-a)/2^n))]) hw.le)]
   exact ⟨h1, h3⟩
 
 theorem dyadic_parent {a b : ℝ} (n k : ℕ) : dyadic a b (n + 1) k ⊆ dyadic a b n (k / 2) := by
@@ -109,7 +108,6 @@ theorem dyadic_subset {a b : ℝ} (hab : a < b) (n : ℕ) {k : ℕ} (hk : k < 2 
     dyadic a b n k ⊆ Ico a b := by
   intro x hx
   rw [dyadic_eq] at hx
-  have hba : 0 < b - a := sub_pos.2 hab
   have hw : 0 < (b - a) / 2 ^ n := by positivity
   have hk' : (k : ℝ) + 1 ≤ 2 ^ n := by exact_mod_cast hk
   refine ⟨?_, ?_⟩
@@ -160,7 +158,8 @@ theorem abs_intervalMean_sub_le {h : ℝ → ℝ} (hh : LocallyIntegrable h) {a 
     (m : ℝ) :
     |intervalMean h a b - m| ≤ (b - a)⁻¹ * ∫ t in Ioc a b, |h t - m| := by
   have hba : 0 < b - a := sub_pos.2 hab
-  have hint : IntegrableOn h (Ioc a b) := (integrableOn_Icc_of_locInt hh a b).mono_set Ioc_subset_Icc_self
+  have hint : IntegrableOn h (Ioc a b) :=
+      (integrableOn_Icc_of_locInt hh a b).mono_set Ioc_subset_Icc_self
   have e : intervalMean h a b - m = (b - a)⁻¹ * ∫ t in Ioc a b, (h t - m) := by
     unfold intervalMean
     rw [intervalIntegral.integral_of_le hab.le, integral_sub hint (integrableOn_const (by simp)),
@@ -201,7 +200,7 @@ theorem czSel_disjoint_aux {h : ℝ → ℝ} {a b M : ℝ} (hab : a < b) {n n' k
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hle
   have hk := dyadic_nested hab hx hx'
   rcases Nat.eq_zero_or_pos m with rfl | hm
-  · simp at hk
+  · simp only [pow_zero, Nat.div_one] at hk
     exact hne (by simp [hk])
   · apply hs'.2.2 n hs.2.1.1 (by omega)
     have : n + m - n = m := by omega
@@ -230,7 +229,6 @@ theorem czSel_mean {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM : 
     |intervalMean h (cl a b n k) (cr a b n k) - intervalMean h a b| ≤ 4 * M := by
   obtain ⟨hk, ⟨hn1, hstop⟩, hanc⟩ := hs
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have hba : 0 < b - a := sub_pos.2 hab
   have hpar : czG h a b m (k / 2) ≤ 2 * M * ((b - a) / 2 ^ m) := by
     rcases Nat.eq_zero_or_pos m with rfl | hm
     · have hk0 : k / 2 = 0 := by simp at hk; omega
@@ -260,7 +258,6 @@ theorem czSel_mean {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM : 
     rfl
   rw [hG, cr_sub_cl] at hA
   refine hA.trans ?_
-  have hw : 0 < (b - a) / 2 ^ (m + 1) := by positivity
   have hw2 : (b - a) / 2 ^ m = 2 * ((b - a) / 2 ^ (m + 1)) := by
     rw [pow_succ]; field_simp
   calc ((b - a) / 2 ^ (m + 1))⁻¹ * czG h a b (m + 1) k
@@ -276,16 +273,17 @@ theorem czSel_length {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM 
     (hosc : ∀ a b : ℝ, a < b → meanOsc h a b ≤ M) {a b : ℝ} (hab : a < b) :
     ∑' p : CzIdx h a b M, ENNReal.ofReal (cr a b p.1.1 p.1.2 - cl a b p.1.1 p.1.2) ≤
       ENNReal.ofReal ((b - a) / 2) := by
-  have hba : 0 < b - a := sub_pos.2 hab
   have hdisj : Pairwise (Function.onFun Disjoint fun p : CzIdx h a b M ↦ dyadic a b p.1.1 p.1.2) :=
     fun p q hpq ↦ czSel_disjoint hab p.2 q.2 (fun e ↦ hpq (Subtype.ext e))
-  have h1 : ∀ p : CzIdx h a b M, ENNReal.ofReal (2 * M * (cr a b p.1.1 p.1.2 - cl a b p.1.1 p.1.2)) ≤
+  have h1 : ∀ p : CzIdx h a b M,
+      ENNReal.ofReal (2 * M * (cr a b p.1.1 p.1.2 - cl a b p.1.1 p.1.2)) ≤
       ∫⁻ x in dyadic a b p.1.1 p.1.2, ENNReal.ofReal (osc h a b x) := by
     intro p
     rw [← ofReal_integral_eq_lintegral_ofReal (integrableOn_osc_dyadic hh a b _ _)
       (Eventually.of_forall fun t ↦ osc_nonneg h a b t), cr_sub_cl]
     exact ENNReal.ofReal_le_ofReal p.2.2.1.2.le
-  have h2 : ∑' p : CzIdx h a b M, ENNReal.ofReal (2 * M * (cr a b p.1.1 p.1.2 - cl a b p.1.1 p.1.2)) ≤
+  have h2 : ∑' p : CzIdx h a b M,
+      ENNReal.ofReal (2 * M * (cr a b p.1.1 p.1.2 - cl a b p.1.1 p.1.2)) ≤
       ENNReal.ofReal (M * (b - a)) := by
     calc _ ≤ ∑' p : CzIdx h a b M, ∫⁻ x in dyadic a b p.1.1 p.1.2, ENNReal.ofReal (osc h a b x) :=
           tsum_le_tsum h1
@@ -295,7 +293,8 @@ theorem czSel_length {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM 
           refine lintegral_mono_set (iUnion_subset fun p ↦ dyadic_subset hab _ p.2.1)
       _ = ENNReal.ofReal (∫ x in Ico a b, osc h a b x) := by
           rw [ofReal_integral_eq_lintegral_ofReal
-            ((locInt_osc hh a b).integrableOn_isCompact isCompact_Icc |>.mono_set Ico_subset_Icc_self)
+            ((locInt_osc hh a b).integrableOn_isCompact isCompact_Icc |>.mono_set
+                Ico_subset_Icc_self)
             (Eventually.of_forall fun t ↦ osc_nonneg h a b t)]
       _ ≤ _ := by
           rw [integral_Ico_eq_integral_Ioc]
@@ -316,7 +315,8 @@ theorem dyadicIdx_anc {a b : ℝ} (hab : a < b) {t : ℝ} (ht : t ∈ Ico a b) {
     dyadicIdx a b n t / 2 ^ (n - j) = dyadicIdx a b j t := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hj
   rw [Nat.add_sub_cancel_left]
-  exact (dyadic_nested hab (mem_dyadic_dyadicIdx hab j ht) (mem_dyadic_dyadicIdx hab (j + m) ht)).symm
+  exact (dyadic_nested hab (mem_dyadic_dyadicIdx hab j ht) (mem_dyadic_dyadicIdx hab (j +
+      m) ht)).symm
 
 theorem dyadicIdx_lt {a b : ℝ} (hab : a < b) {t : ℝ} (ht : t ∈ Ico a b) (n : ℕ) :
     dyadicIdx a b n t < 2 ^ n := by
@@ -329,14 +329,15 @@ theorem dyadicIdx_lt {a b : ℝ} (hab : a < b) {t : ℝ} (ht : t ∈ Ico a b) (n
   have : (t - a) / (b - a) * 2 ^ n < 2 ^ n := by
     have h1 : (t - a) / (b - a) < 1 := by rw [div_lt_one hba]; linarith [ht.2]
     nlinarith
-  have := (Nat.floor_lt h0).2 (by exact_mod_cast this : (t - a) / (b - a) * 2 ^ n < ((2 ^ n : ℕ) : ℝ))
+  have := (Nat.floor_lt h0).2 (by
+      exact_mod_cast this : (t - a) / (b - a) * 2 ^ n < ((2 ^ n : ℕ) : ℝ))
   exact this
 
 theorem czStop_exists_sel {h : ℝ → ℝ} {a b M : ℝ} (hab : a < b) {t : ℝ} (ht : t ∈ Ico a b)
     (hex : ∃ n, czStop h a b M n (dyadicIdx a b n t)) :
     ∃ n, czSel h a b M n (dyadicIdx a b n t) := by
   classical
-  refine ⟨Nat.find hex, dyadicIdx_lt hab ht _, Nat.find_spec hex, fun j hj1 hjn ↦ ?_⟩
+  refine ⟨Nat.find hex, dyadicIdx_lt hab ht _, Nat.find_spec hex, fun j _ hjn ↦ ?_⟩
   rw [dyadicIdx_anc hab ht hjn.le]
   exact Nat.find_min hex hjn
 
@@ -345,7 +346,6 @@ theorem czSel_good {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM : 
     {a b : ℝ} (hab : a < b) :
     ∀ᵐ t, t ∈ Ioc a b → t ∉ (⋃ p : CzIdx h a b M, Ioc (cl a b p.1.1 p.1.2) (cr a b p.1.1 p.1.2)) →
       |h t - intervalMean h a b| ≤ 2 * M := by
-  have hba : 0 < b - a := sub_pos.2 hab
   have hLeb := IsUnifLocDoublingMeasure.ae_tendsto_average (μ := (volume : Measure ℝ))
     (locInt_osc hh a b) 1
   have hcount : (insert b (range fun p : CzIdx h a b M ↦ cl a b p.1.1 p.1.2)).Countable :=
@@ -354,7 +354,7 @@ theorem czSel_good {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM : 
   have htb : t ≠ b := fun e ↦ htS (Or.inl e)
   have htIco : t ∈ Ico a b := ⟨htIoc.1.le, lt_of_le_of_ne htIoc.2 htb⟩
   have hne : ∀ n, 1 ≤ n → ¬ czStop h a b M n (dyadicIdx a b n t) := by
-    intro n hn hst
+    intro n _ hst
     obtain ⟨n0, hn0⟩ := czStop_exists_sel hab htIco ⟨n, hst⟩
     have hmem := mem_dyadic_dyadicIdx hab n0 htIco
     refine htnot (mem_iUnion.2 ⟨⟨(n0, dyadicIdx a b n0 t), hn0⟩, ?_⟩)
@@ -368,7 +368,7 @@ theorem czSel_good {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM : 
     unfold czStop at this
     rw [not_and, not_lt] at this
     exact this (by omega)
-  set k : ℕ → ℕ := fun n ↦ dyadicIdx a b (n + 1) t with hk
+  set k : ℕ → ℕ := fun n ↦ dyadicIdx a b (n + 1) t
   set δ : ℕ → ℝ := fun n ↦ (b - a) / 2 ^ (n + 2) with hδ
   set w : ℕ → ℝ := fun n ↦ cl a b (n + 1) (k n) + δ n with hw
   have hδpos : ∀ n, 0 < δ n := fun n ↦ by positivity
@@ -377,7 +377,8 @@ theorem czSel_good {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM : 
     have : Tendsto (fun n : ℕ ↦ (2 : ℝ) ^ (n + 2)) atTop atTop :=
       (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1 : ℝ) < 2)).comp (tendsto_add_atTop_nat 2)
     exact tendsto_const_nhds.div_atTop this
-  have hball : ∀ n, Metric.closedBall (w n) (δ n) = Icc (cl a b (n + 1) (k n)) (cr a b (n + 1) (k n)) := by
+  have hball : ∀ n,
+      Metric.closedBall (w n) (δ n) = Icc (cl a b (n + 1) (k n)) (cr a b (n + 1) (k n)) := by
     intro n
     rw [Real.closedBall_eq_Icc]
     have : cr a b (n + 1) (k n) - cl a b (n + 1) (k n) = 2 * δ n := by
@@ -396,7 +397,6 @@ theorem czSel_good {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM : 
   have hG : ∫ x in Ico (cl a b (n + 1) (k n)) (cr a b (n + 1) (k n)), osc h a b x =
       czG h a b (n + 1) (k n) := rfl
   rw [hG]
-  have hw2 : 0 < (b - a) / 2 ^ (n + 1) := by positivity
   calc ((b - a) / 2 ^ (n + 1))⁻¹ * czG h a b (n + 1) (k n)
       ≤ ((b - a) / 2 ^ (n + 1))⁻¹ * (2 * M * ((b - a) / 2 ^ (n + 1))) := by
         gcongr; exact hbound n
@@ -415,7 +415,6 @@ theorem cz_step {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM : 0 <
       (∑' i, ENNReal.ofReal (b' i - a' i)) ≤ ENNReal.ofReal ((b - a) / 2) ∧
       (∀ i, |intervalMean h (a' i) (b' i) - intervalMean h a b| ≤ 4 * M) ∧
       ∀ᵐ t, t ∈ Ioc a b → t ∉ (⋃ i, Ioc (a' i) (b' i)) → |h t - intervalMean h a b| ≤ 2 * M := by
-  have hba : 0 < b - a := sub_pos.2 hab
   have hbd : ∀ p : CzIdx h a b M, a ≤ cl a b p.1.1 p.1.2 ∧
       cl a b p.1.1 p.1.2 < cr a b p.1.1 p.1.2 ∧ cr a b p.1.1 p.1.2 ≤ b := by
     intro p
@@ -431,7 +430,8 @@ theorem cz_step {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM : 0 <
       rw [mul_div_assoc]; linarith
     · unfold cr; rw [mul_div_assoc]; linarith
   refine ⟨CzIdx h a b M, inferInstance, fun p ↦ cl a b p.1.1 p.1.2, fun p ↦ cr a b p.1.1 p.1.2,
-    hbd, ?_, czSel_length hh hM hosc hab, fun p ↦ czSel_mean hh hM hosc hab p.2, czSel_good hh hM hab⟩
+    hbd, ?_, czSel_length hh hM hosc hab, fun p ↦ czSel_mean hh hM hosc hab p.2,
+        czSel_good hh hM hab⟩
   intro p q hpq
   have hd := czSel_disjoint hab p.2 q.2 (fun e ↦ hpq (Subtype.ext e))
   rw [dyadic_def, dyadic_def, Set.disjoint_iff_inter_eq_empty] at hd
@@ -450,18 +450,17 @@ theorem jn_iter {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM : 0 <
         ENNReal.ofReal ((1 / 2) ^ k * (b - a)) := by
   induction k with
   | zero =>
-    intro a b hab
+    intro a b _
     calc _ ≤ volume (Ioc a b) := measure_mono (Set.sep_subset _ _)
       _ = ENNReal.ofReal ((1 / 2) ^ 0 * (b - a)) := by simp
   | succ k ih =>
     intro a b hab
     obtain ⟨ι, hι, a', b', hbd, -, hsum, hmean, hgood⟩ := cz_step hh hM hosc hab
-    set m := intervalMean h a b with hm
+    set m := intervalMean h a b
     set Z : Set ℝ := {t | ¬ (t ∈ Ioc a b → t ∉ (⋃ i, Ioc (a' i) (b' i)) → |h t - m| ≤ 2 * M)}
-      with hZdef
     have hZ : volume Z = 0 := ae_iff.1 hgood
     set F : ι → Set ℝ := fun i ↦ {t ∈ Ioc (a' i) (b' i) |
-      4 * M * k < |h t - intervalMean h (a' i) (b' i)|} with hF
+      4 * M * k < |h t - intervalMean h (a' i) (b' i)|}
     have hsub : {t ∈ Ioc a b | 4 * M * ((k + 1 : ℕ) : ℝ) < |h t - m|} ⊆ Z ∪ ⋃ i, F i := by
       intro t ⟨htI, htE⟩
       by_cases hZt : t ∈ Z
@@ -481,7 +480,6 @@ theorem jn_iter {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM : 0 <
           nlinarith
         · have := hZ' htI hU
           push_cast at htE
-          have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
           nlinarith
     calc volume {t ∈ Ioc a b | 4 * M * ((k + 1 : ℕ) : ℝ) < |h t - m|}
         ≤ volume (Z ∪ ⋃ i, F i) := measure_mono hsub
@@ -505,7 +503,7 @@ theorem johnNirenberg_holds : JohnNirenberg := by
   intro h hh M hM hosc a b hab s hs
   set x : ℝ := s / (4 * M) with hx
   have hx0 : 0 < x := by positivity
-  set k : ℕ := ⌈x⌉₊ - 1 with hkdef
+  set k : ℕ := ⌈x⌉₊ - 1
   have hceil : 1 ≤ ⌈x⌉₊ := Nat.one_le_iff_ne_zero.2 (Nat.ceil_pos.2 hx0).ne'
   have hk1 : k + 1 = ⌈x⌉₊ := by omega
   have hxk : x ≤ (k : ℝ) + 1 := by

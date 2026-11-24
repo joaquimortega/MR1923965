@@ -5,16 +5,16 @@ Authors: Joaquim Ortega-Cerdà
 -/
 import FourierFrames.Corollary1
 
-open MeasureTheory Metric Set Complex Filter Topology
-open scoped ENNReal NNReal ComplexConjugate
-
-namespace FF
-
 /-!
 # M05 — Landau's inequality from John–Nirenberg and Pavlov (p. 799)
 
 See `blueprint/M05_Landau.md`.
 -/
+
+open MeasureTheory Metric Set Complex Filter Topology
+open scoped ENNReal NNReal ComplexConjugate
+
+namespace FF
 
 /-! ## Counting -/
 
@@ -22,7 +22,7 @@ See `blueprint/M05_Landau.md`.
 theorem sep_count_aux {Γ : Set ℝ} {q : ℝ} (hq : 0 < q)
     (hΓ : ∀ x ∈ Γ, ∀ y ∈ Γ, x ≠ y → q ≤ |x - y|) {a b : ℝ} (hab : a ≤ b) :
     (Γ ∩ Ioc a b).Finite ∧ ((Γ ∩ Ioc a b).ncard : ℝ) ≤ (b - a) / q + 1 := by
-  set S := Γ ∩ Ioc a b with hS
+  set S := Γ ∩ Ioc a b
   set f : ℝ → ℤ := fun x ↦ ⌊(x - a) / q⌋ with hf
   set N : ℤ := ⌊(b - a) / q⌋ with hN
   have hinj : Set.InjOn f S := by
@@ -150,7 +150,7 @@ theorem ncard_Ioc_ge {Λ : Set ℝ} {γ : ℤ → ℝ} (hγ : StrictMono γ)
           refine ⟨hxΛ j, ?_, ?_⟩
           · exact lt_of_lt_of_le hjJ.1 (hx1 j)
           · exact (hx2 j).le.trans hjb
-        · intro j hj j' hj' hjj'
+        · intro j _ j' _ hjj'
           by_contra hne3
           rcases lt_or_gt_of_ne hne3 with h | h
           · have : γ (j + 1) ≤ γ j' := hγ.monotone (by omega)
@@ -172,13 +172,12 @@ theorem osc_bound_of_JN (hJN : JohnNirenberg) {h : ℝ → ℝ} (hbmo : MemBMO h
     ∃ A B : ℝ, ∀ a b : ℝ, a < b → |h b - h a| ≤ A * Real.posLog (b - a) + B := by
   obtain ⟨C, c, hC, hc, hJ⟩ := hJN
   obtain ⟨hli, M₀, hM₀⟩ := hbmo
-  set M : ℝ := max M₀ 1 with hMdef
+  set M : ℝ := max M₀ 1
   have hM : 0 < M := lt_of_lt_of_le one_pos (le_max_right _ _)
   have hMo : ∀ a b : ℝ, a < b → meanOsc h a b ≤ M := fun a b hab ↦
     (hM₀ a b hab).trans (le_max_left _ _)
   set A₁ : ℝ := 2 * M / c with hA₁
-  have hA₁pos : 0 < A₁ := by positivity
-  set L₀ : ℝ := max 2 (C + 1) with hL₀
+  set L₀ : ℝ := max 2 (C + 1)
   have hL₀2 : 2 ≤ L₀ := le_max_left _ _
   have hL₀C : C + 1 ≤ L₀ := le_max_right _ _
   refine ⟨2 * A₁, max (2 * (K + D)) (K * L₀ + D), fun a b hab ↦ ?_⟩
@@ -190,17 +189,16 @@ theorem osc_bound_of_JN (hJN : JohnNirenberg) {h : ℝ → ℝ} (hbmo : MemBMO h
     have h3 := le_max_right (2 * (K + D)) (K * L₀ + D)
     linarith
   push Not at hL
-  set L := b - a with hLdef
+  set L := b - a
   have hL2 : 2 ≤ L := hL₀2.trans hL
   have hlogpos : 0 < Real.log L := Real.log_pos (by linarith)
   set s : ℝ := A₁ * Real.log L with hs
   have hspos : 0 < s := by positivity
-  set m : ℝ := intervalMean h a b with hm
-  set J : Set ℝ := {t ∈ Icc a b | s ≤ |h t - m|} with hJdef
+  set m : ℝ := intervalMean h a b
+  set J : Set ℝ := {t ∈ Icc a b | s ≤ |h t - m|}
   have hvol : volume J < 1 := by
     have h1 := hJ h hli M hM hMo a b hab s hspos
-    have h2 : c * s / M = 2 * Real.log L := by
-      simp only [hs, hA₁]; field_simp
+    have h2 : c * s / M = 2 * Real.log L := by simp only [hs, hA₁]; field_simp
     have h3 : Real.exp (-(c * s / M)) = (L ^ 2)⁻¹ := by
       rw [h2, Real.exp_neg, two_mul, Real.exp_add, Real.exp_log (by linarith)]
       congr 1; ring
@@ -209,12 +207,14 @@ theorem osc_bound_of_JN (hJN : JohnNirenberg) {h : ℝ → ℝ} (hbmo : MemBMO h
       have hLp : 0 < L := by linarith
       have : C * (L ^ 2)⁻¹ * L = C / L := by field_simp
       rw [this, div_lt_one hLp]; linarith
-    exact lt_of_le_of_lt h1 (by rw [← ENNReal.ofReal_one]; exact (ENNReal.ofReal_lt_ofReal_iff one_pos).mpr h4)
+    exact lt_of_le_of_lt h1
+      (by rw [← ENNReal.ofReal_one]; exact (ENNReal.ofReal_lt_ofReal_iff one_pos).mpr h4)
   have hnear : ∀ t ∈ Icc a b, ∃ t' ∈ Icc a b, t' ∉ J ∧ |t - t'| ≤ 1 := by
     intro t ht
-    have key : ∀ W : Set ℝ, W ⊆ Icc a b → volume W = 1 → (∃ u v, W = Icc u v ∧ ∀ t' ∈ W, |t - t'| ≤ 1) →
+    have key : ∀ W : Set ℝ, W ⊆ Icc a b → volume W = 1 →
+        (∃ u v, W = Icc u v ∧ ∀ t' ∈ W, |t - t'| ≤ 1) →
         ∃ t' ∈ Icc a b, t' ∉ J ∧ |t - t'| ≤ 1 := by
-      intro W hW hWv ⟨u, v, hWe, hnb⟩
+      intro W hW hWv ⟨_, _, _, hnb⟩
       by_contra hcon
       push Not at hcon
       have : W ⊆ J := by
@@ -258,7 +258,8 @@ theorem osc_bound_of_JN (hJN : JohnNirenberg) {h : ℝ → ℝ} (hbmo : MemBMO h
       _ ≤ K + D + s := by linarith
   have hbd := hdev b ⟨hab.le, le_rfl⟩
   have had := hdev a ⟨le_rfl, hab.le⟩
-  have hlog : Real.posLog L = Real.log L := Real.posLog_eq_log (by rw [abs_of_pos (by linarith)]; linarith)
+  have hlog : Real.posLog L = Real.log L :=
+    Real.posLog_eq_log (by rw [abs_of_pos (by linarith)]; linarith)
   have hfin : |h b - h a| ≤ |h b - m| + |h a - m| := by
     calc |h b - h a| = |(h b - m) - (h a - m)| := by ring_nf
       _ ≤ |h b - m| + |h a - m| := abs_sub _ _
@@ -287,7 +288,6 @@ theorem landau_inequality (hPW : PaleyWienerThm) (hC : TheoremC) (hE : TheoremE)
     intro a b hab
     have h1 := countFn_sub hfinΓ hab
     have h2 := ncard_inter_Ioc_le hq hqsep hab
-    have h3 : (0 : ℝ) ≤ ((Set.range γ ∩ Ioc a b).ncard : ℝ) := Nat.cast_nonneg _
     have h4 : (b - a) / q = (1 / q) * (b - a) := by ring
     have h5 : 0 ≤ (1 / q) * (b - a) := mul_nonneg (by positivity) (by linarith)
     simp only

@@ -228,7 +228,6 @@ theorem potW_real_eq {a₁ a₂ : ℝ} (h₁ : 1 ≤ a₁) (h₂ : 2 * a₁ < a�
 
 theorem log_div_max {a : ℝ} (ha : 0 < a) (x : ℝ) :
     Real.log (a / max a |x|) = -Real.log (max 1 (|x| / a)) := by
-  have hM : 0 < max 1 (|x| / a) := lt_of_lt_of_le one_pos (le_max_left _ _)
   have : max a |x| = a * max 1 (|x| / a) := by
     rw [mul_max_of_nonneg _ _ ha.le, mul_one, mul_div_cancel₀ _ ha.ne']
   rw [this, ← div_div, div_self ha.ne', one_div, Real.log_inv]
@@ -273,7 +272,6 @@ theorem integrable_rampMu {a₁ a₂ : ℝ} (h₁ : 1 ≤ a₁) (h₂ : 2 * a₁
 
 theorem integral_rampMu {a₁ a₂ : ℝ} (h₁ : 1 ≤ a₁) (h₂ : 2 * a₁ < a₂) :
     ∫ t, rampMu a₁ a₂ t = -1 := by
-  have ha₁ : 0 < a₁ := by linarith
   have ha₂ : 0 < a₂ := by linarith
   have i₁ : Integrable ((Icc a₁ (2 * a₁)).indicator (1 : ℝ → ℝ)) :=
     (integrable_indicator_iff measurableSet_Icc).2 (integrableOn_const (by simp))
@@ -290,13 +288,12 @@ theorem integral_rampMu {a₁ a₂ : ℝ} (h₁ : 1 ≤ a₁) (h₂ : 2 * a₁ <
 
 theorem potW_le_complex {a₁ a₂ : ℝ} (h₁ : 1 ≤ a₁) (h₂ : 2 * a₁ < a₂) (z : ℂ) :
     potW a₁ a₂ z ≤ Real.log (2 * a₂) + 1 := by
-  have ha₁ : 0 < a₁ := by linarith
-  have ha₂ : 0 < a₂ := by linarith
-  have hVi : Integrable (fun t : ℝ ↦ T2ii.Vneg (t - z.re)) := T2ii.integrable_Vneg.comp_sub_right z.re
+  have hVi : Integrable (fun t : ℝ ↦ T2ii.Vneg (t - z.re)) :=
+    T2ii.integrable_Vneg.comp_sub_right z.re
   have hVint : ∫ t : ℝ, T2ii.Vneg (t - z.re) = -2 := by
     rw [integral_sub_right_eq_self (fun t ↦ T2ii.Vneg t) z.re]; exact T2ii.integral_Vneg
-  set rhs : ℝ → ℝ := fun t ↦ (-rampMu a₁ a₂ t) * Real.log (2 * a₂) + (1 / 2) * (-T2ii.Vneg (t - z.re))
-    with hrhs
+  set rhs : ℝ → ℝ := fun t ↦
+    (-rampMu a₁ a₂ t) * Real.log (2 * a₂) + (1 / 2) * (-T2ii.Vneg (t - z.re)) with hrhs
   have hrhsi : Integrable rhs :=
     ((integrable_rampMu h₁ h₂).neg.mul_const _).add (hVi.neg.const_mul _)
   have hle : ∀ᵐ t : ℝ, rampMu a₁ a₂ t * Real.log ‖1 - z / t‖ ≤ rhs t := by
@@ -320,8 +317,6 @@ theorem potW_le_complex {a₁ a₂ : ℝ} (h₁ : 1 ≤ a₁) (h₂ : 2 * a₁ <
       have h4 : -Real.log ‖(t : ℂ) - z‖ ≤ -T2ii.Vneg (t - z.re) := by
         have : T2ii.Vneg (t - z.re) ≤ Real.log |t - z.re| := min_le_right _ _
         linarith
-      have h5 : -Real.log ‖1 - z / t‖ ≤ Real.log (2 * a₂) + (-T2ii.Vneg (t - z.re)) := by
-        rw [hL]; linarith
       simp only [hrhs]
       nlinarith [mul_nonneg (by linarith [hb.2] : 0 ≤ -rampMu a₁ a₂ t)
         (by linarith : 0 ≤ Real.log (2 * a₂) + (-T2ii.Vneg (t - z.re)) - (-Real.log ‖1 - z / t‖)),
@@ -336,7 +331,8 @@ theorem potW_le_complex {a₁ a₂ : ℝ} (h₁ : 1 ≤ a₁) (h₂ : 2 * a₁ <
     have h1 : Integrable (fun t ↦ -rampMu a₁ a₂ t * Real.log (2 * a₂)) :=
       (integrable_rampMu h₁ h₂).neg.mul_const _
     have h2 : Integrable (fun t : ℝ ↦ 1 / 2 * -T2ii.Vneg (t - z.re)) := hVi.neg.const_mul _
-    rw [integral_add h1 h2, integral_mul_const, integral_neg, integral_const_mul, integral_neg, integral_rampMu h₁ h₂, hVint]
+    rw [integral_add h1 h2, integral_mul_const, integral_neg, integral_const_mul, integral_neg,
+      integral_rampMu h₁ h₂, hVint]
     ring
   unfold potW
   linarith
@@ -357,7 +353,7 @@ theorem dens_eq_one_of_mem_Ioo {a₁ a₂ t : ℝ} (ht : t ∈ Ioo (2 * a₁) a�
 theorem multPrim_dens_small {a₁ a₂ : ℝ} (h₂ : 2 * a₁ < a₂) (h₁ : 0 < a₁) {x : ℝ} (hx : x ≤ a₁) :
     OCS.multPrim (dens a₁ a₂) x = x := by
   unfold OCS.multPrim
-  have : ∫ t in (0 : ℝ)..x, dens a₁ a₂ t = ∫ t in (0 : ℝ)..x, (1 : ℝ) := by
+  have : ∫ t in (0 : ℝ)..x, dens a₁ a₂ t = ∫ _ in (0 : ℝ)..x, (1 : ℝ) := by
     refine intervalIntegral.integral_congr_ae ?_
     filter_upwards [OCS.ae_ne_real a₁] with t ht ht'
     have : t ≤ a₁ := by
@@ -368,7 +364,6 @@ theorem multPrim_dens_small {a₁ a₂ : ℝ} (h₂ : 2 * a₁ < a₂) (h₁ : 0
 
 theorem multPrim_dens_stretch {a₁ a₂ : ℝ} (h₁ : 1 ≤ a₁) (h₂ : 2 * a₁ < a₂) {x : ℝ}
     (hx : x ∈ Icc (2 * a₁) a₂) : OCS.multPrim (dens a₁ a₂) x = x - 1 / 2 := by
-  have ha₁ : 0 < a₁ := by linarith
   have ha₂ : 0 < a₂ := by linarith
   have hx0 : 0 ≤ x := by linarith [hx.1]
   unfold OCS.multPrim
@@ -560,7 +555,6 @@ theorem testFn_norm_real :
   have hNW : N = (N * Real.exp (-W)) * Real.exp W := by
     rw [mul_assoc, ← Real.exp_add]; simp
   have hd0 : 0 ≤ d := infDist_nonneg
-  have hs0 := Real.sqrt_nonneg (env a₁ a₂ (x + 1 / 2))
   have hNn : 0 ≤ N * Real.exp (-W) := mul_nonneg (norm_nonneg _) (Real.exp_pos _).le
   constructor
   · rw [hNW]
@@ -570,7 +564,8 @@ theorem testFn_norm_real :
         apply mul_le_mul hl.1 hb.1 (by positivity) hNn
   · rw [hNW]
     have h := mul_le_mul hl.2 hb.2 (Real.exp_pos _).le (by positivity)
-    calc (N * Real.exp (-W)) * Real.exp W ≤ (c₂ * d) * (Real.exp 4 * Real.sqrt (env a₁ a₂ (x + 1 / 2))) := h
+    calc (N * Real.exp (-W)) * Real.exp W
+        ≤ (c₂ * d) * (Real.exp 4 * Real.sqrt (env a₁ a₂ (x + 1 / 2))) := h
       _ = c₂ * Real.exp 4 * Real.sqrt (env a₁ a₂ (x + 1 / 2)) * d := by ring
 
 /-- `testFn` is entire. -/
@@ -614,7 +609,7 @@ theorem norm_multF_le_of_one_le_im {a₁ a₂ : ℝ} (h₁ : 1 ≤ a₁) (h₂ :
 theorem exists_norm_gFun_le {a₁ a₂ : ℝ} (h₁ : 1 ≤ a₁) (h₂ : 2 * a₁ < a₂) :
     ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ w : ℂ, ‖gFun a₁ a₂ w‖ ≤ C₀ * Real.exp (Real.pi * |w.im|) := by
   have hw := dens_isMultWeight h₁ h₂
-  obtain ⟨c₁, c₂, hc₁, hc₂, hL⟩ := lemma3_estimate_uniform (a := 1 / 2) (b := 1) (by norm_num)
+  obtain ⟨c₁, c₂, _, hc₂, hL⟩ := lemma3_estimate_uniform (a := 1 / 2) (b := 1) (by norm_num)
     (by norm_num)
   refine ⟨(1 + 3 * c₂) * Real.exp (Real.log (2 * a₂) + 1) * Real.exp Real.pi, by positivity, ?_⟩
   intro w
@@ -637,20 +632,22 @@ theorem exists_norm_gFun_le {a₁ a₂ : ℝ} (h₁ : 1 ≤ a₁) (h₂ : 2 * a�
           rw [mul_assoc, e]; ring
   by_cases hbig : 1 ≤ |w.im|
   · have := norm_multF_le_of_one_le_im h₁ h₂ hbig
-    have h' : ‖OCS.multF (dens a₁ a₂) 0 w‖ ≤ Real.exp Real.pi * Real.exp (OCS.multU (dens a₁ a₂) 0 w) := by
+    have h' : ‖OCS.multF (dens a₁ a₂) 0 w‖ ≤
+        Real.exp Real.pi * Real.exp (OCS.multU (dens a₁ a₂) 0 w) := by
       rw [← Real.exp_add, add_comm]; exact this
     have := hkey _ h'
-    calc ‖gFun a₁ a₂ w‖ ≤ Real.exp Real.pi * Real.exp (Real.pi * |w.im|) * Real.exp (potW a₁ a₂ w) := this
+    calc ‖gFun a₁ a₂ w‖
+        ≤ Real.exp Real.pi * Real.exp (Real.pi * |w.im|) * Real.exp (potW a₁ a₂ w) := this
       _ ≤ _ := by
         have h0 : 0 < Real.exp (Real.pi * |w.im|) := Real.exp_pos _
-        have h2 : 0 ≤ 3 * c₂ := by positivity
         have e1 : Real.exp Real.pi * Real.exp (Real.pi * |w.im|) * Real.exp (potW a₁ a₂ w) ≤
             Real.exp Real.pi * Real.exp (Real.pi * |w.im|) * Real.exp (Real.log (2 * a₂) + 1) := by
           gcongr
         refine e1.trans ?_
         have : (1 + 3 * c₂) ≥ 1 := by linarith
         nlinarith [Real.exp_pos (Real.log (2 * a₂) + 1), Real.exp_pos Real.pi,
-          mul_pos h0 (Real.exp_pos (Real.log (2 * a₂) + 1)), mul_pos (mul_pos h0 (Real.exp_pos (Real.log (2 * a₂) + 1))) (Real.exp_pos Real.pi)]
+          mul_pos h0 (Real.exp_pos (Real.log (2 * a₂) + 1)),
+          mul_pos (mul_pos h0 (Real.exp_pos (Real.log (2 * a₂) + 1))) (Real.exp_pos Real.pi)]
   · rw [not_le] at hbig
     have hlow := (hL _ hw 0 w hbig.le).2
     have hd : infDist w (OCS.multGammaC (dens a₁ a₂)) ≤ 3 := by
@@ -686,7 +683,8 @@ theorem exists_norm_gFun_le {a₁ a₂ : ℝ} (h₁ : 1 ≤ a₁) (h₂ : 2 * a�
         refine e1.trans ?_
         have hE := Real.exp_pos (Real.log (2 * a₂) + 1)
         have : (3 * c₂) * Real.exp (Real.pi * |w.im|) * Real.exp (Real.log (2 * a₂) + 1) * 1 ≤
-            (3 * c₂) * Real.exp (Real.pi * |w.im|) * Real.exp (Real.log (2 * a₂) + 1) * Real.exp Real.pi := by
+            (3 * c₂) * Real.exp (Real.pi * |w.im|) * Real.exp (Real.log (2 * a₂) + 1) *
+              Real.exp Real.pi := by
           gcongr
         nlinarith [mul_pos h0 hE, this]
 
@@ -712,9 +710,10 @@ theorem env_pos {a₁ a₂ : ℝ} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (x : ℝ
 
 theorem env_le_one {a₁ a₂ : ℝ} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (x : ℝ) : env a₁ a₂ x ≤ 1 := by
   unfold env
-  have h1 : a₁ / max a₁ |x| ≤ 1 := (div_le_one (lt_of_lt_of_le ha₁ (le_max_left _ _))).2 (le_max_left _ _)
-  have h2 : a₂ / max a₂ |x| ≤ 1 := (div_le_one (lt_of_lt_of_le ha₂ (le_max_left _ _))).2 (le_max_left _ _)
-  have h3 : 0 ≤ a₁ / max a₁ |x| := div_nonneg ha₁.le (lt_of_lt_of_le ha₁ (le_max_left _ _)).le
+  have h1 : a₁ / max a₁ |x| ≤ 1 :=
+    (div_le_one (lt_of_lt_of_le ha₁ (le_max_left _ _))).2 (le_max_left _ _)
+  have h2 : a₂ / max a₂ |x| ≤ 1 :=
+    (div_le_one (lt_of_lt_of_le ha₂ (le_max_left _ _))).2 (le_max_left _ _)
   have h4 : 0 ≤ a₂ / max a₂ |x| := div_nonneg ha₂.le (lt_of_lt_of_le ha₂ (le_max_left _ _)).le
   nlinarith
 
@@ -724,7 +723,7 @@ theorem env_mul_le {a₁ a₂ : ℝ} (ha₁ : 0 < a₁) (h12 : a₁ ≤ a₂) (x
   unfold env
   have hx : x ^ 2 = |x| ^ 2 := (sq_abs x).symm
   rw [hx]
-  set u := |x| with hu
+  set u := |x|
   have hu0 : 0 ≤ u := abs_nonneg x
   rcases le_total u a₁ with h | h
   · rw [max_eq_left h, max_eq_left (h.trans h12), div_self ha₁.ne', div_self ha₂.ne']
@@ -766,14 +765,12 @@ theorem memLp_testFn {a₁ a₂ : ℝ} (h₁ : 1 ≤ a₁) (h₂ : 2 * a₁ < a�
   have hcont : Continuous fun x : ℝ ↦ testFn a₁ a₂ x :=
     (differentiable_testFn h₁ h₂).continuous.comp Complex.continuous_ofReal
   rw [memLp_two_iff_integrable_sq_norm hcont.aestronglyMeasurable]
-  obtain ⟨c, C, hc, hC, hbd⟩ := testFn_norm_real
+  obtain ⟨c, C, _, hC, hbd⟩ := testFn_norm_real
   have hw := dens_isMultWeight h₁ h₂
   have hint := (integrable_env_shift ha₁ (by linarith : a₁ ≤ a₂)).const_mul (4 * C ^ 2)
   refine hint.mono' (hcont.norm.pow 2).aestronglyMeasurable (ae_of_all _ fun x ↦ ?_)
   have h1 := (hbd a₁ a₂ h₁ h₂ x).2
   have h2 := infDist_multGammaC_le hw (x + 1 / 2)
-  have hd0 : 0 ≤ infDist (((x + 1 / 2 : ℝ)) : ℂ) (OCS.multGammaC (dens a₁ a₂)) := infDist_nonneg
-  have hs := Real.sqrt_nonneg (env a₁ a₂ (x + 1 / 2))
   have h3 : ‖testFn a₁ a₂ x‖ ≤ C * Real.sqrt (env a₁ a₂ (x + 1 / 2)) * 2 := by
     refine h1.trans ?_
     have : infDist (((x + 1 / 2 : ℝ)) : ℂ) (OCS.multGammaC (dens a₁ a₂)) ≤ 2 := by
@@ -836,8 +833,8 @@ theorem pwNormSq_testFn_ge :
   have hlow : ∀ x : ℝ, c₀ * Real.sqrt (env a₁ a₂ (x + 1 / 2)) *
       infDist (((x + 1 / 2 : ℝ)) : ℂ) (OCS.multGammaC (dens a₁ a₂)) ≤ ‖testFn a₁ a₂ x‖ :=
     fun x ↦ (hbd a₁ a₂ h₁ h₂ x).1
-  set m₀ : ℕ := ⌈2 * a₁ + 3⌉₊ with hm₀
-  set n₁ : ℕ := ⌊a₂ - 3⌋₊ with hn₁
+  set m₀ : ℕ := ⌈2 * a₁ + 3⌉₊
+  set n₁ : ℕ := ⌊a₂ - 3⌋₊
   have hm₀1 : 2 * a₁ + 3 ≤ (m₀ : ℝ) := Nat.le_ceil _
   have hm₀2 : (m₀ : ℝ) < 2 * a₁ + 3 + 1 := Nat.ceil_lt_add_one (by linarith)
   have hn₁1 : (n₁ : ℝ) ≤ a₂ - 3 := Nat.floor_le (by linarith)
@@ -885,7 +882,6 @@ theorem pwNormSq_testFn_ge :
     have e : (m₀ : ℝ) + 3 / 2 + n = n₁ + 3 / 2 := by linarith
     rw [e]
     nlinarith
-  have hc2 : 0 ≤ c₀ ^ 2 := by positivity
   calc c₀ ^ 2 / 12 * a₁ * Real.log (a₂ / (4 * a₁))
       = c₀ ^ 2 * ((a₁ / 12) * Real.log (a₂ / (4 * a₁))) := by ring
     _ ≤ c₀ ^ 2 * ((a₁ / 12) * Real.log (((m₀ : ℝ) + 3 / 2 + n) / ((m₀ : ℝ) + 3 / 2))) := by
@@ -917,10 +913,8 @@ theorem testFn_sq_le {C₁ : ℝ} {a₁ a₂ : ℝ} (hC₁ : 0 ≤ C₁) (ha₁ 
     ‖testFn a₁ a₂ x‖ ^ 2 ≤ 4 * C₁ ^ 2 * env a₁ a₂ (x + 1 / 2) := by
   have h1 := hbd x
   have h2 := infDist_multGammaC_le hw (x + 1 / 2)
-  have hd0 : 0 ≤ infDist (((x + 1 / 2 : ℝ)) : ℂ) (OCS.multGammaC (dens a₁ a₂)) := infDist_nonneg
   have hd : infDist (((x + 1 / 2 : ℝ)) : ℂ) (OCS.multGammaC (dens a₁ a₂)) ≤ 2 := by
     have := h2; norm_num at this; linarith
-  have hs := Real.sqrt_nonneg (env a₁ a₂ (x + 1 / 2))
   have h3 : ‖testFn a₁ a₂ x‖ ≤ C₁ * Real.sqrt (env a₁ a₂ (x + 1 / 2)) * 2 :=
     h1.trans (mul_le_mul_of_nonneg_left hd (by positivity))
   have h4 := pow_le_pow_left₀ (norm_nonneg _) h3 2
@@ -940,8 +934,6 @@ theorem testFn_sq_le_window {C₁ : ℝ} {a₁ a₂ η : ℝ} (hC₁ : 0 ≤ C�
   rw [infDist_dens_stretch h₁ h₂ hx, T2ii.dev_eq_round, env_eq_of_mem ha₁ hx] at h1
   have hx0 : 0 < x + 1 / 2 := by linarith [hx.1]
   have hs := Real.sq_sqrt (by positivity : 0 ≤ a₁ / (x + 1 / 2))
-  have hnn : 0 ≤ C₁ * Real.sqrt (a₁ / (x + 1 / 2)) * T2ii.dev x :=
-    mul_nonneg (mul_nonneg hC₁ (Real.sqrt_nonneg _)) (T2ii.dev_nonneg x)
   have h3 : C₁ * Real.sqrt (a₁ / (x + 1 / 2)) * T2ii.dev x ≤
       C₁ * Real.sqrt (a₁ / (x + 1 / 2)) * η :=
     mul_le_mul_of_nonneg_left hη (mul_nonneg hC₁ (Real.sqrt_nonneg _))
@@ -951,25 +943,209 @@ theorem testFn_sq_le_window {C₁ : ℝ} {a₁ a₂ η : ℝ} (hC₁ : 0 ≤ C�
       C₁ ^ 2 * η ^ 2 * (Real.sqrt (a₁ / (x + 1 / 2))) ^ 2 := by ring
     _ = _ := by rw [hs]
 
+/-- `‖z‖ₑ ^ 2` as `ENNReal.ofReal (‖z‖ ^ 2)`. -/
+private theorem enorm_sq_eq_ofReal (z : ℂ) : ‖z‖ₑ ^ 2 = ENNReal.ofReal (‖z‖ ^ 2) := by
+  rw [← ofReal_norm, ENNReal.ofReal_pow (norm_nonneg _)]
+
+/-- The cell-counting estimate for the sample sum of `testFn` over a subset `A` of `Λ(ψ) ∩ [0,∞)`,
+stated as a hypothesis (`N` is the maximal number of points of `Λ(ψ)` in a unit cell). -/
+private abbrev CellsBd (ψ : ℝ → ℝ) (a₁ a₂ : ℝ) (N : ℕ) : Prop :=
+  ∀ {A : Set ℝ}, A ⊆ LambdaPsi ψ → A ⊆ Ici 0 → ∀ (H : ℕ → ℝ≥0∞) (T : ℝ≥0∞),
+    (∀ l ∈ A, ‖testFn a₁ a₂ l‖ₑ ^ 2 ≤ H ⌊l⌋₊) → (∀ J : Finset ℕ, ∑ j ∈ J, H j ≤ T) →
+    ∑' l : A, ‖testFn a₁ a₂ l‖ₑ ^ 2 ≤ N * T
+
+/-- Region `(-∞, 0]`: `testFn` vanishes on `Λ(ψ) ∩ (-∞, 0] ⊆ ℤ_{≤ 0}`. -/
+private theorem sampleSum_region0 {ψ : ℝ → ℝ} (h0 : ∀ x : ℝ, x ≤ 0 → ψ x = 0) {a₁ a₂ : ℝ}
+    (h8 : 8 ≤ a₁) (h₂ : 2 * a₁ < a₂) :
+    ∑' l : ↑(LambdaPsi ψ ∩ Iic 0), ‖testFn a₁ a₂ l‖ₑ ^ 2 = 0 := by
+  refine (tsum_congr (fun x ↦ ?_)).trans tsum_zero
+  obtain ⟨⟨k, hk⟩, hx0⟩ := x.2
+  have hψ0 : ψ x = 0 := h0 x hx0
+  have hxk : (x : ℝ) = k := by rw [hψ0, add_zero] at hk; exact hk
+  have hk0 : k ≤ 0 := by
+    have : (k : ℝ) ≤ 0 := hxk ▸ hx0
+    exact_mod_cast this
+  have : testFn a₁ a₂ ((x : ℝ) : ℂ) = 0 := by
+    rw [hxk]; exact testFn_eq_zero_of_nonpos (by linarith) h₂ k hk0
+  simp only [this, eNorm_zero]
+  norm_num
+
+/-- Region `(0, 2a₁ + 3)`: at most `⌊2a₁ + 3⌋ + 1` cells, each contributing at most `4K`. -/
+private theorem sampleSum_region1 {ψ : ℝ → ℝ} {a₁ a₂ K : ℝ} {N : ℕ} (h8 : 8 ≤ a₁)
+    (h16 : 16 * a₁ ≤ a₂) (hK0 : 0 ≤ K) (cells : CellsBd ψ a₁ a₂ N)
+    (P1 : ∀ x : ℝ, ‖testFn a₁ a₂ x‖ ^ 2 ≤ 4 * K * env a₁ a₂ (x + 1 / 2)) :
+    ∑' l : ↑(LambdaPsi ψ ∩ Ioo 0 (2 * a₁ + 3)), ‖testFn a₁ a₂ l‖ₑ ^ 2 ≤
+      N * ENNReal.ofReal ((⌊2 * a₁ + 3⌋₊ + 1 : ℕ) * (4 * K)) := by
+  have ha₁ : 0 < a₁ := by linarith
+  have ha₂ : 0 < a₂ := by linarith
+  refine cells (inter_subset_left)
+    (fun l (hl : l ∈ LambdaPsi ψ ∩ Ioo 0 (2 * a₁ + 3)) ↦ le_of_lt hl.2.1)
+    (fun j ↦ if j ∈ Finset.range (⌊2 * a₁ + 3⌋₊ + 1) then ENNReal.ofReal (4 * K) else 0) _ ?_ ?_
+  · intro l hl
+    have hmem : ⌊l⌋₊ ∈ Finset.range (⌊2 * a₁ + 3⌋₊ + 1) := by
+      rw [Finset.mem_range, Nat.lt_succ_iff]; exact Nat.floor_le_floor hl.2.2.le
+    simp only [hmem, ↓reduceIte]
+    rw [enorm_sq_eq_ofReal]
+    refine ENNReal.ofReal_le_ofReal ((P1 l).trans ?_)
+    have := env_le_one ha₁ ha₂ (l + 1 / 2)
+    nlinarith
+  · intro J
+    refine (T2ii.sumH_finset J (Finset.range (⌊2 * a₁ + 3⌋₊ + 1)) (fun _ ↦ 4 * K)
+      (fun _ ↦ by positivity)).trans ?_
+    simp
+
+/-- Region `[2a₁ + 3, a₂ - 3]`: the window, where `Λ(ψ)` is `η`-close to `ℤ + 1/2`. -/
+private theorem sampleSum_region2 {ψ : ℝ → ℝ} {a₁ a₂ K η : ℝ} {N : ℕ} (h8 : 8 ≤ a₁)
+    (h16 : 16 * a₁ ≤ a₂) (hK0 : 0 ≤ K) (cells : CellsBd ψ a₁ a₂ N)
+    (P2 : ∀ x ∈ LambdaPsi ψ, x ∈ Icc (2 * a₁ + 3) (a₂ - 3) →
+      ‖testFn a₁ a₂ x‖ ^ 2 ≤ K * η ^ 2 * (a₁ / (x + 1 / 2))) :
+    ∑' l : ↑(LambdaPsi ψ ∩ Icc (2 * a₁ + 3) (a₂ - 3)), ‖testFn a₁ a₂ l‖ₑ ^ 2 ≤
+      N * ENNReal.ofReal (K * η ^ 2 * a₁ * (1 + Real.log (a₂ / a₁))) := by
+  have ha₁ : 0 < a₁ := by linarith
+  set J₀ : ℕ := ⌊2 * a₁ + 3⌋₊
+  set J₁ : ℕ := ⌊a₂ - 3⌋₊
+  have hJ₀2 : 2 * a₁ + 3 < J₀ + 1 := Nat.lt_floor_add_one _
+  have hJ₁1 : (J₁ : ℝ) ≤ a₂ - 3 := Nat.floor_le (by linarith)
+  have hJ01 : J₀ ≤ J₁ := Nat.floor_le_floor (by linarith)
+  refine cells (inter_subset_left) (fun l hl ↦ mem_Ici.2 (by linarith [hl.2.1, ha₁]))
+    (fun j ↦ if j ∈ Finset.Icc J₀ J₁ then
+      ENNReal.ofReal (K * η ^ 2 * a₁ * (1 / ((j : ℝ) + 1 / 2))) else 0) _ ?_ ?_
+  · intro l hl
+    have hmem : ⌊l⌋₊ ∈ Finset.Icc J₀ J₁ := by
+      rw [Finset.mem_Icc]
+      exact ⟨Nat.floor_le_floor hl.2.1, Nat.floor_le_floor hl.2.2⟩
+    simp only [hmem, ↓reduceIte]
+    rw [enorm_sq_eq_ofReal]
+    refine ENNReal.ofReal_le_ofReal ((P2 l hl.1 hl.2).trans ?_)
+    have hl0 : 0 < l := by linarith [hl.2.1]
+    have hfl : (⌊l⌋₊ : ℝ) ≤ l := Nat.floor_le hl0.le
+    have : a₁ / (l + 1 / 2) ≤ a₁ * (1 / ((⌊l⌋₊ : ℝ) + 1 / 2)) := by
+      rw [mul_one_div]
+      exact div_le_div_of_nonneg_left ha₁.le (by positivity) (by linarith)
+    calc K * η ^ 2 * (a₁ / (l + 1 / 2)) ≤ K * η ^ 2 * (a₁ * (1 / ((⌊l⌋₊ : ℝ) + 1 / 2))) :=
+          mul_le_mul_of_nonneg_left this (by positivity)
+      _ = _ := by ring
+  · intro J
+    refine (T2ii.sumH_finset J (Finset.Icc J₀ J₁)
+      (fun j ↦ K * η ^ 2 * a₁ * (1 / ((j : ℝ) + 1 / 2)))
+      (fun j ↦ by positivity)).trans (ENNReal.ofReal_le_ofReal ?_)
+    rw [← Finset.mul_sum]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    refine (T2ii.sum_Icc_inv_half hJ01).trans ?_
+    have hA : 1 / ((J₀ : ℝ) + 1 / 2) ≤ 1 := by
+      rw [div_le_one (by positivity)]; linarith
+    have hB' : Real.log (((J₁ : ℝ) + 1 / 2) / ((J₀ : ℝ) + 1 / 2)) ≤ Real.log (a₂ / a₁) := by
+      refine Real.log_le_log (by positivity) ?_
+      rw [div_le_div_iff₀ (by positivity) ha₁]
+      have : (0 : ℝ) ≤ J₀ := Nat.cast_nonneg _
+      nlinarith
+    linarith
+
+/-- Region `(a₂ - 3, ∞)`: the tail, controlled by `∑ 1/j²`. -/
+private theorem sampleSum_region3 {ψ : ℝ → ℝ} {a₁ a₂ K : ℝ} {N : ℕ} (h8 : 8 ≤ a₁)
+    (h16 : 16 * a₁ ≤ a₂) (hK0 : 0 ≤ K) (cells : CellsBd ψ a₁ a₂ N)
+    (P1 : ∀ x : ℝ, ‖testFn a₁ a₂ x‖ ^ 2 ≤ 4 * K * env a₁ a₂ (x + 1 / 2)) :
+    ∑' l : ↑(LambdaPsi ψ ∩ Ioi (a₂ - 3)), ‖testFn a₁ a₂ l‖ₑ ^ 2 ≤
+      N * ENNReal.ofReal (8 * K * a₁) := by
+  have ha₁ : 0 < a₁ := by linarith
+  have ha₂ : 0 < a₂ := by linarith
+  set J₁ : ℕ := ⌊a₂ - 3⌋₊
+  have hJ₁2 : a₂ - 3 < J₁ + 1 := Nat.lt_floor_add_one _
+  have hJ₁pos : (1 : ℝ) ≤ J₁ := by linarith
+  have hJ₁1' : 1 ≤ J₁ := by exact_mod_cast hJ₁pos
+  refine cells (inter_subset_left) (fun l hl ↦ mem_Ici.2 (by linarith [hl.2.out, h16, ha₁]))
+    (fun j ↦ if J₁ ≤ j then
+      ENNReal.ofReal (4 * K * a₁ * a₂ * (1 / ((j : ℝ) + 1 / 2) ^ 2)) else 0) _ ?_ ?_
+  · intro l hl
+    have hmem : J₁ ≤ ⌊l⌋₊ := Nat.floor_le_floor hl.2.out.le
+    simp only [hmem, ↓reduceIte]
+    rw [enorm_sq_eq_ofReal]
+    refine ENNReal.ofReal_le_ofReal ((P1 l).trans ?_)
+    have hl0 : 0 < l := by linarith [hl.2.out]
+    have hfl : (⌊l⌋₊ : ℝ) ≤ l := Nat.floor_le hl0.le
+    have hq : 0 < (⌊l⌋₊ : ℝ) + 1 / 2 := by positivity
+    have h1 := env_le_sq ha₁ (by linarith : a₁ ≤ a₂) (by linarith : 0 < l + 1 / 2)
+    have h2 : a₁ * a₂ / (l + 1 / 2) ^ 2 ≤ a₁ * a₂ * (1 / ((⌊l⌋₊ : ℝ) + 1 / 2) ^ 2) := by
+      rw [mul_one_div]
+      exact div_le_div_of_nonneg_left (by positivity) (by positivity)
+        (pow_le_pow_left₀ hq.le (by linarith) 2)
+    calc 4 * K * env a₁ a₂ (l + 1 / 2) ≤ 4 * K * (a₁ * a₂ * (1 / ((⌊l⌋₊ : ℝ) + 1 / 2) ^ 2)) :=
+          mul_le_mul_of_nonneg_left (h1.trans h2) (by positivity)
+      _ = _ := by ring
+  · intro J
+    refine (T2ii.sumH_tail J J₁ (fun j ↦ 4 * K * a₁ * a₂ * (1 / ((j : ℝ) + 1 / 2) ^ 2))
+      (fun j ↦ by positivity) (8 * K * a₁) (fun M ↦ ?_))
+    rw [← Finset.mul_sum]
+    have h1 := T2ii.sum_Ico_inv_sq hJ₁1' M
+    have h3 : 4 * K * a₁ * a₂ * (1 / (J₁ : ℝ)) ≤ 8 * K * a₁ := by
+      rw [mul_one_div, div_le_iff₀ (by linarith)]
+      have : 0 ≤ K * a₁ := by positivity
+      nlinarith
+    exact (mul_le_mul_of_nonneg_left h1 (by positivity)).trans h3
+
+/-- Splitting the sample sum along `(-∞, 0]`, `(0, a)`, `[a, b]`, `(b, ∞)`. -/
+private theorem sampleSum_split_le (Λ : Set ℝ) (f : ℂ → ℂ) (a b : ℝ) :
+    sampleSum Λ f ≤ ∑' l : ↑(Λ ∩ Iic 0), ‖f ((l : ℝ) : ℂ)‖ₑ ^ 2 +
+      ∑' l : ↑(Λ ∩ Ioo 0 a), ‖f ((l : ℝ) : ℂ)‖ₑ ^ 2 +
+      ∑' l : ↑(Λ ∩ Icc a b), ‖f ((l : ℝ) : ℂ)‖ₑ ^ 2 +
+      ∑' l : ↑(Λ ∩ Ioi b), ‖f ((l : ℝ) : ℂ)‖ₑ ^ 2 := by
+  have hcover : Λ ⊆ ((Λ ∩ Iic 0 ∪ Λ ∩ Ioo 0 a) ∪ Λ ∩ Icc a b) ∪ Λ ∩ Ioi b := by
+    intro l hl
+    by_cases h1 : l ≤ 0
+    · exact Or.inl (Or.inl (Or.inl ⟨hl, h1⟩))
+    · by_cases h2 : l < a
+      · exact Or.inl (Or.inl (Or.inr ⟨hl, not_le.1 h1, h2⟩))
+      · by_cases h3 : l ≤ b
+        · exact Or.inl (Or.inr ⟨hl, not_lt.1 h2, h3⟩)
+        · exact Or.inr ⟨hl, not_le.1 h3⟩
+  set φ : ℝ → ℝ≥0∞ := fun l ↦ ‖f (l : ℂ)‖ₑ ^ 2
+  unfold sampleSum
+  refine (tsum_mono_subtype φ hcover).trans ?_
+  refine (tsum_union_le φ _ _).trans (add_le_add ?_ le_rfl)
+  refine (tsum_union_le φ _ _).trans (add_le_add ?_ le_rfl)
+  exact tsum_union_le φ _ _
+
+/-- The arithmetic of the final assembly in `sampleSum_testFn_le`. -/
+private theorem sampleSum_numeric {K η a₁ L : ℝ} {N J₀ : ℕ} (h8 : 8 ≤ a₁) (hK0 : 0 ≤ K)
+    (hL : 1 ≤ L) (hJ₀1 : (J₀ : ℝ) ≤ 2 * a₁ + 3) :
+    (N : ℝ) * ((J₀ + 1 : ℕ) * (4 * K)) + (N : ℝ) * (K * η ^ 2 * a₁ * (1 + L)) +
+      (N : ℝ) * (8 * K * a₁) ≤ 20 * N * K * a₁ * (1 + η ^ 2 * L) := by
+  have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg _
+  have e1 : ((J₀ + 1 : ℕ) : ℝ) * (4 * K) ≤ 12 * K * a₁ := by
+    push_cast
+    have : (J₀ : ℝ) + 1 ≤ 3 * a₁ := by linarith
+    nlinarith
+  have hLη : K * η ^ 2 * a₁ * (1 + L) ≤ 2 * K * a₁ * (η ^ 2 * L) := by
+    have : 0 ≤ K * a₁ * η ^ 2 := by positivity
+    nlinarith
+  have : ((J₀ + 1 : ℕ) : ℝ) * (4 * K) + K * η ^ 2 * a₁ * (1 + L) + 8 * K * a₁ ≤
+      20 * K * a₁ * (1 + η ^ 2 * L) := by
+    have : 0 ≤ K * a₁ * (η ^ 2 * L) := by positivity
+    nlinarith
+  calc _ = (N : ℝ) * (((J₀ + 1 : ℕ) : ℝ) * (4 * K) + K * η ^ 2 * a₁ * (1 + L) +
+        8 * K * a₁) := by ring
+    _ ≤ (N : ℝ) * (20 * K * a₁ * (1 + η ^ 2 * L)) := mul_le_mul_of_nonneg_left this hN0
+    _ = _ := by ring
+
 theorem sampleSum_testFn_le {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi ψ) (h0 : ∀ x : ℝ, x ≤ 0 → ψ x = 0) :
-    ∃ C : ℝ, 0 < C ∧ ∀ a₁ a₂ η : ℝ, 8 ≤ a₁ → 16 * a₁ ≤ a₂ → 0 ≤ η →
+    ∃ C : ℝ, 0 < C ∧ ∀ a₁ a₂ η : ℝ, 8 ≤ a₁ → 16 * a₁ ≤ a₂ →
       (∀ l ∈ LambdaPsi ψ, l ∈ Icc (2 * a₁ + 3) (a₂ - 3) → ∃ k : ℤ, |l - (k + 1 / 2)| ≤ η) →
       sampleSum (LambdaPsi ψ) (testFn a₁ a₂) ≤
         ENNReal.ofReal (C * a₁ * (1 + η ^ 2 * Real.log (a₂ / a₁))) := by
   obtain ⟨B, hB0, hB⟩ := T2ii.exists_bound_deriv hψ
-  set N : ℕ := ⌊1 + B⌋₊ + 1 with hN
-  obtain ⟨c₀, C₁, hc₀, hC₁, hbd⟩ := testFn_norm_real
+  set N : ℕ := ⌊1 + B⌋₊ + 1
+  obtain ⟨_, C₁, _, hC₁, hbd⟩ := testFn_norm_real
   have hup : ∀ a₁ a₂ : ℝ, 1 ≤ a₁ → 2 * a₁ < a₂ → ∀ x : ℝ, ‖testFn a₁ a₂ x‖ ≤
       C₁ * Real.sqrt (env a₁ a₂ (x + 1 / 2)) *
         infDist (((x + 1 / 2 : ℝ)) : ℂ) (OCS.multGammaC (dens a₁ a₂)) :=
     fun a₁ a₂ h₁ h₂ x ↦ (hbd a₁ a₂ h₁ h₂ x).2
-  refine ⟨20 * N * C₁ ^ 2, by positivity, fun a₁ a₂ η h8 h16 hη hwin ↦ ?_⟩
+  refine ⟨20 * N * C₁ ^ 2, by positivity, fun a₁ a₂ η h8 h16 hwin ↦ ?_⟩
   have ha₁ : 0 < a₁ := by linarith
   have ha₂ : 0 < a₂ := by linarith
   have h₁ : 1 ≤ a₁ := by linarith
   have h₂ : 2 * a₁ < a₂ := by linarith
   have hw := dens_isMultWeight h₁ h₂
-  set K : ℝ := C₁ ^ 2 with hK
+  set K : ℝ := C₁ ^ 2
   have hK0 : 0 ≤ K := by positivity
   -- pointwise bounds
   have P1 : ∀ x : ℝ, ‖testFn a₁ a₂ x‖ ^ 2 ≤ 4 * K * env a₁ a₂ (x + 1 / 2) :=
@@ -983,173 +1159,27 @@ theorem sampleSum_testFn_le {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi ψ) (h0 : 
       refine (round_le (x - 1 / 2) k).trans ?_
       rw [show x - 1 / 2 - (k : ℝ) = x - (k + 1 / 2) by ring]; exact hk
     exact testFn_sq_le_window hC₁.le (by linarith) h₂ (hup a₁ a₂ h₁ h₂) hx hdev
-  -- cells
-  have cells : ∀ {A : Set ℝ}, A ⊆ LambdaPsi ψ → A ⊆ Ici 0 → ∀ (H : ℕ → ℝ≥0∞) (T : ℝ≥0∞),
-      (∀ l ∈ A, ‖testFn a₁ a₂ l‖ₑ ^ 2 ≤ H ⌊l⌋₊) → (∀ J : Finset ℕ, ∑ j ∈ J, H j ≤ T) →
-      ∑' l : A, ‖testFn a₁ a₂ l‖ₑ ^ 2 ≤ N * T := by
+  have cells : CellsBd ψ a₁ a₂ N := by
     intro A hAΛ hA0 H T hH hT
     exact T2ii.tsum_cells_le hA0 (fun j F hF hj ↦
       T2ii.lambda_cell_count hψ hB0 hB j F (hF.trans hAΛ) hj) _ H hH T hT
-  set Λ := LambdaPsi ψ with hΛ
-  set φ : ℝ → ℝ≥0∞ := fun l ↦ ‖testFn a₁ a₂ l‖ₑ ^ 2 with hφ
-  have hφ' : ∀ l, φ l = ENNReal.ofReal (‖testFn a₁ a₂ l‖ ^ 2) := by
-    intro l; simp only [hφ]; rw [← ofReal_norm, ENNReal.ofReal_pow (norm_nonneg _)]
-  set J₀ : ℕ := ⌊2 * a₁ + 3⌋₊ with hJ₀
-  set J₁ : ℕ := ⌊a₂ - 3⌋₊ with hJ₁
-  have hJ₀1 : (J₀ : ℝ) ≤ 2 * a₁ + 3 := Nat.floor_le (by linarith)
-  have hJ₀2 : 2 * a₁ + 3 < J₀ + 1 := Nat.lt_floor_add_one _
-  have hJ₁1 : (J₁ : ℝ) ≤ a₂ - 3 := Nat.floor_le (by linarith)
-  have hJ₁2 : a₂ - 3 < J₁ + 1 := Nat.lt_floor_add_one _
-  have hJ01 : J₀ ≤ J₁ := Nat.floor_le_floor (by linarith)
-  have hJ₁pos : (1 : ℝ) ≤ J₁ := by linarith
-  have hJ₁1' : 1 ≤ J₁ := by exact_mod_cast hJ₁pos
-  -- region 0
-  have T0 : ∑' l : ↑(Λ ∩ Iic 0), φ l = 0 := by
-    refine (tsum_congr (fun x ↦ ?_)).trans tsum_zero
-    obtain ⟨⟨k, hk⟩, hx0⟩ := x.2
-    have hψ0 : ψ x = 0 := h0 x hx0
-    have hxk : (x : ℝ) = k := by rw [hψ0, add_zero] at hk; exact hk
-    have hk0 : k ≤ 0 := by
-      have : (k : ℝ) ≤ 0 := hxk ▸ hx0
-      exact_mod_cast this
-    have : testFn a₁ a₂ ((x : ℝ) : ℂ) = 0 := by
-      rw [hxk]; exact testFn_eq_zero_of_nonpos (by linarith) h₂ k hk0
-    simp only [hφ, this, eNorm_zero]
-    norm_num
-  -- region 1
-  have T1 : ∑' l : ↑(Λ ∩ Ioo 0 (2 * a₁ + 3)), φ l ≤ N * ENNReal.ofReal ((J₀ + 1 : ℕ) * (4 * K)) := by
-    refine cells (inter_subset_left)
-      (fun l (hl : l ∈ Λ ∩ Ioo 0 (2 * a₁ + 3)) ↦ le_of_lt hl.2.1)
-      (fun j ↦ if j ∈ Finset.range (J₀ + 1) then ENNReal.ofReal (4 * K) else 0) _ ?_ ?_
-    · intro l hl
-      have hmem : ⌊l⌋₊ ∈ Finset.range (J₀ + 1) := by
-        rw [Finset.mem_range, Nat.lt_succ_iff]; exact Nat.floor_le_floor hl.2.2.le
-      simp only [hmem, ↓reduceIte]
-      show φ l ≤ _
-      rw [hφ']
-      refine ENNReal.ofReal_le_ofReal ((P1 l).trans ?_)
-      have := env_le_one ha₁ ha₂ (l + 1 / 2)
-      nlinarith
-    · intro J
-      refine (T2ii.sumH_finset J (Finset.range (J₀ + 1)) (fun _ ↦ 4 * K) (fun _ ↦ by positivity)).trans ?_
-      simp
-  -- region 2
-  have T2 : ∑' l : ↑(Λ ∩ Icc (2 * a₁ + 3) (a₂ - 3)), φ l ≤
-      N * ENNReal.ofReal (K * η ^ 2 * a₁ * (1 + Real.log (a₂ / a₁))) := by
-    refine cells (inter_subset_left) (fun l hl ↦ mem_Ici.2 (by linarith [hl.2.1, ha₁]))
-      (fun j ↦ if j ∈ Finset.Icc J₀ J₁ then
-        ENNReal.ofReal (K * η ^ 2 * a₁ * (1 / ((j : ℝ) + 1 / 2))) else 0) _ ?_ ?_
-    · intro l hl
-      have hmem : ⌊l⌋₊ ∈ Finset.Icc J₀ J₁ := by
-        rw [Finset.mem_Icc]
-        exact ⟨Nat.floor_le_floor hl.2.1, Nat.floor_le_floor hl.2.2⟩
-      simp only [hmem, ↓reduceIte]
-      show φ l ≤ _
-      rw [hφ']
-      refine ENNReal.ofReal_le_ofReal ((P2 l hl.1 hl.2).trans ?_)
-      have hl0 : 0 < l := by linarith [hl.2.1]
-      have hfl : (⌊l⌋₊ : ℝ) ≤ l := Nat.floor_le hl0.le
-      have : a₁ / (l + 1 / 2) ≤ a₁ * (1 / ((⌊l⌋₊ : ℝ) + 1 / 2)) := by
-        rw [mul_one_div]
-        exact div_le_div_of_nonneg_left ha₁.le (by positivity) (by linarith)
-      calc K * η ^ 2 * (a₁ / (l + 1 / 2)) ≤ K * η ^ 2 * (a₁ * (1 / ((⌊l⌋₊ : ℝ) + 1 / 2))) :=
-            mul_le_mul_of_nonneg_left this (by positivity)
-        _ = _ := by ring
-    · intro J
-      refine (T2ii.sumH_finset J (Finset.Icc J₀ J₁) (fun j ↦ K * η ^ 2 * a₁ * (1 / ((j : ℝ) + 1 / 2)))
-        (fun j ↦ by positivity)).trans (ENNReal.ofReal_le_ofReal ?_)
-      rw [← Finset.mul_sum]
-      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-      refine (T2ii.sum_Icc_inv_half hJ01).trans ?_
-      have hA : 1 / ((J₀ : ℝ) + 1 / 2) ≤ 1 := by
-        rw [div_le_one (by positivity)]; linarith
-      have hB' : Real.log (((J₁ : ℝ) + 1 / 2) / ((J₀ : ℝ) + 1 / 2)) ≤ Real.log (a₂ / a₁) := by
-        refine Real.log_le_log (by positivity) ?_
-        rw [div_le_div_iff₀ (by positivity) ha₁]
-        have : (0 : ℝ) ≤ J₀ := Nat.cast_nonneg _
-        nlinarith
-      linarith
-  -- region 3
-  have T3 : ∑' l : ↑(Λ ∩ Ioi (a₂ - 3)), φ l ≤ N * ENNReal.ofReal (8 * K * a₁) := by
-    refine cells (inter_subset_left) (fun l hl ↦ mem_Ici.2 (by linarith [hl.2.out, h16, ha₁]))
-      (fun j ↦ if J₁ ≤ j then
-        ENNReal.ofReal (4 * K * a₁ * a₂ * (1 / ((j : ℝ) + 1 / 2) ^ 2)) else 0) _ ?_ ?_
-    · intro l hl
-      have hmem : J₁ ≤ ⌊l⌋₊ := Nat.floor_le_floor hl.2.out.le
-      simp only [hmem, ↓reduceIte]
-      show φ l ≤ _
-      rw [hφ']
-      refine ENNReal.ofReal_le_ofReal ((P1 l).trans ?_)
-      have hl0 : 0 < l := by linarith [hl.2.out]
-      have hfl : (⌊l⌋₊ : ℝ) ≤ l := Nat.floor_le hl0.le
-      have hq : 0 < (⌊l⌋₊ : ℝ) + 1 / 2 := by positivity
-      have h1 := env_le_sq ha₁ (by linarith : a₁ ≤ a₂) (by linarith : 0 < l + 1 / 2)
-      have h2 : a₁ * a₂ / (l + 1 / 2) ^ 2 ≤ a₁ * a₂ * (1 / ((⌊l⌋₊ : ℝ) + 1 / 2) ^ 2) := by
-        rw [mul_one_div]
-        exact div_le_div_of_nonneg_left (by positivity) (by positivity)
-          (pow_le_pow_left₀ hq.le (by linarith) 2)
-      calc 4 * K * env a₁ a₂ (l + 1 / 2) ≤ 4 * K * (a₁ * a₂ * (1 / ((⌊l⌋₊ : ℝ) + 1 / 2) ^ 2)) :=
-            mul_le_mul_of_nonneg_left (h1.trans h2) (by positivity)
-        _ = _ := by ring
-    · intro J
-      refine (T2ii.sumH_tail J J₁ (fun j ↦ 4 * K * a₁ * a₂ * (1 / ((j : ℝ) + 1 / 2) ^ 2))
-        (fun j ↦ by positivity) (8 * K * a₁) (fun M ↦ ?_))
-      rw [← Finset.mul_sum]
-      have h1 := T2ii.sum_Ico_inv_sq hJ₁1' M
-      have h3 : 4 * K * a₁ * a₂ * (1 / (J₁ : ℝ)) ≤ 8 * K * a₁ := by
-        rw [mul_one_div, div_le_iff₀ (by linarith)]
-        have : 0 ≤ K * a₁ := by positivity
-        nlinarith
-      exact (mul_le_mul_of_nonneg_left h1 (by positivity)).trans h3
-  -- assembling
-  have hcover : Λ ⊆ ((Λ ∩ Iic 0 ∪ Λ ∩ Ioo 0 (2 * a₁ + 3)) ∪ Λ ∩ Icc (2 * a₁ + 3) (a₂ - 3)) ∪
-      Λ ∩ Ioi (a₂ - 3) := by
-    intro l hl
-    by_cases h1 : l ≤ 0
-    · exact Or.inl (Or.inl (Or.inl ⟨hl, h1⟩))
-    · by_cases h2 : l < 2 * a₁ + 3
-      · exact Or.inl (Or.inl (Or.inr ⟨hl, not_le.1 h1, h2⟩))
-      · by_cases h3 : l ≤ a₂ - 3
-        · exact Or.inl (Or.inr ⟨hl, not_lt.1 h2, h3⟩)
-        · exact Or.inr ⟨hl, not_le.1 h3⟩
-  have hsplit : sampleSum Λ (testFn a₁ a₂) ≤
-      ∑' l : ↑(Λ ∩ Iic 0), φ l + ∑' l : ↑(Λ ∩ Ioo 0 (2 * a₁ + 3)), φ l +
-      ∑' l : ↑(Λ ∩ Icc (2 * a₁ + 3) (a₂ - 3)), φ l + ∑' l : ↑(Λ ∩ Ioi (a₂ - 3)), φ l := by
-    unfold sampleSum
-    refine (tsum_mono_subtype φ hcover).trans ?_
-    refine (tsum_union_le φ _ _).trans (add_le_add ?_ le_rfl)
-    refine (tsum_union_le φ _ _).trans (add_le_add ?_ le_rfl)
-    exact tsum_union_le φ _ _
+  have T0 := sampleSum_region0 h0 h8 h₂
+  have T1 := sampleSum_region1 h8 h16 hK0 cells P1
+  have T2 := sampleSum_region2 h8 h16 hK0 cells P2
+  have T3 := sampleSum_region3 h8 h16 hK0 cells P1
+  have hsplit := sampleSum_split_le (LambdaPsi ψ) (testFn a₁ a₂) (2 * a₁ + 3) (a₂ - 3)
   have hL : 1 ≤ Real.log (a₂ / a₁) := by
     rw [Real.le_log_iff_exp_le (by positivity), le_div_iff₀ ha₁]
     have := Real.exp_one_lt_d9
     nlinarith
-  have hnum : (N : ℝ) * ((J₀ + 1 : ℕ) * (4 * K)) + (N : ℝ) * (K * η ^ 2 * a₁ * (1 + Real.log (a₂ / a₁))) +
-      (N : ℝ) * (8 * K * a₁) ≤ 20 * N * C₁ ^ 2 * a₁ * (1 + η ^ 2 * Real.log (a₂ / a₁)) := by
-    have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg _
-    have e1 : ((J₀ + 1 : ℕ) : ℝ) * (4 * K) ≤ 12 * K * a₁ := by
-      push_cast
-      have : (J₀ : ℝ) + 1 ≤ 3 * a₁ := by linarith
-      nlinarith
-    have hη2 : 0 ≤ η ^ 2 := sq_nonneg η
-    have hLη : K * η ^ 2 * a₁ * (1 + Real.log (a₂ / a₁)) ≤ 2 * K * a₁ * (η ^ 2 * Real.log (a₂ / a₁)) := by
-      have : 0 ≤ K * a₁ * η ^ 2 := by positivity
-      nlinarith
-    have : ((J₀ + 1 : ℕ) : ℝ) * (4 * K) + K * η ^ 2 * a₁ * (1 + Real.log (a₂ / a₁)) + 8 * K * a₁ ≤
-        20 * K * a₁ * (1 + η ^ 2 * Real.log (a₂ / a₁)) := by
-      have : 0 ≤ K * a₁ * (η ^ 2 * Real.log (a₂ / a₁)) := by positivity
-      nlinarith
-    calc _ = (N : ℝ) * (((J₀ + 1 : ℕ) : ℝ) * (4 * K) + K * η ^ 2 * a₁ * (1 + Real.log (a₂ / a₁)) +
-          8 * K * a₁) := by ring
-      _ ≤ (N : ℝ) * (20 * K * a₁ * (1 + η ^ 2 * Real.log (a₂ / a₁))) :=
-          mul_le_mul_of_nonneg_left this hN0
-      _ = _ := by rw [hK]; ring
-  calc sampleSum Λ (testFn a₁ a₂) ≤ _ := hsplit
-    _ ≤ 0 + N * ENNReal.ofReal ((J₀ + 1 : ℕ) * (4 * K)) +
+  have hnum := sampleSum_numeric (N := N) (η := η) (J₀ := ⌊2 * a₁ + 3⌋₊) h8 hK0 hL
+    (Nat.floor_le (by linarith))
+  calc sampleSum (LambdaPsi ψ) (testFn a₁ a₂) ≤ _ := hsplit
+    _ ≤ 0 + N * ENNReal.ofReal ((⌊2 * a₁ + 3⌋₊ + 1 : ℕ) * (4 * K)) +
         N * ENNReal.ofReal (K * η ^ 2 * a₁ * (1 + Real.log (a₂ / a₁))) +
         N * ENNReal.ofReal (8 * K * a₁) := by
-          rw [T0]; gcongr
-    _ = ENNReal.ofReal ((N : ℝ) * ((J₀ + 1 : ℕ) * (4 * K)) +
+          rw [← T0]; gcongr
+    _ = ENNReal.ofReal ((N : ℝ) * ((⌊2 * a₁ + 3⌋₊ + 1 : ℕ) * (4 * K)) +
           (N : ℝ) * (K * η ^ 2 * a₁ * (1 + Real.log (a₂ / a₁))) + (N : ℝ) * (8 * K * a₁)) := by
         have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg _
         rw [zero_add, ENNReal.ofReal_add (by positivity) (by positivity),
@@ -1184,13 +1214,12 @@ theorem theorem2_ii {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi ψ)
   have hA' : (0 : ℝ) < A := by exact_mod_cast hA
   have hAc : 0 < (A : ℝ) * c := mul_pos hA' hc
   have hlog4 : 0 ≤ Real.log 4 := Real.log_nonneg (by norm_num)
-  set s : ℝ := max 1 (3 * C / ((A : ℝ) * c)) with hs
+  set s : ℝ := max 1 (3 * C / ((A : ℝ) * c))
   have hs1 : 1 ≤ s := le_max_left _ _
   have hsC : 3 * C ≤ (A : ℝ) * c * s := by
     have h3 : 3 * C / ((A : ℝ) * c) ≤ s := le_max_right _ _
     rw [div_le_iff₀ hAc] at h3
     linarith
-  have hD : 0 < 3 * C * (1 + Real.log 4) := by positivity
   set η : ℝ := Real.sqrt ((A : ℝ) * c / (3 * C * (1 + Real.log 4))) with hη
   have hηpos : 0 < η := Real.sqrt_pos.2 (by positivity)
   have hη2 : η ^ 2 * (3 * C * (1 + Real.log 4)) = (A : ℝ) * c := by
@@ -1201,7 +1230,7 @@ theorem theorem2_ii {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi ψ)
   have hf := memPW_testFn h₁ h₂
   have hsamp := (hS _ hf).1
   have hm := hmass a₁ a₂ h8 h16
-  have hsm := hsum a₁ a₂ η h8 h16 hηpos.le hwin
+  have hsm := hsum a₁ a₂ η h8 h16 hwin
   set L := Real.log (a₂ / (4 * a₁)) with hLdef
   have hL1 : 1 ≤ L := hs1.trans hL
   have ha₁ : 0 < a₁ := by linarith

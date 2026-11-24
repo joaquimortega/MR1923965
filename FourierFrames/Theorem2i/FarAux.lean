@@ -59,10 +59,10 @@ theorem delta_bound {r θ x y u : ℝ} (hr : 0 < r) (hθ0 : 0 < θ) (hθ1 : θ �
     rw [hb]; nlinarith
   have hxr : |x - r| ≤ u :=
     abs_le.2 (abs_le_of_sq_le_sq' (by nlinarith [sq_nonneg y]) hu)
-  have hxr' := abs_le.1 hxr
   have hc : r * Real.cos θ = r - e := by rw [he]; ring
   rw [hc]
-  have hΔ : (x - (r - e)) ^ 2 + (y + b) ^ 2 - u ^ 2 = 2 * e * (x - r) + e ^ 2 + 2 * y * b + b ^ 2 := by
+  have hΔ : (x - (r - e)) ^ 2 + (y + b) ^ 2 - u ^ 2 =
+      2 * e * (x - r) + e ^ 2 + 2 * y * b + b ^ 2 := by
     linear_combination hu2
   rw [hΔ]
   have t1 : |2 * e * (x - r)| ≤ r * θ * θ * u := by
@@ -70,7 +70,6 @@ theorem delta_bound {r θ x y u : ℝ} (hr : 0 < r) (hθ0 : 0 < θ) (hθ1 : θ �
     nlinarith
   have t2 : e ^ 2 ≤ 1 / 4 * (r * θ) ^ 2 := by
     have h1 : e ^ 2 ≤ (r * θ * θ / 2) ^ 2 := by gcongr
-    have h2 : (r * θ * θ / 2) ^ 2 = (r * θ) ^ 2 * θ ^ 2 / 4 := by ring
     have h3 : (r * θ) ^ 2 * θ ^ 2 ≤ (r * θ) ^ 2 := by
       have : θ ^ 2 ≤ 1 := by nlinarith
       nlinarith [sq_nonneg (r * θ)]
@@ -83,7 +82,8 @@ theorem delta_bound {r θ x y u : ℝ} (hr : 0 < r) (hθ0 : 0 < θ) (hθ1 : θ �
 
 theorem zPt_re_im (n : ℕ) :
     (zPt ψ t C n).re = rCentre ψ t n * Real.cos (cAngle ψ t C * cellLen t n / rCentre ψ t n) ∧
-    (zPt ψ t C n).im = -(rCentre ψ t n * Real.sin (cAngle ψ t C * cellLen t n / rCentre ψ t n)) := by
+    (zPt ψ t C n).im =
+      -(rCentre ψ t n * Real.sin (cAngle ψ t C * cellLen t n / rCentre ψ t n)) := by
   have e : -(Complex.I * (((cAngle ψ t C * cellLen t n / rCentre ψ t n : ℝ)) : ℂ)) =
       ((-(cAngle ψ t C * cellLen t n / rCentre ψ t n) : ℝ) : ℂ) * Complex.I := by
     push_cast; ring
@@ -103,24 +103,22 @@ theorem log_norm_one_sub_div_of_ne {z w : ℂ} (hw : w ≠ 0) (hwz : ‖w - z‖
   have e : 1 - z / w = (w - z) / w := by field_simp
   rw [e, norm_div, Real.log_div hwz (norm_ne_zero_iff.2 hw)]
 
-/-- The point-mass term `B_n` for far cells. -/
-theorem B_far (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) {ρ₁ : ℝ} (hρ₁ : 0 ≤ ρ₁) {z : ℂ}
-    (hz : 0 ≤ z.im) (hfar : (8 + 2 * ρ₁) * cellLen t n ≤ ‖z - (rCentre ψ t n : ℂ)‖)
+/-- The distance `Q = ‖z_n - z‖` of `z` to the cell point is positive and `|Q² - ‖z - r_n‖²|`
+is controlled by `d_n`, `ρ₁` and `Im z`. -/
+private theorem B_far_Q (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) {ρ₁ : ℝ}
+    {z : ℂ} (hz : 0 ≤ z.im) (hu0 : 0 < ‖z - (rCentre ψ t n : ℂ)‖)
     (hur : ‖z - (rCentre ψ t n : ℂ)‖ ≤ (ρ₁ + 1) * rCentre ψ t n) :
-    |Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖ - Real.log ‖1 - z / zPt ψ t C n‖| ≤
-      (3 + ρ₁) * (cellLen t n ^ 2 / ‖z - (rCentre ψ t n : ℂ)‖ ^ 2) +
-        2 * (cellLen t n * z.im / ‖z - (rCentre ψ t n : ℂ)‖ ^ 2) := by
-  set r := rCentre ψ t n with hr
-  set d := cellLen t n with hd
-  set c := cAngle ψ t C with hc
-  set u := ‖z - (r : ℂ)‖ with hu
+    0 < ‖zPt ψ t C n - z‖ ∧
+      |‖zPt ψ t C n - z‖ ^ 2 - ‖z - (rCentre ψ t n : ℂ)‖ ^ 2| ≤
+        (3 + ρ₁) * cellLen t n ^ 2 + 2 * (cellLen t n * z.im) := by
+  set r := rCentre ψ t n
+  set d := cellLen t n
+  set c := cAngle ψ t C
+  set u := ‖z - (r : ℂ)‖
   have hr0 : 0 < r := rCentre_pos ψ t n
   have hd0 : 0 < d := cellLen_pos h hn
   have hc0 : 0 < c := h.cAngle_pos
   have hc1 : c < 1 := c_lt_one h
-  have hu0 : 0 < u := by
-    have : 0 < (8 + 2 * ρ₁) * d := by positivity
-    linarith
   set θ := c * d / r with hθ
   have hθ0 : 0 < θ := by positivity
   have hθ1 : θ ≤ 1 := by
@@ -137,7 +135,6 @@ theorem B_far (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) {ρ₁ : ℝ} (hρ
   rw [hrθ] at hδ
   have hs : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ0 (by
     have := Real.pi_gt_three; linarith)
-  -- Q
   set Q := ‖zPt ψ t C n - z‖ with hQ
   have hQ2 : Q ^ 2 = (z.re - r * Real.cos θ) ^ 2 + (z.im + r * Real.sin θ) ^ 2 := by
     rw [hQ, Complex.sq_norm, Complex.normSq_apply]
@@ -149,7 +146,7 @@ theorem B_far (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) {ρ₁ : ℝ} (hρ
     have := congrArg Complex.im h0
     simp only [Complex.sub_im, him, Complex.zero_im] at this
     nlinarith [mul_pos hr0 hs]
-  -- bounds on Δ
+  refine ⟨hQ0, ?_⟩
   set Δ := Q ^ 2 - u ^ 2 with hΔ
   have hΔ1 : |Δ| ≤ c * d * θ * u + 5 / 4 * (c * d) ^ 2 + 2 * z.im * (c * d) := by
     rw [hΔ, hQ2]
@@ -172,12 +169,32 @@ theorem B_far (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) {ρ₁ : ℝ} (hρ
     have : c * d ≤ d := by nlinarith
     have := mul_le_mul_of_nonneg_left this hz
     linarith
-  have hΔ2 : |Δ| ≤ (3 + ρ₁) * d ^ 2 + 2 * (d * z.im) := by linarith [sq_nonneg d]
+  linarith [sq_nonneg d]
+
+/-- The point-mass term `B_n` for far cells. -/
+theorem B_far (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) {ρ₁ : ℝ} (hρ₁ : 0 ≤ ρ₁) {z : ℂ}
+    (hz : 0 ≤ z.im) (hfar : (8 + 2 * ρ₁) * cellLen t n ≤ ‖z - (rCentre ψ t n : ℂ)‖)
+    (hur : ‖z - (rCentre ψ t n : ℂ)‖ ≤ (ρ₁ + 1) * rCentre ψ t n) :
+    |Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖ - Real.log ‖1 - z / zPt ψ t C n‖| ≤
+      (3 + ρ₁) * (cellLen t n ^ 2 / ‖z - (rCentre ψ t n : ℂ)‖ ^ 2) +
+        2 * (cellLen t n * z.im / ‖z - (rCentre ψ t n : ℂ)‖ ^ 2) := by
+  have hu0 : 0 < ‖z - (rCentre ψ t n : ℂ)‖ := by
+    have : 0 < (8 + 2 * ρ₁) * cellLen t n := by
+      have := cellLen_pos h hn
+      positivity
+    linarith
+  obtain ⟨hQ0, hΔ2⟩ := B_far_Q h hn hz hu0 hur
+  set r := rCentre ψ t n
+  set d := cellLen t n
+  set u := ‖z - (r : ℂ)‖
+  have hr0 : 0 < r := rCentre_pos ψ t n
+  have hd0 : 0 < d := cellLen_pos h hn
+  set Q := ‖zPt ψ t C n - z‖
+  set Δ := Q ^ 2 - u ^ 2 with hΔ
   -- |v| ≤ 1/2
   have hyu : z.im ≤ u := by
     have := Complex.abs_im_le_norm (z - (r : ℂ))
     simpa [abs_of_nonneg hz] using this
-  have hdu : (8 + 2 * ρ₁) * d ≤ u := hfar
   have hΔ3 : |Δ| ≤ 5 / 16 * u ^ 2 := by
     have h1 : (3 + ρ₁) * d ≤ u / 2 := by linarith
     have h2 : (3 + ρ₁) * d * d ≤ u / 2 * d := mul_le_mul_of_nonneg_right h1 hd0.le
@@ -229,21 +246,18 @@ theorem abs_cellTerm_far_aux (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z 
   have hC := h.one_le
   set ρ₁ : ℝ := 2 * (1 + C) with hρ₁
   have hρ₁4 : 4 ≤ ρ₁ := by rw [hρ₁]; linarith
-  set r := rCentre ψ t n with hr
+  set r := rCentre ψ t n
   set d := cellLen t n with hd
   set u := ‖z - (r : ℂ)‖ with hu
   have hr0 : 0 < r := rCentre_pos ψ t n
   have hd0 : 0 < d := cellLen_pos h hn1
   have ha : 0 < t (n - 1) := t_pos h (by omega)
-  have hlt := h.mono (show n - 1 < n by omega)
   have hu0 : 0 < u := by
     have : 0 < (8 + 2 * ρ₁) * d := by positivity
     linarith
   have h8 : 8 * d ≤ u := by nlinarith
   obtain ⟨har, hrb⟩ := h.rCentre_mem hn1
   have hta : t n ≤ (1 + C) * t (n - 1) := h.t_le hn
-  have hs_norm : ∀ s : ℝ, 0 ≤ s → ‖(s : ℂ)‖ = s := fun s hs => by
-    rw [Complex.norm_real, Real.norm_of_nonneg hs]
   have hsz : ∀ s ∈ Icc (t (n - 1)) (t n), u / 2 ≤ ‖(s : ℂ) - z‖ := by
     intro s hs
     have h1 : ‖(r : ℂ) - z‖ - ‖(s : ℂ) - (r : ℂ)‖ ≤ ‖(s : ℂ) - z‖ := by
@@ -261,11 +275,6 @@ theorem abs_cellTerm_far_aux (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z 
     have := hsz s hs
     rw [hsz', sub_self, norm_zero] at this
     linarith
-  have hz0 : z ≠ 0 := by
-    intro h0
-    rw [h0, norm_zero] at hz2
-    linarith
-  have hzpos : 0 < ‖z‖ := norm_pos_iff.2 hz0
   have hcz := cellTerm_eq h hn hszne
   set M' : ℝ := 4 * ρ₁ * (1 + C) * r ^ 2 / u ^ 2 with hM'
   have hA := A_bound h hn (z := z) (M' := M') (fun s hs => by
@@ -307,7 +316,8 @@ theorem abs_cellTerm_far_aux (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z 
     nlinarith
   have hB := B_far h hn1 (ρ₁ := ρ₁) (by linarith) hz hfar hur
   rw [hcz]
-  calc |_| ≤ |∫ s in cell t n, (Real.log ‖1 - z / (s : ℂ)‖ - Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖) *
+  calc |_| ≤ |∫ s in cell t n,
+        (Real.log ‖1 - z / (s : ℂ)‖ - Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖) *
         deriv ψ s| + |Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖ - Real.log ‖1 - z / zPt ψ t C n‖| :=
         abs_add_le _ _
     _ ≤ 2 * ρ₁ * (1 + C) ^ 3 * (d ^ 2 / u ^ 2) + ((3 + ρ₁) * (d ^ 2 / u ^ 2) +

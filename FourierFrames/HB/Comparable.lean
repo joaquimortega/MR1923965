@@ -89,12 +89,13 @@ theorem lintegral_real_le_of_isH2 {G : ℂ → ℂ} (hd : DifferentiableOn ℂ G
     (hC : ∀ y : ℝ, 0 < y → ∫⁻ x : ℝ, ‖G ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2 ≤ C) :
     ∫⁻ t : ℝ, ‖G (t : ℂ)‖ₑ ^ 2 ≤ C := by
   set Fn : ℕ → ℝ → ℝ≥0∞ := fun n t ↦
-    ‖G ((t : ℂ) + (((1 : ℝ) / (n + 1) : ℝ) : ℂ) * I)‖ₑ ^ 2 with hFn
+    ‖G ((t : ℂ) + (((1 : ℝ) / (n + 1) : ℝ) : ℂ) * I)‖ₑ ^ 2
   have hpos : ∀ n : ℕ, (0 : ℝ) < 1 / (n + 1) := fun n ↦ by positivity
   have hmeas : ∀ n, Measurable (Fn n) := fun n ↦ measurable_line_sq hd (hpos n)
   have hlim : ∀ t : ℝ, Tendsto (fun n ↦ Fn n t) atTop (𝓝 (‖G (t : ℂ)‖ₑ ^ 2)) := by
     intro t
-    have h1 : Tendsto (fun n : ℕ ↦ (t : ℂ) + (((1 : ℝ) / (n + 1) : ℝ) : ℂ) * I) atTop (𝓝 (t : ℂ)) := by
+    have h1 : Tendsto (fun n : ℕ ↦ (t : ℂ) + (((1 : ℝ) / (n + 1) : ℝ) : ℂ) * I) atTop
+        (𝓝 (t : ℂ)) := by
       have : Tendsto (fun n : ℕ ↦ (((1 : ℝ) / (n + 1) : ℝ) : ℂ)) atTop (𝓝 0) := by
         have h0 := tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
         exact (Complex.continuous_ofReal.tendsto' (0 : ℝ) 0 (by simp)).comp h0
@@ -125,6 +126,58 @@ theorem real_sq_le_of_enorm {a : ℂ} {r : ℝ} (hr : 0 ≤ r) {C : ℝ≥0}
     ENNReal.ofReal_le_ofReal_iff (by positivity)] at h
   exact h
 
+/-- Pointwise and strip bounds for `g` with `g / E` in the upper half-plane `H²`, when `E` is
+bounded by `C e^{π Im z}` and non-vanishing. -/
+private theorem hgen_aux {E : ℂ → ℂ} {C : ℝ} (hE0 : ∀ w : ℂ, 0 < w.im → E w ≠ 0)
+    (hEb : ∀ w : ℂ, 0 < w.im → ‖E w‖ ≤ C * Real.exp (Real.pi * w.im))
+    (g : ℂ → ℂ) (C' : ℝ≥0)
+    (hd : DifferentiableOn ℂ (fun z ↦ g z / E z) {z : ℂ | 0 < z.im})
+    (hbd : ∀ y : ℝ, 0 < y →
+      ∫⁻ x : ℝ, ‖g ((x : ℂ) + (y : ℂ) * I) / E ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2 ≤ C') :
+    (∀ w : ℂ, 1 ≤ w.im →
+      ‖g w‖ ^ 2 ≤ (4 / Real.pi * C' * C ^ 2) * Real.exp (2 * Real.pi * w.im)) ∧
+    (∀ s : ℝ, 0 < s → s < 2 → ∫⁻ x : ℝ, ‖g ((x : ℂ) + (s : ℂ) * I)‖ₑ ^ 2 ≤
+      ENNReal.ofReal (C ^ 2 * Real.exp (4 * Real.pi)) * C') := by
+  have hpt : ∀ w : ℂ, 0 < w.im → ‖g w‖ₑ ^ 2 ≤
+      ENNReal.ofReal ((C * Real.exp (Real.pi * w.im)) ^ 2) * ‖g w / E w‖ₑ ^ 2 :=
+    fun w hw ↦ enorm_sq_le_mul (hE0 w hw) (hEb w hw)
+  refine ⟨fun w hw ↦ ?_, fun s hs0 hs2 ↦ ?_⟩
+  · have hwpos : 0 < w.im := by linarith
+    have hG := IsH2Upper.enorm_sq_le hd (C := C') hbd hwpos
+    have hG' : ‖g w / E w‖ ^ 2 ≤ 4 / (Real.pi * w.im) * C' :=
+      real_sq_le_of_enorm (by positivity) hG
+    have hf' : ‖g w‖ ^ 2 ≤ (C * Real.exp (Real.pi * w.im)) ^ 2 * ‖g w / E w‖ ^ 2 := by
+      have := hpt w hwpos
+      rw [enorm_sq_eq_ofReal, enorm_sq_eq_ofReal, ← ENNReal.ofReal_mul (by positivity),
+        ENNReal.ofReal_le_ofReal_iff (by positivity)] at this
+      exact this
+    have h4 : 4 / (Real.pi * w.im) * C' ≤ 4 / Real.pi * C' := by
+      have : Real.pi ≤ Real.pi * w.im := by nlinarith [Real.pi_pos]
+      exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_left (by norm_num) Real.pi_pos this)
+        C'.coe_nonneg
+    calc ‖g w‖ ^ 2 ≤ (C * Real.exp (Real.pi * w.im)) ^ 2 * ‖g w / E w‖ ^ 2 := hf'
+      _ ≤ (C * Real.exp (Real.pi * w.im)) ^ 2 * (4 / Real.pi * C') := by
+        gcongr; exact hG'.trans h4
+      _ = (4 / Real.pi * C' * C ^ 2) * Real.exp (2 * Real.pi * w.im) := by
+        rw [mul_pow, ← Real.exp_nat_mul]
+        have : ((2 : ℕ) : ℝ) * (Real.pi * w.im) = 2 * Real.pi * w.im := by push_cast; ring
+        rw [this]; ring
+  · calc ∫⁻ x : ℝ, ‖g ((x : ℂ) + (s : ℂ) * I)‖ₑ ^ 2
+        ≤ ∫⁻ x : ℝ, ENNReal.ofReal (C ^ 2 * Real.exp (4 * Real.pi)) *
+            ‖g ((x : ℂ) + (s : ℂ) * I) / E ((x : ℂ) + (s : ℂ) * I)‖ₑ ^ 2 := by
+          refine lintegral_mono fun x ↦ (hpt _ (by simpa using hs0)).trans ?_
+          gcongr
+          simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
+            Complex.I_re, Complex.I_im, mul_zero, mul_one, zero_add, add_zero]
+          rw [mul_pow, ← Real.exp_nat_mul]
+          have : ((2 : ℕ) : ℝ) * (Real.pi * s) ≤ 4 * Real.pi := by
+            push_cast; nlinarith [Real.pi_pos]
+          exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr this) (sq_nonneg C)
+      _ = ENNReal.ofReal (C ^ 2 * Real.exp (4 * Real.pi)) *
+            ∫⁻ x : ℝ, ‖g ((x : ℂ) + (s : ℂ) * I) / E ((x : ℂ) + (s : ℂ) * I)‖ₑ ^ 2 := by
+          rw [lintegral_const_mul']; exact ENNReal.ofReal_ne_top
+      _ ≤ _ := by gcongr; exact hbd s hs0
+
 /-- Quadratic growth bound for `f ∈ H(E)` when `E` is comparable to `e^{π Im z}`. -/
 theorem norm_sq_le_of_memHE {E f : ℂ → ℂ} (hE : IsHB E) {c C : ℝ} (hc : 0 < c)
     (hcomp : ∀ z : ℂ, 0 ≤ z.im →
@@ -139,57 +192,8 @@ theorem norm_sq_le_of_memHE {E f : ℂ → ℂ} (hE : IsHB E) {c C : ℝ} (hc : 
   have hE0 : ∀ w : ℂ, 0 < w.im → E w ≠ 0 := hE.2.1
   have hEb : ∀ w : ℂ, 0 < w.im → ‖E w‖ ≤ C * Real.exp (Real.pi * w.im) :=
     fun w hw ↦ (hcomp w hw.le).2
-  have hgen : ∀ (g : ℂ → ℂ) (C' : ℝ≥0),
-      DifferentiableOn ℂ (fun z ↦ g z / E z) {z : ℂ | 0 < z.im} →
-      (∀ y : ℝ, 0 < y → ∫⁻ x : ℝ, ‖g ((x : ℂ) + (y : ℂ) * I) / E ((x : ℂ) + (y : ℂ) * I)‖ₑ ^ 2 ≤ C') →
-      (∀ w : ℂ, 1 ≤ w.im → ‖g w‖ ^ 2 ≤ (4 / Real.pi * C' * C ^ 2) * Real.exp (2 * Real.pi * w.im)) ∧
-      (∀ s : ℝ, 0 < s → s < 2 → ∫⁻ x : ℝ, ‖g ((x : ℂ) + (s : ℂ) * I)‖ₑ ^ 2 ≤
-        ENNReal.ofReal (C ^ 2 * Real.exp (4 * Real.pi)) * C') := by
-    intro g C' hd hbd
-    have hpt : ∀ w : ℂ, 0 < w.im → ‖g w‖ₑ ^ 2 ≤
-        ENNReal.ofReal ((C * Real.exp (Real.pi * w.im)) ^ 2) * ‖g w / E w‖ₑ ^ 2 :=
-      fun w hw ↦ enorm_sq_le_mul (hE0 w hw) (hEb w hw)
-    refine ⟨fun w hw ↦ ?_, fun s hs0 hs2 ↦ ?_⟩
-    · have hwpos : 0 < w.im := by linarith
-      have hG := IsH2Upper.enorm_sq_le hd (C := C') hbd hwpos
-      have hG' : ‖g w / E w‖ ^ 2 ≤ 4 / (Real.pi * w.im) * C' :=
-        real_sq_le_of_enorm (by positivity) hG
-      have hf' : ‖g w‖ ^ 2 ≤ (C * Real.exp (Real.pi * w.im)) ^ 2 * ‖g w / E w‖ ^ 2 := by
-        have := hpt w hwpos
-        rw [enorm_sq_eq_ofReal, enorm_sq_eq_ofReal, ← ENNReal.ofReal_mul (by positivity),
-          ENNReal.ofReal_le_ofReal_iff (by positivity)] at this
-        exact this
-      have h4 : 4 / (Real.pi * w.im) * C' ≤ 4 / Real.pi * C' := by
-        have : Real.pi ≤ Real.pi * w.im := by nlinarith [Real.pi_pos]
-        exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_left (by norm_num) Real.pi_pos this)
-          C'.coe_nonneg
-      calc ‖g w‖ ^ 2 ≤ (C * Real.exp (Real.pi * w.im)) ^ 2 * ‖g w / E w‖ ^ 2 := hf'
-        _ ≤ (C * Real.exp (Real.pi * w.im)) ^ 2 * (4 / Real.pi * C') := by
-          gcongr; exact hG'.trans h4
-        _ = (4 / Real.pi * C' * C ^ 2) * Real.exp (2 * Real.pi * w.im) := by
-          rw [mul_pow, ← Real.exp_nat_mul]
-          have : ((2 : ℕ) : ℝ) * (Real.pi * w.im) = 2 * Real.pi * w.im := by push_cast; ring
-          rw [this]; ring
-    · calc ∫⁻ x : ℝ, ‖g ((x : ℂ) + (s : ℂ) * I)‖ₑ ^ 2
-          ≤ ∫⁻ x : ℝ, ENNReal.ofReal (C ^ 2 * Real.exp (4 * Real.pi)) *
-              ‖g ((x : ℂ) + (s : ℂ) * I) / E ((x : ℂ) + (s : ℂ) * I)‖ₑ ^ 2 := by
-            refine lintegral_mono fun x ↦ (hpt _ (by simpa using hs0)).trans ?_
-            gcongr
-            simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
-              Complex.I_re, Complex.I_im, mul_zero, mul_one, zero_add, add_zero]
-            rw [mul_pow, ← Real.exp_nat_mul]
-            have : ((2 : ℕ) : ℝ) * (Real.pi * s) ≤ 4 * Real.pi := by
-              push_cast; nlinarith [Real.pi_pos]
-            exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr this) (sq_nonneg C)
-        _ = ENNReal.ofReal (C ^ 2 * Real.exp (4 * Real.pi)) *
-              ∫⁻ x : ℝ, ‖g ((x : ℂ) + (s : ℂ) * I) / E ((x : ℂ) + (s : ℂ) * I)‖ₑ ^ 2 := by
-            rw [lintegral_const_mul']; exact ENNReal.ofReal_ne_top
-        _ ≤ _ := by gcongr; exact hbd s hs0
-  have hf1 := hgen f C₁ hd1 h1
-  have hf2 := hgen (fstar f) C₂ hd2 h2
-  have hπ := Real.pi_pos
-  have hC₁ : (0 : ℝ) ≤ C₁ := C₁.coe_nonneg
-  have hC₂ : (0 : ℝ) ≤ C₂ := C₂.coe_nonneg
+  have hf1 := hgen_aux hE0 hEb f C₁ hd1 h1
+  have hf2 := hgen_aux hE0 hEb (fstar f) C₂ hd2 h2
   have he4 : 1 ≤ Real.exp (4 * Real.pi) := Real.one_le_exp (by positivity)
   set K : ℝ := 4 / Real.pi * ((C₁ : ℝ) + C₂) * C ^ 2 * (1 + Real.exp (4 * Real.pi)) with hK
   have hKnn : 0 ≤ K := by positivity
@@ -219,13 +223,15 @@ theorem norm_sq_le_of_memHE {E f : ℂ → ℂ} (hE : IsHB E) {c C : ℝ} (hc : 
         gcongr; exact hbase C₂ (by linarith)
   -- the strip `|Im z| < 1`
   push Not at hz1 hz2
-  set K₀ : ℝ≥0∞ := ENNReal.ofReal (C ^ 2 * Real.exp (4 * Real.pi)) * ((C₁ + C₂ : ℝ≥0) : ℝ≥0∞) with hK₀
+  set K₀ : ℝ≥0∞ :=
+    ENNReal.ofReal (C ^ 2 * Real.exp (4 * Real.pi)) * ((C₁ + C₂ : ℝ≥0) : ℝ≥0∞) with hK₀
   have hae : ∀ᵐ s : ℝ, s ≠ 0 := by rw [ae_iff]; simp
   have hlines : ∀ᵐ s : ℝ, s ∈ Ioo (z.im - 1) (z.im + 1) →
       ∫⁻ x : ℝ, ‖f ((x : ℂ) + (s : ℂ) * I)‖ₑ ^ 2 ≤ K₀ := by
     filter_upwards [hae] with s hs0 hsI
     have hs2 : |s| < 2 := by
-      rw [abs_lt]; constructor <;> linarith [hsI.1, hsI.2, abs_lt.mp (show |z.im| < 1 from abs_lt.mpr ⟨by linarith, by linarith⟩)]
+      have hzi : |z.im| < 1 := abs_lt.mpr ⟨by linarith, by linarith⟩
+      rw [abs_lt]; constructor <;> linarith [hsI.1, hsI.2, abs_lt.mp hzi]
     rcases lt_or_gt_of_ne hs0 with hneg | hpos
     · have hb := hf2.2 (-s) (by linarith) (by linarith [abs_lt.mp hs2])
       refine le_trans (le_of_eq ?_) (hb.trans ?_)
@@ -241,14 +247,14 @@ theorem norm_sq_le_of_memHE {E f : ℂ → ℂ} (hE : IsHB E) {c C : ℝ} (hc : 
       refine hb.trans ?_
       rw [hK₀]; exact mul_le_mul_right (ENNReal.coe_le_coe.mpr le_self_add) _
   have hmain := enorm_sq_le_of_lines (G := f) (c := z) (r := 1) one_pos hfd.differentiableOn hlines
-  have hreal : ‖f z‖ ^ 2 ≤ 2 / (Real.pi * 1) * (C ^ 2 * Real.exp (4 * Real.pi)) * ((C₁ + C₂ : ℝ≥0) : ℝ) := by
+  have hreal : ‖f z‖ ^ 2 ≤
+      2 / (Real.pi * 1) * (C ^ 2 * Real.exp (4 * Real.pi)) * ((C₁ + C₂ : ℝ≥0) : ℝ) := by
     apply real_sq_le_of_enorm (by positivity) (C := C₁ + C₂)
     rw [ENNReal.ofReal_mul (by positivity), mul_assoc]
     rwa [hK₀] at hmain
   have hle : 2 / (Real.pi * 1) * (C ^ 2 * Real.exp (4 * Real.pi)) * ((C₁ + C₂ : ℝ≥0) : ℝ) ≤ K := by
     push_cast
     rw [hK]
-    have h0 : 0 ≤ ((C₁ : ℝ) + C₂) * C ^ 2 := by positivity
     have : 2 / (Real.pi * 1) = 2 / Real.pi := by rw [mul_one]
     rw [this]
     have e1 : 2 / Real.pi * (C ^ 2 * Real.exp (4 * Real.pi)) * ((C₁ : ℝ) + C₂) =
@@ -257,7 +263,8 @@ theorem norm_sq_le_of_memHE {E f : ℂ → ℂ} (hE : IsHB E) {c C : ℝ} (hc : 
         4 / Real.pi * (((C₁ : ℝ) + C₂) * C ^ 2) * (1 + Real.exp (4 * Real.pi)) := by ring
     rw [e1, e2]
     have h2 : 0 ≤ 4 / Real.pi * (((C₁ : ℝ) + C₂) * C ^ 2) := by positivity
-    have h3 : 2 / Real.pi * (((C₁ : ℝ) + C₂) * C ^ 2) ≤ 4 / Real.pi * (((C₁ : ℝ) + C₂) * C ^ 2) := by
+    have h3 : 2 / Real.pi * (((C₁ : ℝ) + C₂) * C ^ 2) ≤
+        4 / Real.pi * (((C₁ : ℝ) + C₂) * C ^ 2) := by
       gcongr; norm_num
     nlinarith [Real.exp_pos (4 * Real.pi)]
   calc ‖f z‖ ^ 2 ≤ K := hreal.trans hle
@@ -278,14 +285,11 @@ theorem memHE_of_memPW (hPW : PaleyWienerThm) {E : ℂ → ℂ} (hE : IsHB E) {c
     {f : ℂ → ℂ} (hf : MemPW f) :
     MemHE E f ∧ heNormSq E f ≤ ENNReal.ofReal (c ^ 2)⁻¹ * pwNormSq f ∧
       ENNReal.ofReal (C ^ 2)⁻¹ * pwNormSq f ≤ heNormSq E f := by
-  have hlow : ∀ z : ℂ, 0 ≤ z.im → c * Real.exp (Real.pi * z.im) ≤ ‖E z‖ := fun z hz ↦ (hcomp z hz).1
+  have hlow : ∀ z : ℂ, 0 ≤ z.im → c * Real.exp (Real.pi * z.im) ≤ ‖E z‖ :=
+    fun z hz ↦ (hcomp z hz).1
   have hmem : MemHE E f :=
     ⟨hf.1, isH2Upper_div_of_memPW hPW hE.1 hc hlow hf,
       isH2Upper_div_of_memPW hPW hE.1 hc hlow hf.fstar⟩
-  have hC : 0 < C := by
-    have := hcomp 0 (by simp)
-    simp only [Complex.zero_im, mul_zero, Real.exp_zero, mul_one] at this
-    linarith [this.1, this.2]
   have hreal : ∀ t : ℝ, c ≤ ‖E (t : ℂ)‖ ∧ ‖E (t : ℂ)‖ ≤ C := by
     intro t
     have := hcomp (t : ℂ) (by simp)
@@ -309,11 +313,6 @@ theorem memPW_of_memHE {E : ℂ → ℂ} (hE : IsHB E) {c C : ℝ} (hc : 0 < c)
       c * Real.exp (Real.pi * z.im) ≤ ‖E z‖ ∧ ‖E z‖ ≤ C * Real.exp (Real.pi * z.im))
     {f : ℂ → ℂ} (hf : MemHE E f) :
     MemPW f ∧ pwNormSq f ≤ ENNReal.ofReal (C ^ 2) * heNormSq E f := by
-  have hlow : ∀ z : ℂ, 0 ≤ z.im → c * Real.exp (Real.pi * z.im) ≤ ‖E z‖ := fun z hz ↦ (hcomp z hz).1
-  have hC : 0 < C := by
-    have := hcomp 0 (by simp)
-    simp only [Complex.zero_im, mul_zero, Real.exp_zero, mul_one] at this
-    linarith [this.1, this.2]
   have hreal : ∀ t : ℝ, c ≤ ‖E (t : ℂ)‖ ∧ ‖E (t : ℂ)‖ ≤ C := by
     intro t
     have := hcomp (t : ℂ) (by simp)
@@ -333,7 +332,8 @@ theorem memPW_of_memHE {E : ℂ → ℂ} (hE : IsHB E) {c C : ℝ} (hc : 0 < c)
   have hfin : pwNormSq f < ⊤ :=
     lt_of_le_of_lt hnorm (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
       (lt_of_le_of_lt hF ENNReal.coe_lt_top))
-  refine ⟨⟨hfd, ?_, memLp_two_of_lintegral_lt_top (hfd.continuous.comp Complex.continuous_ofReal) hfin⟩, hnorm⟩
+  refine ⟨⟨hfd, ?_, memLp_two_of_lintegral_lt_top
+    (hfd.continuous.comp Complex.continuous_ofReal) hfin⟩, hnorm⟩
   intro ε hε
   refine ⟨Real.sqrt K, fun z ↦ ?_⟩
   have h2 := hK z

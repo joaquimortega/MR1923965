@@ -20,21 +20,19 @@ theorem Grid.abs_sub_center_le_node (g : Grid Γ) {k : ℤ} {x : ℝ}
   rcases lt_trichotomy j k with hj | rfl | hj
   · have he := g.strictMono.monotone (show j ≤ k-1 by omega)
     have hp := g.strictMono.monotone (show k-1 ≤ k by omega)
-    obtain ⟨hl, hr⟩ := hx
+    obtain ⟨hl, _⟩ := hx
     apply abs_le.mpr
     constructor
-    · have h : g.point k-x ≤ x-g.point j := by linarith
-      linarith [le_abs_self (x-g.point j)]
+    · linarith [le_abs_self (x-g.point j)]
     · have h : x-g.point k ≤ x-g.point j := by linarith
       exact h.trans (le_abs_self _)
   · exact le_rfl
   · have he := g.strictMono.monotone (show k+1 ≤ j by omega)
     have hn := g.strictMono.monotone (show k ≤ k+1 by omega)
-    obtain ⟨hl, hr⟩ := hx
+    obtain ⟨_, hr⟩ := hx
     apply abs_le.mpr
     constructor
-    · have h : g.point k-x ≤ -(x-g.point j) := by linarith
-      linarith [neg_le_abs (x-g.point j)]
+    · linarith [neg_le_abs (x-g.point j)]
     · have h : x-g.point k ≤ -(x-g.point j) := by linarith
       exact h.trans (neg_le_abs _)
 
@@ -69,7 +67,8 @@ theorem Grid.integrableOn_log_infDist_cell (g : Grid Γ) (k : ℤ) :
   let b := (g.point k+g.point (k+1))/2
   have hi : IntervalIntegrable (fun x : ℝ ↦ Real.log (x-g.point k)) volume a b := by
     simpa only [sub_add_cancel] using
-      (intervalIntegral.intervalIntegrable_log' (a := a-g.point k) (b := b-g.point k)).comp_sub_right
+      (intervalIntegral.intervalIntegrable_log' (a := a-g.point k) (b :=
+          b-g.point k)).comp_sub_right
         (g.point k)
   have hab : a ≤ b := by
     have := (g.cell_length_bounds k).1
@@ -130,7 +129,8 @@ theorem Grid.meanOsc_log_infDist_le_of_far (g : Grid Γ) {a b : ℝ} (hab : a < 
   have hbound : ∀ x ∈ Icc a b,
       |Real.log (Metric.infDist x Γ)-Real.log d| ≤ Real.log 2 := by
     intro x hx
-    have hdist : dist x a ≤ b-a := by rw [Real.dist_eq, abs_of_nonneg (by linarith [hx.1])]; linarith [hx.2]
+    have hdist : dist x a ≤ b-a := by
+        rw [Real.dist_eq, abs_of_nonneg (by linarith [hx.1])]; linarith [hx.2]
     have h₁ := Metric.infDist_le_infDist_add_dist (x := x) (y := a) (s := Γ)
     have h₂ := Metric.infDist_le_infDist_add_dist (x := a) (y := x) (s := Γ)
     rw [dist_comm a x] at h₂

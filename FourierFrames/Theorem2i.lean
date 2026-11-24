@@ -46,7 +46,8 @@ theorem RegData.of_isLogRegularPartitionWithDensity {ψ : ℝ → ℝ} (hψ : Is
     h2.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) d2.le)⟩
 
 /-- The provable version of Theorem 2 (i), with the extra local regularity `DensBound`
-(`RegData` is produced from the hypotheses of `theorem2_i` by `RegData.of_isLogRegularPartition`). -/
+(`RegData` is produced from the hypotheses of `theorem2_i` by
+`RegData.of_isLogRegularPartition`). -/
 theorem theorem2_i_of_regular (hPW : PaleyWienerThm) (hE : TheoremE) (hDS : DSPerturbation)
     {ψ : ℝ → ℝ} {t : ℕ → ℝ} {C M K : ℝ} (h : RegData ψ t C M) (hK : DensBound ψ t K) :
     IsSampling (LambdaPsi ψ) := by
@@ -70,8 +71,6 @@ theorem RegData.densBound_of_antitoneOn (h : RegData ψ t C M)
   obtain ⟨X, hX⟩ := hmono
   have hcont : Continuous (deriv ψ) := h.adm.1.continuous_deriv le_rfl
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.1 (h.tendsto_t.eventually_ge_atTop X)
-  have hT0 : 0 ≤ t (N + 1) := by
-    have := h.mono.monotone (Nat.zero_le (N + 1)); rwa [h.t0] at this
   obtain ⟨B0, hB0⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := t (N + 1))).exists_bound_of_continuousOn
     hcont.continuousOn
   have hB0' : ∀ s ∈ Icc (0 : ℝ) (t (N + 1)), deriv ψ s ≤ max B0 0 :=
@@ -98,7 +97,6 @@ theorem RegData.densBound_of_antitoneOn (h : RegData ψ t C M)
     simp only [Nat.add_sub_cancel] at hs
     have hm1 : 1 ≤ m := by omega
     have hXm : X ≤ t (m - 1) := hN _ (by omega)
-    have hdm : 0 < cellLen t m := sub_pos.2 (h.mono (by omega))
     -- ψ' s ≤ ψ' (t m)
     have h1 : deriv ψ s ≤ deriv ψ (t m) :=
       hX (show X ≤ t m from hXm.trans (h.mono.monotone (by omega))) (show X ≤ s from
@@ -112,7 +110,7 @@ theorem RegData.densBound_of_antitoneOn (h : RegData ψ t C M)
       have hI : IntegrableOn (deriv ψ) (cell t m) :=
         (hcont.continuousOn.integrableOn_Icc (a := t (m - 1)) (b := t m)).mono_set
           Ioc_subset_Icc_self
-      have : ∫ u in cell t m, deriv ψ (t m) ≤ ∫ u in cell t m, deriv ψ u :=
+      have : ∫ _ in cell t m, deriv ψ (t m) ≤ ∫ u in cell t m, deriv ψ u :=
         setIntegral_mono_on (integrableOn_const (by simp [cell])) hI measurableSet_Ioc h2
       rw [hc, setIntegral_const] at this
       have hpos : 0 ≤ t m - t (m - 1) := (sub_pos.2 (h.mono (show m - 1 < m by omega))).le

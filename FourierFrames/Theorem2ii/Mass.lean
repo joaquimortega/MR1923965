@@ -119,8 +119,9 @@ lemma integral_dev_weight_ge {a₁ : ℝ} (ha₁ : 0 < a₁) (m n : ℕ) :
   simp only [Nat.cast_zero, add_zero] at hsum
   rw [← hsum]
   have hx₀ : 0 < (m : ℝ) + 3 / 2 := by positivity
-  have hanti : AntitoneOn (fun s : ℝ ↦ 1 / s) (Set.Icc ((m : ℝ) + 3 / 2) ((m : ℝ) + 3 / 2 + n)) := by
-    intro s hs t ht hst
+  have hanti : AntitoneOn (fun s : ℝ ↦ 1 / s)
+      (Set.Icc ((m : ℝ) + 3 / 2) ((m : ℝ) + 3 / 2 + n)) := by
+    intro s hs t _ hst
     have : 0 < s := lt_of_lt_of_le hx₀ hs.1
     exact one_div_le_one_div_of_le this hst
   have hint := hanti.integral_le_sum

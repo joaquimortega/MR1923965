@@ -342,7 +342,7 @@ theorem exists_grid {Γ : Set ℝ} (hΓ : IsSeparated Γ)
     (hcis : IsCompleteInterpolating Γ) : Nonempty (Grid Γ) := by
   obtain ⟨d⟩ := exists_generatingData hΓ hcis
   obtain ⟨γ, hm, hr⟩ := d.exists_enum
-  obtain ⟨R, hR, hdense⟩ := sampling_relatively_dense hΓ
+  obtain ⟨R, _, hdense⟩ := sampling_relatively_dense hΓ
     (isSampling_of_isCompleteInterpolating paleyWiener_holds hΓ hcis)
   obtain ⟨δ, hδ, hsep⟩ := hΓ
   have hg : ∀ k, γ k ∈ Γ := fun k ↦ hr ▸ mem_range_self k

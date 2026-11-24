@@ -50,15 +50,15 @@ theorem pw_complete (hPW : PaleyWienerThm) {f : ℕ → ℂ → ℂ} (hf : ∀ n
     rw [Metric.uniformCauchySeqOn_iff]
     intro ε hε
     obtain ⟨ρ₀, hρ₀⟩ := hK.isBounded.exists_norm_le
-    set ρ : ℝ := max ρ₀ 0 with hρdef
+    set ρ : ℝ := max ρ₀ 0
     have hρ : ∀ z ∈ K, ‖z‖ ≤ ρ := fun z hz ↦ (hρ₀ z hz).trans (le_max_left _ _)
-    have hρ0 : 0 ≤ ρ := le_max_right _ _
     have hδ : 0 < ε ^ 2 * Real.exp (-(2 * Real.pi * ρ)) := by positivity
     obtain ⟨N, hN⟩ := hc (ENNReal.ofReal (ε ^ 2 * Real.exp (-(2 * Real.pi * ρ))))
       (by simpa using hδ)
     refine ⟨N, fun m hm n hn z hz ↦ ?_⟩
     have h1 := hN m hm n hn
-    have h2 : (pwNormSq (fun z ↦ f m z - f n z)).toReal < ε ^ 2 * Real.exp (-(2 * Real.pi * ρ)) := by
+    have h2 : (pwNormSq (fun z ↦ f m z - f n z)).toReal < ε ^ 2 * Real.exp (-(2 * Real.pi * ρ)) :=
+        by
       have := ENNReal.toReal_strict_mono ENNReal.ofReal_ne_top h1
       rwa [ENNReal.toReal_ofReal hδ.le] at this
     have h3 : |z.im| ≤ ρ := (Complex.abs_im_le_norm z).trans (hρ z hz)
@@ -101,7 +101,8 @@ theorem pw_complete (hPW : PaleyWienerThm) {f : ℕ → ℂ → ℂ} (hf : ∀ n
       (fun k z ↦ norm_le_of_pwNormSq_le hPW (hF k) hεt (hM k) z)
       (hgd.sub (hf n).1)
       (fun z ↦ ((hg z).comp (tendsto_add_atTop_nat N)).sub_const _) hεt hM
-    exact ⟨hmem, hle.trans (liminf_le_of_frequently_le' (Filter.Eventually.of_forall hM).frequently)⟩
+    exact ⟨hmem, hle.trans
+        (liminf_le_of_frequently_le' (Filter.Eventually.of_forall hM).frequently)⟩
   have hgmem : MemPW g := by
     obtain ⟨N, hN⟩ := hmain 1 one_ne_zero ENNReal.one_ne_top
     have := (hf N).add (hN N le_rfl).1
@@ -126,7 +127,7 @@ theorem pw_normal_family (hPW : PaleyWienerThm) {f : ℕ → ℂ → ℂ} (hf : 
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ g : ℂ → ℂ, MemPW g ∧
       TendstoLocallyUniformly (fun n ↦ f (φ n)) g atTop ∧
       pwNormSq g ≤ liminf (fun n ↦ pwNormSq (f n)) atTop := by
-  set ℓ : ℝ≥0∞ := liminf (fun n ↦ pwNormSq (f n)) atTop with hℓ
+  set ℓ : ℝ≥0∞ := liminf (fun n ↦ pwNormSq (f n)) atTop
   have hℓM : ℓ ≤ ENNReal.ofReal M :=
     liminf_le_of_frequently_le' (Filter.Eventually.of_forall hM).frequently
   have hℓt : ℓ ≠ ⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hℓM
@@ -134,12 +135,15 @@ theorem pw_normal_family (hPW : PaleyWienerThm) {f : ℕ → ℂ → ℂ} (hf : 
   have hfreq : ∀ k : ℕ, ∃ᶠ n in atTop, pwNormSq (f n) < ℓ + ENNReal.ofReal (1 / ((k : ℝ) + 1)) := by
     intro k
     refine Filter.frequently_lt_of_liminf_lt (by isBoundedDefault) ?_
-    exact ENNReal.lt_add_right hℓt (by simp; positivity)
+    exact ENNReal.lt_add_right hℓt (by
+        simp only [one_div, ne_eq, ENNReal.ofReal_eq_zero, inv_nonpos, not_le]; positivity)
   obtain ⟨ψ, hψ, hψk⟩ := Filter.extraction_forall_of_frequently hfreq
   -- Montel for the subsequence
-  have hbd : ∀ n z, ‖f (ψ n) z‖ ≤ Real.sqrt (ENNReal.ofReal M).toReal * Real.exp (Real.pi * |z.im|) :=
+  have hbd : ∀ n z,
+      ‖f (ψ n) z‖ ≤ Real.sqrt (ENNReal.ofReal M).toReal * Real.exp (Real.pi * |z.im|) :=
     fun n z ↦ norm_le_of_pwNormSq_le hPW (hf (ψ n)) ENNReal.ofReal_ne_top (hM (ψ n)) z
-  have hc : Continuous fun z : ℂ ↦ Real.sqrt (ENNReal.ofReal M).toReal * Real.exp (Real.pi * |z.im|) := by
+  have hc : Continuous fun z : ℂ ↦
+      Real.sqrt (ENNReal.ofReal M).toReal * Real.exp (Real.pi * |z.im|) := by
     fun_prop
   obtain ⟨𝒰, h𝒰⟩ := Ultrafilter.exists_le (atTop : Filter ℕ)
   obtain ⟨H, hHd, -, hT⟩ := OCS.exists_tendstoLocallyUniformlyOn_of_ultrafilter 𝒰 isOpen_univ

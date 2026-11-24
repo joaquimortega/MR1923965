@@ -73,8 +73,6 @@ theorem Grid.exists_cell_cover (g : Grid Γ) {a b : ℝ} (hab : a < b) :
   · by_cases h : m+1 ≤ n
     · have hmono := g.edge_mono_sub_lower h
       push_cast at hmono
-      have he' : g.lower*((n : ℝ)-(m : ℝ)-1) ≤ g.edge n-g.edge (m+1) := by
-        nlinarith
       rw [← sub_le_iff_le_add, le_div_iff₀ g.lower_pos]
       push_cast
       nlinarith [hm.2, hn.1]
@@ -133,7 +131,8 @@ theorem Grid.integral_abs_log_infDist_span_le (g : Grid Γ) (m : ℤ) (N : ℕ) 
   have hi : ∀ i : ℕ, IntervalIntegrable (fun x ↦ |Real.log (Metric.infDist x Γ)|)
       volume (g.edge (m+(i : ℤ))) (g.edge (m+((i+1 : ℕ) : ℤ))) := by
     intro i
-    exact ((g.locallyIntegrable_log_infDist.integrableOn_isCompact isCompact_uIcc).intervalIntegrable).abs
+    exact ((g.locallyIntegrable_log_infDist.integrableOn_isCompact
+        isCompact_uIcc).intervalIntegrable).abs
   have heq := intervalIntegral.sum_integral_adjacent_intervals (n := N) (fun i _ ↦ hi i)
   simp only [Nat.cast_zero, add_zero] at heq
   rw [← heq]
@@ -145,7 +144,8 @@ theorem Grid.integral_abs_log_infDist_span_le (g : Grid Γ) (m : ℤ) (N : ℕ) 
       simpa only [Nat.cast_add, Nat.cast_one, Int.natCast_add, Int.natCast_one, add_assoc] using h
     _ = _ := by simp
 
-/-- The mean absolute logarithmic distance is uniformly bounded on intervals above the grid scale. -/
+/-- The mean absolute logarithmic distance is uniformly bounded on intervals above the grid
+scale. -/
 theorem Grid.exists_large_interval_log_infDist_bound (g : Grid Γ) :
     ∃ K : ℝ, ∀ a b : ℝ, a < b → g.lower/8 ≤ b-a →
       (b-a)⁻¹ * (∫ x in a..b, |Real.log (Metric.infDist x Γ)|) ≤ K := by
@@ -159,7 +159,6 @@ theorem Grid.exists_large_interval_log_infDist_bound (g : Grid Γ) :
   have hN : (N : ℤ) = n-m+1 := Int.toNat_of_nonneg (by omega)
   have hEnd : m+(N : ℤ) = n+1 := by omega
   have hNr : (N : ℝ) = ((n-m+1 : ℤ) : ℝ) := by exact_mod_cast hN
-  have hcount' : (N : ℝ) ≤ (b-a)/g.lower+2 := by rw [hNr]; exact hcount
   have htwo : (2 : ℝ) ≤ 16*(b-a)/g.lower :=
     (le_div_iff₀ g.lower_pos).mpr (by linarith)
   have hNbound : (N : ℝ) ≤ 17*(b-a)/g.lower := by

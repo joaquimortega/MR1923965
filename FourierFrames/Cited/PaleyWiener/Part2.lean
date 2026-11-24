@@ -41,7 +41,7 @@ theorem eq_integral_of_spectrum {f : ℂ → ℂ} (hd : Differentiable ℂ f)
     (hL2 : MemLp (fun x : ℝ ↦ f x) 2) {ρ : ℝ} (hρ : 0 < ρ)
     (hsp : ∀ᵐ w : ℝ, ρ < |w| → specOf hL2 w = 0) (x : ℝ) :
     f x = ∫ w in (-ρ)..ρ, specOf hL2 w * Complex.exp (2 * Real.pi * I * w * x) := by
-  set Φ := specOf hL2 with hΦdef
+  set Φ := specOf hL2
   set Φ₀ := (Icc (-ρ) ρ).indicator Φ with hΦ₀def
   have hΦ : MemLp Φ 2 := memLp_specOf hL2
   have hΦ₀2 : MemLp Φ₀ 2 := hΦ.indicator measurableSet_Icc.nullMeasurableSet
@@ -140,9 +140,8 @@ theorem pw_spectrum {f : ℂ → ℂ} (hd : Differentiable ℂ f) (he : IsExpTyp
 theorem pw_representation_real {f : ℂ → ℂ} (hd : Differentiable ℂ f) (he : IsExpTypeLE Real.pi f)
     (hL2 : MemLp (fun x : ℝ ↦ f x) 2) :
     ∃ g : ℝ → ℂ, L2pi g ∧ ∀ x : ℝ, f x = ft g x := by
-  set Φ := specOf hL2 with hΦdef
+  set Φ := specOf hL2
   have h2π : (2 * Real.pi : ℝ) ≠ 0 := by positivity
-  have h2πc : (2 * Real.pi : ℂ) ≠ 0 := by exact_mod_cast h2π
   refine ⟨fun t ↦ Φ (t / (2 * Real.pi)) / (2 * Real.pi), ?_, fun x ↦ ?_⟩
   · have hsm : StronglyMeasurable (fun t : ℝ ↦ Φ (t / (2 * Real.pi))) :=
       (stronglyMeasurable_specOf hL2).comp_measurable (measurable_id.div_const _)

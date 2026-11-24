@@ -62,7 +62,7 @@ theorem GeneratingData.cardinal_synthesis_cauchy {Γ : Set ℝ} (d : GeneratingD
   classical
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
-  intro k hk
+  intro k _
   have hne : z - (k : ℂ) ≠ 0 := by
     intro h
     have hh := congrArg Complex.im (sub_eq_zero.mp h)
@@ -92,7 +92,7 @@ theorem GeneratingData.weighted_cauchy_bound {Γ : Set ℝ} (d : GeneratingData 
   have ha : (∑ k ∈ s, ‖a k‖^2) =
       ∑ k ∈ s, ‖deriv d.G (k : ℂ)‖^2 * ‖b k‖^2 := by
     apply Finset.sum_congr rfl
-    intro k hk
+    intro k _
     dsimp [a]
     rw [norm_mul, mul_pow, mul_comm]
   rw [ha] at hn
@@ -159,7 +159,6 @@ theorem cross_test_of_positive_matrix [DecidableEq ι] (s t : Finset ι) (v : ι
   have hvt : ∀ k ∈ t, 0 < v k := fun k hk ↦ hv k (Finset.mem_union_right s hk)
   have hV : 0 < invWeightSum s v := by
     exact Finset.sum_pos (fun k hk ↦ inv_pos.mpr (hvs k hk)) hs
-  have hW : 0 ≤ weightSum t v := Finset.sum_nonneg (fun j hj ↦ (hvt j hj).le)
   have hterm (j : ι) (hj : j ∈ t) :
       κ * invWeightSum s v ≤ ∑ k ∈ s, T j k / v k := by
     rw [invWeightSum, Finset.mul_sum]
@@ -197,7 +196,7 @@ theorem cross_test_of_complex_matrix [DecidableEq ι] (s t : Finset ι) (v : ι 
     simp only [← Complex.ofReal_inv, Complex.re_sum, Complex.mul_re, Complex.ofReal_re,
       Complex.ofReal_im, zero_mul, sub_zero, div_eq_mul_inv]
     apply Finset.sum_congr rfl
-    intro k hk
+    intro k _
     ring
   rw [he]
   exact (sq_abs _).symm.trans_le
@@ -256,7 +255,6 @@ theorem Grid.block_cauchy_re_lower {Γ : Set ℝ} (g : Grid Γ)
   rw [hident]
   apply le_trans _ he
   have hu0 := g.upper_pos
-  have hn0 : 0 < (N : ℝ) := by linarith
   have hd : 0 < (3*g.upper*(N : ℝ))^2+ε^2 := by positivity
   have hg : 0 < 10*g.upper^2 := by positivity
   rw [div_div, div_le_div_iff₀ (mul_pos hg (by linarith)) hd]
@@ -323,7 +321,8 @@ theorem GeneratingData.cauchy_cross_bound_negative {Γ : Set ℝ} (d : Generatin
   refine cross_test_of_weighted_operator s t
     (fun k ↦ ‖deriv d.G (k : ℂ)‖^2)
     (fun j k ↦ -((j : ℂ) + (ε : ℂ) * I - (k : ℂ))⁻¹) hs
-    (fun k _ ↦ sq_pos_of_pos (norm_pos_iff.mpr (d.simple k.2))) hκ (by simpa only [Complex.neg_re] using hT) ?_
+    (fun k _ ↦ sq_pos_of_pos (norm_pos_iff.mpr (d.simple k.2))) hκ (by
+        simpa only [Complex.neg_re] using hT) ?_
   intro b
   simpa only [mul_neg, Finset.sum_neg_distrib, norm_neg, div_eq_mul_inv] using hbound s t b
 
@@ -369,7 +368,7 @@ theorem GeneratingData.discrete_A2 {Γ : Set ℝ} (d : GeneratingData Γ)
         invWeightSum (g.block a N) (fun k ↦ ‖deriv d.G (k : ℂ)‖^2) ≤ A * (N : ℝ)^2 := by
   classical
   obtain ⟨C₁, hC₁, hcross₁⟩ := d.cauchy_cross_bound hΓ hε hc hshift
-  obtain ⟨C₂, hC₂, hcross₂⟩ := d.cauchy_cross_bound_negative hΓ hε hc hshift
+  obtain ⟨C₂, _, hcross₂⟩ := d.cauchy_cross_bound_negative hΓ hε hc hshift
   let D := max C₁ C₂
   let b := g.lower / (10 * g.upper^2)
   have hD : 0 < D := hC₁.trans_le (le_max_left _ _)
@@ -425,7 +424,7 @@ theorem CardinalData.discrete_A2 {Γ : Set ℝ} (d : CardinalData Γ)
     ∃ A : ℝ, 0 < A ∧ ∀ (a : ℤ) (N : ℕ), 0 < N →
       weightSum (g.block a N) (fun k ↦ ‖deriv d.G (k : ℂ)‖^2) *
         invWeightSum (g.block a N) (fun k ↦ ‖deriv d.G (k : ℂ)‖^2) ≤ A * (N : ℝ)^2 := by
-  obtain ⟨ε, c, C, hε, hεl, hc, hC, hbd⟩ := generating_cell_bounds g d
+  obtain ⟨ε, c, C, hε, hεl, hc, _, hbd⟩ := generating_cell_bounds g d
   apply d.toGeneratingData.discrete_A2 g hΓ hε (by linarith [g.lower_le_upper]) hc
   intro j
   obtain ⟨k, hk⟩ := g.range_eq.symm.subset j.2

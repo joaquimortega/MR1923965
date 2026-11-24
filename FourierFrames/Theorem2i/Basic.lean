@@ -79,7 +79,8 @@ structure RegData (ψ : ℝ → ℝ) (t : ℕ → ℝ) (C M : ℝ) : Prop where
         ENNReal.ofReal ((t n - t (n - 1)) ^ 2 / ((x - t n) ^ 2 + (t n - t (n - 1)) ^ 2)) ≤
       ENNReal.ofReal M
 
-/-- The local density bound `ψ' ≤ K / d_n` on `[t_{n-1}, t_n]` (NOT a hypothesis of `theorem2_i`). -/
+/-- The local density bound `ψ' ≤ K / d_n` on `[t_{n-1}, t_n]` (NOT a hypothesis of
+`theorem2_i`). -/
 def DensBound (ψ : ℝ → ℝ) (t : ℕ → ℝ) (K : ℝ) : Prop :=
   ∀ n : ℕ, 1 ≤ n → ∀ s ∈ Icc (t (n - 1)) (t n), deriv ψ s ≤ K / cellLen t n
 
@@ -214,12 +215,14 @@ theorem RegData.A_integral_pos (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) {
 theorem RegData.A_log_gt (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) :
     Real.log (t (n - 1)) < ∫ s in cell t n, Real.log s * deriv ψ s := by
   have hpos := h.A_t_pos (n := n - 1) (by omega)
-  have hint : IntegrableOn (fun s => (Real.log s - Real.log (t (n - 1))) * deriv ψ s) (cell t n) := by
+  have hint : IntegrableOn (fun s => (Real.log s - Real.log (t (n - 1))) * deriv ψ s)
+      (cell t n) := by
     have : IntegrableOn (fun s => Real.log s * deriv ψ s - Real.log (t (n - 1)) * deriv ψ s)
         (cell t n) :=
       (h.A_integrableOn_log_mul n).sub ((h.A_integrableOn_deriv_cell n).const_mul _)
     refine this.congr_fun (fun s _ => by simp only; ring) measurableSet_Ioc
-  have := h.A_integral_pos (n := n) (by omega) (g := fun s => Real.log s - Real.log (t (n - 1))) hint
+  have := h.A_integral_pos (n := n) (by omega)
+    (g := fun s => Real.log s - Real.log (t (n - 1))) hint
     (fun s hs => by
       have := Real.log_le_log hpos hs.1.le
       linarith)
@@ -236,7 +239,6 @@ theorem RegData.A_log_gt (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) :
 
 theorem RegData.A_log_lt (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) :
     ∫ s in cell t n, Real.log s * deriv ψ s < Real.log (t n) := by
-  have hpos := h.A_t_pos hn
   have hint : IntegrableOn (fun s => (Real.log (t n) - Real.log s) * deriv ψ s) (cell t n) := by
     have : IntegrableOn (fun s => Real.log (t n) * deriv ψ s - Real.log s * deriv ψ s)
         (cell t n) :=
@@ -293,11 +295,11 @@ theorem RegData.tendsto_cellLen (h : RegData ψ t C M) : Tendsto (cellLen t) atT
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hm := (hN m (by omega)).1
   have hint := h.integral_cell (n := m + 1) (by omega)
-  have hle : ∫ s in cell t (m + 1), deriv ψ s ≤ ∫ s in cell t (m + 1), (max b 1)⁻¹ := by
+  have hle : ∫ s in cell t (m + 1), deriv ψ s ≤ ∫ _ in cell t (m + 1), (max b 1)⁻¹ := by
     refine setIntegral_mono_on (h.A_integrableOn_deriv_cell _) ?_ measurableSet_Ioc ?_
     · exact integrableOn_const (by simp [cell])
     · intro s hs
-      exact hT s (le_trans hm (by simp [cell] at hs; exact hs.1.le))
+      exact hT s (le_trans hm (by simp only [cell, Set.mem_Ioc] at hs; exact hs.1.le))
   rw [hint, setIntegral_const] at hle
   have hlen : cellLen t (m + 1) = (volume (cell t (m + 1))).toReal := by
     rw [A_cell_succ]; simp [cellLen, h.mono.monotone (Nat.le_succ m)]
@@ -315,7 +317,6 @@ theorem RegData.t_le (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) :
   have h2 := h.A_t_nonneg (m - 1)
   have hm : m + 1 - 1 = m := by omega
   simp only [hm, add_zero] at h1 ⊢
-  have h3 := h1.1
   have hC := h.one_le
   have h4 : t m - t (m - 1) ≤ t m := by linarith
   have h5 : C * (t m - t (m - 1)) ≤ C * t m := mul_le_mul_of_nonneg_left h4 (by linarith)
@@ -446,7 +447,8 @@ theorem RegData.im_zPt_le (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) :
   rw [A_zPt_im, neg_le_neg_iff]
   have := Real.mul_le_sin h0 (by linarith)
   have e := h.A_r_theta hn
-  calc 2 / Real.pi * (cAngle ψ t C * cellLen t n) = rCentre ψ t n * (2 / Real.pi * thetaA ψ t C n) := by
+  calc 2 / Real.pi * (cAngle ψ t C * cellLen t n)
+      = rCentre ψ t n * (2 / Real.pi * thetaA ψ t C n) := by
         rw [← e]; ring
     _ ≤ _ := mul_le_mul_of_nonneg_left this hr.le
 
@@ -486,7 +488,6 @@ theorem RegData.re_zPt_ge (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) :
   have hc : Real.sqrt 2 / 2 ≤ Real.cos (thetaA ψ t C n) := by
     rw [← Real.cos_pi_div_four]
     exact Real.cos_le_cos_of_nonneg_of_le_pi h0 (by linarith) h1
-  have h2 : (0 : ℝ) < Real.sqrt 2 := by positivity
   have h3 : 1 / Real.sqrt 2 = Real.sqrt 2 / 2 := by
     field_simp; rw [Real.sq_sqrt (by norm_num)]
   rw [div_eq_mul_one_div, h3]
@@ -566,7 +567,7 @@ theorem RegData.A_convFac_sub_le (h : RegData ψ t C M) {k : ℕ} (hk : 2 ≤ k)
   have hr0 := h.A_r_pos hk1
   have ht := h.t_le hk
   have hC := h.one_le
-  set r := rCentre ψ t k with hrdef
+  set r := rCentre ψ t k
   have hcont : ∀ g : ℝ → ℝ, ContinuousOn g (Icc (t (k - 1)) (t k)) →
       IntegrableOn (fun s => g s * deriv ψ s) (cell t k) := by
     intro g hg
@@ -597,7 +598,8 @@ theorem RegData.A_convFac_sub_le (h : RegData ψ t C M) {k : ℕ} (hk : 2 ≤ k)
   have hd : |r - s| ≤ cellLen t k := by
     rw [abs_le]; unfold cellLen; constructor <;> linarith [hr.1, hr.2]
   have : |1 / s - r⁻¹| = |r - s| / (s * r) := by
-    rw [show 1 / s - r⁻¹ = (r - s) / (s * r) by field_simp, abs_div, abs_of_pos (show 0 < s * r by positivity)]
+    rw [show 1 / s - r⁻¹ = (r - s) / (s * r) by field_simp, abs_div,
+      abs_of_pos (show 0 < s * r by positivity)]
   rw [this, div_le_div_iff₀ (by positivity) (by positivity)]
   have h2 : r / (1 + C) < s := lt_of_le_of_lt hlo hs1
   rw [div_lt_iff₀ (by linarith)] at h2
@@ -606,12 +608,14 @@ theorem RegData.A_convFac_sub_le (h : RegData ψ t C M) {k : ℕ} (hk : 2 ≤ k)
     _ ≤ (1 + C) * cellLen t k * (s * r) := by nlinarith [mul_nonneg hd0 hr0.le]
 
 theorem A_zPt_inv (ψ : ℝ → ℝ) (t : ℕ → ℝ) (C : ℝ) (n : ℕ) :
-    (zPt ψ t C n)⁻¹ = ((rCentre ψ t n : ℝ) : ℂ)⁻¹ * Complex.exp (Complex.I * (thetaA ψ t C n : ℝ)) := by
+    (zPt ψ t C n)⁻¹ =
+      ((rCentre ψ t n : ℝ) : ℂ)⁻¹ * Complex.exp (Complex.I * (thetaA ψ t C n : ℝ)) := by
   rw [zPt, mul_inv, ← Complex.exp_neg]
   simp [thetaA]
 
 theorem RegData.A_inv_sub_le (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) :
-    ‖((rCentre ψ t n : ℝ) : ℂ)⁻¹ - (zPt ψ t C n)⁻¹‖ ≤ cAngle ψ t C * cellLen t n / rCentre ψ t n ^ 2 := by
+    ‖((rCentre ψ t n : ℝ) : ℂ)⁻¹ - (zPt ψ t C n)⁻¹‖ ≤
+      cAngle ψ t C * cellLen t n / rCentre ψ t n ^ 2 := by
   have hr := h.A_r_pos hn
   have h0 := h.A_theta_nonneg hn
   have : ((rCentre ψ t n : ℝ) : ℂ)⁻¹ - (zPt ψ t C n)⁻¹ =
@@ -654,7 +658,8 @@ theorem RegData.summable_convFac_sub (h : RegData ψ t C M) :
     apply div_le_div_of_nonneg_right _ (by positivity)
     exact mul_le_mul_of_nonneg_right (by linarith) hd.le
   have e2 : (2 + C) * (cellLen t (n + 1) / rCentre ψ t (n + 1) ^ 2) =
-      (1 + C) * cellLen t (n + 1) / rCentre ψ t (n + 1) ^ 2 + 1 * cellLen t (n + 1) / rCentre ψ t (n + 1) ^ 2 := by
+      (1 + C) * cellLen t (n + 1) / rCentre ψ t (n + 1) ^ 2 +
+        1 * cellLen t (n + 1) / rCentre ψ t (n + 1) ^ 2 := by
     ring
   rw [e2]
   linarith
@@ -665,12 +670,12 @@ theorem RegData.convFun_zPt (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) :
   unfold convFun
   simp only [hex, ↓reduceDIte]
   have := Classical.choose_spec hex
-  have e := h.zPt_injOn (by simpa [Set.mem_Ici] using this.1) (by simpa [Set.mem_Ici] using hn) this.2
+  have e := h.zPt_injOn (by simpa [Set.mem_Ici] using this.1)
+    (by simpa [Set.mem_Ici] using hn) this.2
   rw [e]
 
 theorem RegData.isGenusOneData (h : RegData ψ t C M) :
     OCS.IsGenusOneData (zSet ψ t C) (convFun ψ t C) := by
-  have hz : ∀ n, 1 ≤ n → ‖zPt ψ t C n‖ = rCentre ψ t n := fun n hn => h.norm_zPt hn
   -- reindexing equivalence ℕ ≃ ↥(zSet)
   let e : ℕ → zSet ψ t C := fun n => ⟨zPt ψ t C (n + 1), n + 1, by omega, rfl⟩
   have he : Function.Bijective e := by
@@ -688,7 +693,8 @@ theorem RegData.isGenusOneData (h : RegData ψ t C M) :
     rw [h0, norm_zero] at this
     exact (h.A_r_pos hn).ne this
   · rw [← E.summable_iff]
-    have : (fun a : zSet ψ t C => ‖(a : ℂ)‖⁻¹ ^ 2) ∘ E = fun n : ℕ => (rCentre ψ t (n + 1))⁻¹ ^ 2 := by
+    have : (fun a : zSet ψ t C => ‖(a : ℂ)‖⁻¹ ^ 2) ∘ E =
+        fun n : ℕ => (rCentre ψ t (n + 1))⁻¹ ^ 2 := by
       funext n
       simp [E, e, h.norm_zPt (n := n + 1) (by omega)]
     rw [this]; exact h.summable_inv_sq

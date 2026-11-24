@@ -81,7 +81,8 @@ theorem integrable_exp_lin_sub_sq (b : ℝ) {η : ℝ} (hη : 0 < η) :
   exact ((integrable_exp_neg_mul_sq hη).comp_sub_right (b / (2 * η))).const_mul _
 
 theorem integral_exp_lin_sub_sq (b : ℝ) {η : ℝ} (hη : 0 < η) :
-    ∫ x : ℝ, Real.exp (b * x - η * x ^ 2) = Real.sqrt (Real.pi / η) * Real.exp (b ^ 2 / (4 * η)) := by
+    ∫ x : ℝ, Real.exp (b * x - η * x ^ 2) = Real.sqrt (Real.pi / η) * Real.exp (b ^ 2 / (4 * η)) :=
+        by
   simp_rw [exp_lin_sub_sq_eq b hη]
   rw [integral_const_mul, integral_sub_right_eq_self (fun x : ℝ ↦ Real.exp (-η * x ^ 2))
     (b / (2 * η))]
@@ -149,7 +150,8 @@ theorem norm_gaussH_le {f : ℂ → ℂ} {C a b : ℝ}
   have h2 : C * Real.exp (a * |x| + b * |s|) ≤ |C| * Real.exp (a * |x| + b * |s|) :=
     mul_le_mul_of_nonneg_right (le_abs_self C) (Real.exp_pos _).le
   calc ‖f (x + s * I)‖ * Real.exp (-η * (x ^ 2 - s ^ 2)) * Real.exp (ξ * s)
-      ≤ (|C| * Real.exp (a * |x| + b * |s|)) * Real.exp (-η * (x ^ 2 - s ^ 2)) * Real.exp (ξ * s) := by
+      ≤ (|C| * Real.exp (a * |x| + b * |s|)) * Real.exp (-η * (x ^ 2 - s ^ 2)) * Real.exp (ξ * s) :=
+          by
         gcongr
         exact h1.trans h2
     _ = _ := by
@@ -309,7 +311,8 @@ theorem memLp_mul_gauss {f : ℝ → ℂ} (hf : MemLp f 2) {η : ℝ} (hη : 0 <
   · exact MemLp.integrable_mul (p := 2) (q := 2) hf hg2
 
 theorem tendsto_eLpNorm_mul_gauss {f : ℝ → ℂ} (hf : MemLp f 2) :
-    Tendsto (fun n : ℕ ↦ eLpNorm (fun x : ℝ ↦ f x * ((Real.exp (-(1 / ((n : ℝ) + 1)) * x ^ 2) : ℝ) : ℂ)
+    Tendsto (fun n : ℕ ↦
+        eLpNorm (fun x : ℝ ↦ f x * ((Real.exp (-(1 / ((n : ℝ) + 1)) * x ^ 2) : ℝ) : ℂ)
       - f x) 2 volume) atTop (𝓝 0) := by
   set G : ℕ → ℝ → ℂ := fun n x ↦
     f x * ((Real.exp (-(1 / ((n : ℝ) + 1)) * x ^ 2) : ℝ) : ℂ) - f x with hG
@@ -348,7 +351,8 @@ theorem tendsto_eLpNorm_mul_gauss {f : ℝ → ℂ} (hf : MemLp f 2) :
       (F := fun n x ↦ ‖G n x‖ₑ ^ (2 : ℝ)) (f := fun _ ↦ 0)
       (fun x ↦ ‖f x‖ₑ ^ (2 : ℝ))
       (fun n ↦ ((hmeas n).eNorm.pow_const _))
-      (fun n ↦ Eventually.of_forall fun x ↦ ENNReal.rpow_le_rpow (eNorm_le_iff_norm_le.2 (hbound n x))
+      (fun n ↦ Eventually.of_forall fun x ↦
+          ENNReal.rpow_le_rpow (eNorm_le_iff_norm_le.2 (hbound n x))
         (by norm_num))
       hfin
       (Eventually.of_forall fun x ↦ by
@@ -379,7 +383,7 @@ theorem spectrum_vanish {f : ℂ → ℂ} (hd : Differentiable ℂ f) (hL2 : Mem
     (hC : ∀ z : ℂ, ‖f z‖ ≤ C * Real.exp (a * |z.re| + b * |z.im|)) :
     ∀ᵐ w : ℝ, a + b < 2 * Real.pi * |w| →
       (F2 (hL2.toLp (fun x : ℝ ↦ f x)) : ℝ → ℂ) w = 0 := by
-  set fr : ℝ → ℂ := fun x ↦ f x with hfr
+  set fr : ℝ → ℂ := fun x ↦ f x
   set η : ℕ → ℝ := fun n ↦ 1 / ((n : ℝ) + 1) with hη
   have hηpos : ∀ n, 0 < η n := fun n ↦ by simp only [hη]; positivity
   set fn : ℕ → ℝ → ℂ := fun n x ↦ fr x * ((Real.exp (-(η n) * x ^ 2) : ℝ) : ℂ) with hfn

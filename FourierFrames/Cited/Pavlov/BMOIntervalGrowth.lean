@@ -37,7 +37,8 @@ theorem abs_intervalMean_sub_le_length_ratio {u : ℝ → ℝ}
       FF.abs_intervalMean_sub_le hu hab _
     _ ≤ (b-a)⁻¹ * ∫ t in Ioc c d, |u t - intervalMean u c d| := by
       apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr (sub_pos.mpr hab).le)
-      exact setIntegral_mono_set hi (Eventually.of_forall fun _ ↦ abs_nonneg _) (Eventually.of_forall hsub)
+      exact setIntegral_mono_set hi (Eventually.of_forall fun _ ↦
+          abs_nonneg _) (Eventually.of_forall hsub)
     _ ≤ _ := by
       apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr (sub_pos.mpr hab).le)
       exact FF.integral_osc_le hosc hcd

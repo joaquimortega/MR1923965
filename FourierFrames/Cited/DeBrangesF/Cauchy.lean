@@ -139,7 +139,8 @@ lemma diskCauchyKernel_hasDerivAt {u : ℝ → ℂ} (hun : ∀ t, ‖u t‖ = 1)
       (conj (u t) * diskCauchyKernel u w t ^ 2) w := by
   have hd := (((hasDerivAt_id (𝕜 := ℂ) w).mul_const (conj (u t))).const_sub 1).inv
     (diskCauchyKernel_den_ne hun hw t)
-  convert hd using 1 <;> simp only [id_eq, diskCauchyKernel, one_mul, neg_neg, div_eq_mul_inv, inv_pow]
+  convert hd using 1 <;>
+      simp only [id_eq, diskCauchyKernel, one_mul, neg_neg, div_eq_mul_inv, inv_pow]
   rfl
 
 lemma diskCauchyTransform_hasDerivAt {ρ : Measure ℝ} [IsFiniteMeasure ρ]
@@ -174,7 +175,8 @@ lemma diskCauchyTransform_hasDerivAt {ρ : Measure ℝ} [IsFiniteMeasure ρ]
   have hderiv : ∀ᵐ t ∂ρ, ∀ v ∈ Metric.ball (0 : ℂ) r,
       HasDerivAt (fun x ↦ b t * diskCauchyKernel u x t) (f' v t) v := by
     filter_upwards [] with t v hv
-    have hv1 : ‖v‖ < 1 := (by simpa only [Metric.mem_ball, dist_zero_right] using hv : ‖v‖ < r).trans hr
+    have hv1 : ‖v‖ < 1 :=
+        (by simpa only [Metric.mem_ball, dist_zero_right] using hv : ‖v‖ < r).trans hr
     simpa only [f', mul_assoc] using (diskCauchyKernel_hasDerivAt hun hv1 t).const_mul (b t)
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le hs
     (Eventually.of_forall hmeas) (diskCauchyTransform_integrable hu hun hb hM hw)

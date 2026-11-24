@@ -87,7 +87,7 @@ theorem hasDerivAt_pwFT {g : ℝ → ℂ} (hg : MemL2pi g) (z : ℂ) :
     exact (hg.integrableOn.norm.const_mul Real.pi).mul_const _
   have hdiff : ∀ᵐ t ∂(volume : Measure ℝ), t ∈ Set.uIoc (-Real.pi) Real.pi →
       ∀ x ∈ Metric.ball z 1, HasDerivAt (fun x => F x t) (F' x t) x := by
-    refine Eventually.of_forall fun t ht x hx ↦ ?_
+    refine Eventually.of_forall fun t _ x _ ↦ ?_
     simp only [F, F']
     have h1 : HasDerivAt (fun x : ℂ ↦ I * x * (t : ℂ)) (I * (t : ℂ)) x := by
       simpa [mul_comm, mul_assoc] using ((hasDerivAt_id x).const_mul I).mul_const (t : ℂ)
@@ -96,9 +96,14 @@ theorem hasDerivAt_pwFT {g : ℝ → ℂ} (hg : MemL2pi g) (z : ℂ) :
     ring
   have hm0 : AEStronglyMeasurable (F' z) (volume.restrict (Set.uIoc (-Real.pi) Real.pi)) := by
     rw [hIoc]; exact hmeas'
-  have hm1 : ∀ᶠ x in 𝓝 z, AEStronglyMeasurable (F x) (volume.restrict (Set.uIoc (-Real.pi) Real.pi)) :=
+  have hm1 : ∀ᶠ x in 𝓝 z,
+      AEStronglyMeasurable (F x) (volume.restrict (Set.uIoc (-Real.pi) Real.pi)) :=
     Eventually.of_forall fun x ↦ by rw [hIoc]; exact hmeas x
-  have key := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume) (a := -Real.pi) (b := Real.pi) (F := F) (F' := F') (x₀ := z) (s := Metric.ball z 1) (bound := fun t ↦ Real.pi * ‖g t‖ * Real.exp (Real.pi * (‖z‖ + 1))) (Metric.ball_mem_nhds z one_pos) hm1 (intervalIntegrable_mul_exp hg z) hm0 hbound hint hdiff
+  have key := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (μ := volume) (a := -Real.pi) (b := Real.pi) (F := F) (F' := F') (x₀ := z)
+    (s := Metric.ball z 1)
+    (bound := fun t ↦ Real.pi * ‖g t‖ * Real.exp (Real.pi * (‖z‖ + 1)))
+    (Metric.ball_mem_nhds z one_pos) hm1 (intervalIntegrable_mul_exp hg z) hm0 hbound hint hdiff
   exact key.2
 
 
@@ -139,7 +144,7 @@ theorem lintegral_sq_le (s : Set ℝ) {u : ℝ → ℝ≥0∞} (hu : AEMeasurabl
 theorem enorm_sq_sub_le {f : ℂ → ℂ} (hf : MemPW f) (γ δ : ℝ) :
     ‖f ((γ + δ : ℝ) : ℂ) - f (γ : ℂ)‖ₑ ^ 2 ≤
       ENNReal.ofReal |δ| * ∫⁻ x in Icc (γ - |δ|) (γ + |δ|), ‖deriv f (x : ℂ)‖ₑ ^ 2 := by
-  set φ : ℝ → ℂ := fun x ↦ deriv f (x : ℂ) with hφ
+  set φ : ℝ → ℂ := fun x ↦ deriv f (x : ℂ)
   have hcont : Continuous φ :=
     ((hf.1.contDiff (n := 1)).continuous_deriv le_rfl).comp Complex.continuous_ofReal
   have hderiv : ∀ x : ℝ, HasDerivAt (fun y : ℝ ↦ f y) (φ x) x :=
@@ -248,7 +253,8 @@ theorem tsum_indicator_Icc_le {d : ℝ} (hd : 0 < d) {Γ : Set ℝ} (hΓ : IsSep
     rw [indicator_of_notMem]; simpa using hy)]
   have : ∀ y ∈ hfin.toFinset, (Γ ∩ Icc (x - L) (x + L)).indicator (fun _ ↦ c) y = c := fun y hy ↦
     indicator_of_mem (by simpa using hy) _
-  rw [Finset.sum_congr rfl this, Finset.sum_const, nsmul_eq_mul, ← Set.ncard_eq_toFinset_card _ hfin]
+  rw [Finset.sum_congr rfl this, Finset.sum_const, nsmul_eq_mul,
+    ← Set.ncard_eq_toFinset_card _ hfin]
   have h2 := hΓ.ncard_Icc_le hd x L hL
   calc ((Γ ∩ Icc (x - L) (x + L)).ncard : ℝ≥0∞) * c
       = ENNReal.ofReal ((Γ ∩ Icc (x - L) (x + L)).ncard : ℝ) * c := by
@@ -312,7 +318,8 @@ theorem tsum_sub_le (hPW : PaleyWienerThm) {d : ℝ} (hd : 0 < d) {Γ : Set ℝ}
 theorem sampleSum_image {φ : ℝ → ℝ} {Γ : Set ℝ} (hφ : InjOn φ Γ) (f : ℂ → ℂ) :
     sampleSum (φ '' Γ) f = ∑' γ : Γ, ‖f ((φ γ : ℝ) : ℂ)‖ₑ ^ 2 := by
   unfold sampleSum
-  exact (Equiv.tsum_eq (Equiv.Set.imageOfInjOn φ Γ hφ) (fun y : φ '' Γ ↦ ‖f ((y : ℝ) : ℂ)‖ₑ ^ 2)).symm
+  exact (Equiv.tsum_eq (Equiv.Set.imageOfInjOn φ Γ hφ)
+    (fun y : φ '' Γ ↦ ‖f ((y : ℝ) : ℂ)‖ₑ ^ 2)).symm
 
 /-- `(a+b)² ≤ 2a² + 2b²` in `ℝ≥0∞`, summed. -/
 theorem tsum_enorm_sq_add_le {ι : Type*} (a b : ι → ℂ) :
@@ -334,9 +341,7 @@ theorem tsum_enorm_sq_add_le {ι : Type*} (a b : ι → ℂ) :
 
 theorem dsPerturbation_of_paleyWiener (hPW : PaleyWienerThm) : DSPerturbation := by
   intro Γ ⟨d, hd, hsep⟩ ⟨A, B, hA, hS⟩
-  have hπ := Real.pi_pos
-  have hA' : (0 : ℝ) < A := by exact_mod_cast hA
-  set L : ℝ := min d ((A : ℝ) / (12 * Real.pi ^ 2)) with hLdef
+  set L : ℝ := min d ((A : ℝ) / (12 * Real.pi ^ 2))
   have hL0 : 0 < L := lt_min hd (by positivity)
   have hLd : L ≤ d := min_le_left _ _
   have hLA : L ≤ (A : ℝ) / (12 * Real.pi ^ 2) := min_le_right _ _
@@ -345,7 +350,6 @@ theorem dsPerturbation_of_paleyWiener (hPW : PaleyWienerThm) : DSPerturbation :=
       rw [div_le_iff₀ hd]; linarith
     have h2 : L * (12 * Real.pi ^ 2) ≤ A := by
       rwa [le_div_iff₀ (by positivity)] at hLA
-    have h3 : 0 ≤ Real.pi ^ 2 * L := by positivity
     calc Real.pi ^ 2 * L * (2 * L / d + 1) ≤ Real.pi ^ 2 * L * 3 := by gcongr; linarith
       _ ≤ (A : ℝ) / 4 := by nlinarith
   refine ⟨L, hL0, fun δ hδ hinj ↦ ?_⟩
@@ -356,7 +360,7 @@ theorem dsPerturbation_of_paleyWiener (hPW : PaleyWienerThm) : DSPerturbation :=
     congr 1
     rw [mul_div_cancel₀ _ (by norm_num : (4 : ℝ≥0) ≠ 0)]
   refine ⟨a4, 2 * B + 2 * a4, ha4pos, fun f hf ↦ ?_⟩
-  set N := pwNormSq f with hN
+  set N := pwNormSq f
   have hNtop : N ≠ ⊤ := pwNormSq_ne_top hf
   have hdel : ∀ x ∈ Γ, |δ x| ≤ L := hδ
   set D := ∑' γ : Γ, ‖f (((γ : ℝ) + δ γ : ℝ) : ℂ) - f ((γ : ℝ) : ℂ)‖ₑ ^ 2 with hD

@@ -183,21 +183,18 @@ end LogPotential
 
 section Density
 
-/-- **Modification on a compact set.**  Given a continuous `w → 0` and `β ∈ ℝ`, there are `R > 0`
-and a measurable `m` with `a ≤ m ≤ b`, `m = 1 + w` for `|t| > R`, `∫ (m - 1 - w) = 0` and
-`∫_{|t|>1} (m - 1 - w)(t)/t dt = -β`.  (Take `m = c + s sgn(t) 1_{1<|t|<R}` on `[-R, R]` with
-`c = (2R)⁻¹ ∫_{-R}^{R} (1 + w)`, `s = (-β + ∫_{1<|t|<R} (1+w)/t) / (2 log R)`.) -/
-theorem exists_modified_density {w : ℝ → ℝ} (hw : Continuous w)
+/-- Choice of the radius `R` in `exists_modified_density`: a bound `B` for `w`, a threshold `X`
+beyond which `|w| ≤ 1/4`, and an `R > max 1 X` for which the Cesàro averages of `w` and of `σ w`
+(against `ρ`) are small. -/
+private theorem exists_good_radius {w : ℝ → ℝ} (hw : Continuous w)
     (hw0 : Tendsto w (cocompact ℝ) (𝓝 0)) (β : ℝ) :
-    ∃ (R : ℝ) (m : ℝ → ℝ) (a b : ℝ), 0 < R ∧ 0 < a ∧ Measurable m ∧ (∀ t, a ≤ m t) ∧
-      (∀ t, m t ≤ b) ∧ (∀ t, R < |t| → m t = 1 + w t) ∧
-      (∫ t, (m t - (1 + w t)) = 0) ∧
-      (∫ t, (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * ((m t - (1 + w t)) / t)) = -β := by
+    ∃ (B X R : ℝ), (∀ t, |w t| ≤ B) ∧ (∀ t, X ≤ |t| → |w t| ≤ 1 / 4) ∧ 1 < R ∧ X ≤ R ∧
+      |(∫ t in Icc (-R) R, w t) / (2 * R)| ≤ 1 / 4 ∧ 0 < ∫ t in Icc (-R) R, rho t ∧
+      |((∫ t in Icc (-R) R, rho t * (sig t * w t)) - β) / ∫ t in Icc (-R) R, rho t| ≤ 1 / 8 := by
   obtain ⟨B, hB⟩ := bounded_of_tendsto_cocompact hw hw0
-  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
   have hwm : Measurable w := hw.measurable
-  set P : ℝ → ℝ := fun R ↦ ∫ t in Icc (-R) R, rho t with hPdef
-  set A : ℝ → ℝ := fun R ↦ ∫ t in Icc (-R) R, rho t * (sig t * w t) with hAdef
+  set P : ℝ → ℝ := fun R ↦ ∫ t in Icc (-R) R, rho t
+  set A : ℝ → ℝ := fun R ↦ ∫ t in Icc (-R) R, rho t * (sig t * w t)
   set W : ℝ → ℝ := fun R ↦ ∫ t in Icc (-R) R, w t with hWdef
   have hPt : Tendsto P atTop atTop := rho_tendsto
   have hPpos : ∀ᶠ R in atTop, 0 < P R := hPt.eventually (eventually_gt_atTop 0)
@@ -212,7 +209,8 @@ theorem exists_modified_density {w : ℝ → ℝ} (hw : Continuous w)
           Real.volume_real_Icc_of_le (by linarith : -R ≤ R)]
         linarith)
     refine this.congr' (eventually_atTop.mpr ⟨0, fun R hR ↦ ?_⟩)
-    simp only [setIntegral_const, smul_eq_mul, mul_one, one_mul, Real.volume_real_Icc_of_le (by linarith : -R ≤ R)]
+    simp only [setIntegral_const, smul_eq_mul, mul_one, one_mul,
+      Real.volume_real_Icc_of_le (by linarith : -R ≤ R)]
     simp only [hWdef]
     ring_nf
   -- Cesàro for `σ w` against `ρ`
@@ -220,7 +218,8 @@ theorem exists_modified_density {w : ℝ → ℝ} (hw : Continuous w)
     refine weighted_cesaro (ρ := rho) (u := fun t ↦ sig t * w t) rho_nonneg integrableOn_rho
       (measurable_sig.mul hwm) (B := B) (fun t ↦ ?_) ?_ rho_tendsto
     · rw [abs_mul]
-      calc |sig t| * |w t| ≤ 1 * B := by gcongr; exact abs_sig_le t; exact hB t
+      calc |sig t| * |w t| ≤ 1 * B :=
+            mul_le_mul (abs_sig_le t) (hB t) (abs_nonneg _) zero_le_one
         _ = B := one_mul B
     · refine squeeze_zero_norm (a := fun t ↦ ‖w t‖) (fun t ↦ ?_) (by simpa using hw0.norm)
       rw [norm_mul]
@@ -259,9 +258,37 @@ theorem exists_modified_density {w : ℝ → ℝ} (hw : Continuous w)
     · rw [Real.dist_eq, sub_zero] at h2; exact h2.le
     · rw [Real.dist_eq, sub_zero] at h4; exact h4.le
   obtain ⟨R, hR1, hWc, hP, hsb, hXR⟩ := hgood.exists
-  set c : ℝ := 1 + W R / (2 * R) with hc
-  set s : ℝ := (A R - β) / P R with hsdef
+  exact ⟨B, X, R, hB, hX, hR1, hXR, hWc, hP, hsb⟩
+
+/-- The bounds `5/8 ≤ modDens ≤ 2 + B` on the compact part, given `|c - 1| ≤ 1/4`, `|s| ≤ 1/8`. -/
+private theorem modDens_compact_bounds {c s : ℝ} (hc : |c - 1| ≤ 1 / 4) (hs : |s| ≤ 1 / 8)
+    (t : ℝ) : 5 / 8 ≤ c + s * sig t ∧ c + s * sig t ≤ 2 := by
+  have h4 : |s * sig t| ≤ 1 / 8 := by
+    rw [abs_mul]
+    calc |s| * |sig t| ≤ 1 / 8 * 1 := mul_le_mul hs (abs_sig_le t) (abs_nonneg _) (by norm_num)
+      _ = 1 / 8 := by norm_num
+  have h5 := abs_le.mp h4
+  have h6 := abs_le.mp hc
+  constructor <;> linarith
+
+/-- **Modification on a compact set.**  Given a continuous `w → 0` and `β ∈ ℝ`, there are `R > 0`
+and a measurable `m` with `a ≤ m ≤ b`, `m = 1 + w` for `|t| > R`, `∫ (m - 1 - w) = 0` and
+`∫_{|t|>1} (m - 1 - w)(t)/t dt = -β`.  (Take `m = c + s sgn(t) 1_{1<|t|<R}` on `[-R, R]` with
+`c = (2R)⁻¹ ∫_{-R}^{R} (1 + w)`, `s = (-β + ∫_{1<|t|<R} (1+w)/t) / (2 log R)`.) -/
+theorem exists_modified_density {w : ℝ → ℝ} (hw : Continuous w)
+    (hw0 : Tendsto w (cocompact ℝ) (𝓝 0)) (β : ℝ) :
+    ∃ (R : ℝ) (m : ℝ → ℝ) (a b : ℝ), 0 < R ∧ 0 < a ∧ Measurable m ∧ (∀ t, a ≤ m t) ∧
+      (∀ t, m t ≤ b) ∧ (∀ t, R < |t| → m t = 1 + w t) ∧
+      (∫ t, (m t - (1 + w t)) = 0) ∧
+      (∫ t, (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * ((m t - (1 + w t)) / t)) = -β := by
+  obtain ⟨B, X, R, hB, hX, hR1, hXR, hWc, hP, hsb⟩ := exists_good_radius hw hw0 β
+  have hwm : Measurable w := hw.measurable
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
   have hR0 : 0 < R := by linarith
+  set c : ℝ := 1 + (∫ t in Icc (-R) R, w t) / (2 * R) with hc
+  set s : ℝ := ((∫ t in Icc (-R) R, rho t * (sig t * w t)) - β) /
+    ∫ t in Icc (-R) R, rho t with hsdef
+  have hc1 : |c - 1| ≤ 1 / 4 := by rw [hc, add_sub_cancel_left]; exact hWc
   refine ⟨R, modDens w R c s, 5 / 8, 2 + B, hR0, by norm_num, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · -- measurable
     unfold modDens
@@ -271,29 +298,14 @@ theorem exists_modified_density {w : ℝ → ℝ} (hw : Continuous w)
   · intro t
     unfold modDens
     split_ifs with h
-    · have h1 := abs_sig_le t
-      have h2 : |s| ≤ 1 / 8 := hsb
-      have h3 : |W R / (2 * R)| ≤ 1 / 4 := hWc
-      have h4 : |s * sig t| ≤ 1 / 8 := by
-        rw [abs_mul]; calc |s| * |sig t| ≤ 1 / 8 * 1 := by gcongr
-          _ = 1 / 8 := by norm_num
-      have := abs_le.mp h4
-      have := abs_le.mp h3
-      linarith
+    · exact (modDens_compact_bounds hc1 hsb t).1
     · push Not at h
       have := abs_le.mp (hX t (hXR.trans h.le))
       linarith
   · intro t
     unfold modDens
     split_ifs with h
-    · have h1 := abs_sig_le t
-      have h2 : |s| ≤ 1 / 8 := hsb
-      have h3 : |W R / (2 * R)| ≤ 1 / 4 := hWc
-      have h4 : |s * sig t| ≤ 1 / 8 := by
-        rw [abs_mul]; calc |s| * |sig t| ≤ 1 / 8 * 1 := by gcongr
-          _ = 1 / 8 := by norm_num
-      have := abs_le.mp h4
-      have := abs_le.mp h3
+    · have := (modDens_compact_bounds hc1 hsb t).2
       linarith
     · have := (abs_le.mp (hB t)).2
       linarith
@@ -303,8 +315,150 @@ theorem exists_modified_density {w : ℝ → ℝ} (hw : Continuous w)
   · refine integral_modDens_sub_zero hw hR0 ?_
     rw [hc]; field_simp; ring
   · refine integral_modDens_moment hw hB hR0 ?_
-    show s * P R = A R - β
     rw [hsdef]; field_simp
+
+/-- Growth `|log |f|| ≲ (1 + |z|)^{3/2}` from the two-sided estimate `|U_ψ - log |f|| ≤ C`. -/
+private theorem log_growth_of_approx {ψ : ℝ → ℝ} {f : ℂ → ℂ} {C Mψ : ℝ}
+    (hψm : Measurable (deriv ψ)) (hMψ : ∀ x, |deriv ψ x| ≤ Mψ)
+    (hf0z : ∀ z : ℂ, 0 ≤ z.im → f z ≠ 0)
+    (hC : ∀ z : ℂ, 0 ≤ z.im →
+      Real.exp (UPsi ψ z - C) ≤ ‖f z‖ ∧ ‖f z‖ ≤ Real.exp (UPsi ψ z + C)) :
+    ∃ K : ℝ, ∀ z : ℂ, 0 ≤ z.im → |Real.log ‖f z‖| ≤ K * (1 + ‖z‖) ^ (3 / 2 : ℝ) := by
+  obtain ⟨K1, hK1⟩ := abs_multU_le_of_bdd hψm hMψ
+  refine ⟨|K1| + |C|, fun z hz ↦ ?_⟩
+  have hpos : 0 < ‖f z‖ := norm_pos_iff.mpr (hf0z z hz)
+  have h1 := Real.log_le_log (Real.exp_pos _) (hC z hz).1
+  have h2 := Real.log_le_log hpos (hC z hz).2
+  rw [Real.log_exp] at h1 h2
+  have hU : |UPsi ψ z| ≤ K1 * (1 + ‖z‖) ^ (3 / 2 : ℝ) := by
+    rw [UPsi_eq_multU]; exact hK1 z
+  have hX : 1 ≤ (1 + ‖z‖) ^ (3 / 2 : ℝ) :=
+    Real.one_le_rpow (by linarith [norm_nonneg z]) (by norm_num)
+  have : |Real.log ‖f z‖| ≤ |UPsi ψ z| + |C| := by
+    rw [abs_le]; constructor <;> cases abs_cases (UPsi ψ z) <;> cases abs_cases C <;> linarith
+  calc |Real.log ‖f z‖| ≤ K1 * (1 + ‖z‖) ^ (3 / 2 : ℝ) + |C| := this.trans (by linarith)
+    _ ≤ (|K1| + |C|) * (1 + ‖z‖) ^ (3 / 2 : ℝ) := by
+        nlinarith [le_abs_self K1, abs_nonneg C, abs_nonneg K1]
+
+/-- Splitting of the potential of `m = (1 + ψ') - g/π + h` into the potentials of its parts. -/
+private theorem multU_split_density {ψ' g h m : ℝ → ℝ} {Mψ Mg Mh : ℝ}
+    (hψm : Measurable ψ') (hgm : Measurable g) (hhm : Measurable h)
+    (hMψ : ∀ t, |ψ' t| ≤ Mψ) (hMg : ∀ t, |g t| ≤ Mg) (hMh : ∀ t, |h t| ≤ Mh)
+    (hm : ∀ t, m t = ((1 + ψ' t) + (-(1 / Real.pi)) * g t) + h t) (z : ℂ) :
+    OCS.multU m 0 z = OCS.multU (fun _ ↦ (1 : ℝ)) 0 z + OCS.multU ψ' 0 z
+      + (-(1 / Real.pi)) * OCS.multU g 0 z + OCS.multU h 0 z := by
+  have hπ : 0 < Real.pi := Real.pi_pos
+  have hMg0 : 0 ≤ Mg := (abs_nonneg _).trans (hMg 0)
+  have hMψ0 : 0 ≤ Mψ := (abs_nonneg _).trans (hMψ 0)
+  have hMh0 : 0 ≤ Mh := (abs_nonneg _).trans (hMh 0)
+  set Mall : ℝ := 1 + Mψ + Mg + Mh with hMall
+  have hπ1 : 1 / Real.pi ≤ 1 := by rw [div_le_one hπ]; linarith [Real.pi_gt_three]
+  have hu1 : ∀ _t : ℝ, |(1 : ℝ)| ≤ Mall := fun _ ↦ by simp only [abs_one, hMall]; linarith
+  have hu2 : ∀ t, |ψ' t| ≤ Mall := fun t ↦ (hMψ t).trans (by simp only [hMall]; linarith)
+  have hu3' : ∀ t, |(-(1 / Real.pi)) * g t| ≤ Mg := fun t ↦ by
+    rw [abs_mul, abs_neg, abs_of_pos (by positivity)]
+    calc 1 / Real.pi * |g t| ≤ 1 * Mg := by gcongr; exact hMg t
+      _ = Mg := one_mul _
+  have hu3 : ∀ t, |(-(1 / Real.pi)) * g t| ≤ Mall := fun t ↦
+    (hu3' t).trans (by simp only [hMall]; linarith)
+  have hu4 : ∀ t, |h t| ≤ Mall := fun t ↦ (hMh t).trans (by simp only [hMall]; linarith)
+  have hu12' : ∀ t, |1 + ψ' t| ≤ 1 + Mψ := fun t ↦ by
+    calc |1 + ψ' t| ≤ |(1 : ℝ)| + |ψ' t| := abs_add_le _ _
+      _ ≤ 1 + Mψ := by rw [abs_one]; linarith [hMψ t]
+  have hu12 : ∀ t, |1 + ψ' t| ≤ Mall := fun t ↦
+    (hu12' t).trans (by simp only [hMall]; linarith)
+  have hu123 : ∀ t, |(1 + ψ' t) + (-(1 / Real.pi)) * g t| ≤ Mall := fun t ↦ by
+    calc |(1 + ψ' t) + (-(1 / Real.pi)) * g t| ≤ |1 + ψ' t| + |(-(1 / Real.pi)) * g t| :=
+          abs_add_le _ _
+      _ ≤ (1 + Mψ) + Mg := add_le_add (hu12' t) (hu3' t)
+      _ ≤ Mall := by simp only [hMall]; linarith
+  have hmf : m = fun t ↦ ((1 + ψ' t) + (-(1 / Real.pi)) * g t) + h t := funext hm
+  have e1 := multU_add (g := fun t ↦ (1 + ψ' t) + (-(1 / Real.pi)) * g t) (h := h)
+    ((measurable_const.add hψm).add (measurable_const.mul hgm)) hhm hu123 hu4 z
+  have e2 := multU_add (g := fun t ↦ 1 + ψ' t) (h := fun t ↦ (-(1 / Real.pi)) * g t)
+    (measurable_const.add hψm) (measurable_const.mul hgm) hu12 hu3 z
+  have e3 := multU_add (g := fun _ ↦ (1 : ℝ)) (h := ψ') measurable_const hψm hu1 hu2 z
+  have e4 := multU_const_mul g (-(1 / Real.pi)) z
+  beta_reduce at e1 e2 e3
+  rw [hmf, e1, e2, e3, e4]
+
+/-- The potential `U_m` of the good density differs from `π Im z` by a bounded amount. -/
+private theorem abs_multU_sub_le_of_split {ψ g h m : ℝ → ℝ} {f : ℂ → ℂ} {C b₀ c₀ Ch : ℝ}
+    (hf0z : ∀ z : ℂ, 0 ≤ z.im → f z ≠ 0)
+    (hC : ∀ z : ℂ, 0 ≤ z.im →
+      Real.exp (UPsi ψ z - C) ≤ ‖f z‖ ∧ ‖f z‖ ≤ Real.exp (UPsi ψ z + C))
+    (hsplit : ∀ z : ℂ, OCS.multU m 0 z = OCS.multU (fun _ ↦ (1 : ℝ)) 0 z +
+      OCS.multU (deriv ψ) 0 z + (-(1 / Real.pi)) * OCS.multU g 0 z + OCS.multU h 0 z)
+    (hlog : ∀ z : ℂ, 0 ≤ z.im →
+      Real.log ‖f z‖ = OCS.multU g 0 z / Real.pi + b₀ * z.re + c₀)
+    (hCh : ∀ z : ℂ, 0 ≤ z.im → |OCS.multU h 0 z -
+      (∫ t, (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * (h t / t)) * z.re| ≤ Ch)
+    (hmom : (∫ t, (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * (h t / t)) = -b₀) :
+    ∀ z : ℂ, 0 ≤ z.im → |OCS.multU m 0 z - Real.pi * z.im| ≤ C + |c₀| + Ch := by
+  intro z hz
+  rw [hsplit z, multU_one, abs_of_nonneg hz, ← UPsi_eq_multU]
+  have h1 := hlog z hz
+  have h2 := hCh z hz
+  rw [hmom] at h2
+  have h3 := hC z hz
+  have hpos : 0 < ‖f z‖ := norm_pos_iff.mpr (hf0z z hz)
+  have h4 := Real.log_le_log (Real.exp_pos _) h3.1
+  have h5 := Real.log_le_log hpos h3.2
+  rw [Real.log_exp] at h4 h5
+  have e : OCS.multU g 0 z = Real.pi * (Real.log ‖f z‖ - b₀ * z.re - c₀) := by
+    rw [h1]; field_simp; ring
+  rw [e]
+  have : -(1 / Real.pi) * (Real.pi * (Real.log ‖f z‖ - b₀ * z.re - c₀)) =
+      -(Real.log ‖f z‖) + b₀ * z.re + c₀ := by field_simp; ring
+  have hexp : Real.pi * z.im + UPsi ψ z +
+      -(1 / Real.pi) * (Real.pi * (Real.log ‖f z‖ - b₀ * z.re - c₀)) +
+      OCS.multU h 0 z - Real.pi * z.im =
+      (UPsi ψ z - Real.log ‖f z‖) + c₀ + (OCS.multU h 0 z - -b₀ * z.re) := by
+    rw [this]; ring
+  rw [hexp]
+  have h6 := abs_le.mp h2
+  rw [abs_le]
+  constructor <;> cases abs_cases c₀ <;> linarith [abs_nonneg c₀, h6.1, h6.2]
+
+/-- The phase identity `π M(x) + φ_f(x) = π (x + ψ(x)) + κ` for the modified density
+`m = 1 + w + h` with `w = ψ' - φ_f'/π` and `h` compactly supported of total mass `0`. -/
+private theorem phase_of_modified_density {ψ φf g w h m : ℝ → ℝ} {R Mh : ℝ}
+    (hψ : IsAdmissiblePsi ψ) (hgc : Continuous g) (hφf' : ∀ x, HasDerivAt φf (g x) x)
+    (hwdef : ∀ t, w t = deriv ψ t - g t / Real.pi) (hwc : Continuous w)
+    (hhm : Measurable h) (hhb : ∀ t, |h t| ≤ Mh) (hR : 0 < R)
+    (hhR : ∀ t, R < |t| → h t = 0) (hint0 : ∫ t, h t = 0)
+    (hmsplit : ∀ t, m t = (1 + w t) + h t) {x : ℝ} (hx : R ≤ |x|) :
+    Real.pi * OCS.multPrim m x + φf x = Real.pi * (x + ψ x) +
+      (-Real.pi * ψ 0 + φf 0 + Real.pi * ∫ t in (0 : ℝ)..R, h t) := by
+  have hψ'c : Continuous (deriv ψ) := hψ.1.continuous_deriv le_rfl
+  have hψd : ∀ x, HasDerivAt ψ (deriv ψ x) x := fun x ↦
+    ((hψ.1.differentiable one_ne_zero) x).hasDerivAt
+  have hhint := intervalIntegrable_of_abs_le hhm hhb
+  have h1int : ∀ x y : ℝ, IntervalIntegrable (fun t : ℝ ↦ 1 + w t) volume x y := fun x y ↦
+    (continuous_const.add hwc).intervalIntegrable x y
+  have hx0 := integral_zero_of_mass_zero hhm hhb hR.le hhR hint0 hx
+  have hψint : ∫ t in (0 : ℝ)..x, deriv ψ t = ψ x - ψ 0 :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ hψd t)
+      (hψ'c.intervalIntegrable _ _)
+  have hφint : ∫ t in (0 : ℝ)..x, g t = φf x - φf 0 :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ hφf' t)
+      (hgc.intervalIntegrable _ _)
+  have hwint : ∫ t in (0 : ℝ)..x, (1 + w t) = x + (ψ x - ψ 0) - (φf x - φf 0) / Real.pi := by
+    rw [intervalIntegral.integral_add (intervalIntegrable_const) (hwc.intervalIntegrable _ _)]
+    simp only [hwdef]
+    rw [intervalIntegral.integral_sub (hψ'c.intervalIntegrable _ _)
+      ((hgc.div_const _).intervalIntegrable _ _),
+      intervalIntegral.integral_div, hψint, hφint]
+    simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one]
+    ring
+  have hM : OCS.multPrim m x =
+      x + (ψ x - ψ 0) - (φf x - φf 0) / Real.pi + ∫ t in (0 : ℝ)..R, h t := by
+    unfold OCS.multPrim
+    simp_rw [hmsplit]
+    rw [intervalIntegral.integral_add (h1int _ _) (hhint _ _), hwint, hx0]
+  rw [hM]
+  field_simp
+  ring
 
 /-- **Good density.**  Under the hypotheses of Corollary 2 and for a phase function `φ_f`, there
 are a density `m` (`a ≤ m ≤ b`, `m → 1`) with `U_m - π Im z = O(1)` on `Im z ≥ 0` and a constant `κ`
@@ -324,34 +478,15 @@ theorem exists_good_density {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi ψ) {f : �
     rw [h0, norm_zero] at this
     exact absurd this (not_le.mpr (Real.exp_pos _))
   have hf0 : ∀ x : ℝ, f x ≠ 0 := fun x ↦ hf0z (x : ℂ) (by simp)
-  set g : ℝ → ℝ := phaseDeriv f with hgdef
+  set g : ℝ → ℝ := phaseDeriv f
   have hgc : Continuous g := continuous_phaseDeriv hf.1 hf0
   obtain ⟨Mg, hMg⟩ := bounded_of_tendsto_cocompact hgc hφ
-  set ψ' : ℝ → ℝ := deriv ψ with hψ'def
-  have hψ'c : Continuous ψ' := hψ.1.continuous_deriv le_rfl
+  have hψ'c : Continuous (deriv ψ) := hψ.1.continuous_deriv le_rfl
   obtain ⟨Mψ, hMψ⟩ := bounded_of_tendsto_cocompact hψ'c hψ.2.2.2
-  have hψd : ∀ x, HasDerivAt ψ (ψ' x) x := fun x ↦
-    ((hψ.1.differentiable one_ne_zero) x).hasDerivAt
-  -- growth of `log |f|`
-  have hgrow : ∃ K : ℝ, ∀ z : ℂ, 0 ≤ z.im → |Real.log ‖f z‖| ≤ K * (1 + ‖z‖) ^ (3 / 2 : ℝ) := by
-    obtain ⟨K1, hK1⟩ := abs_multU_le_of_bdd hψ'c.measurable hMψ
-    refine ⟨|K1| + |C|, fun z hz ↦ ?_⟩
-    have hpos : 0 < ‖f z‖ := norm_pos_iff.mpr (hf0z z hz)
-    have h1 := Real.log_le_log (Real.exp_pos _) (hC z hz).1
-    have h2 := Real.log_le_log hpos (hC z hz).2
-    rw [Real.log_exp] at h1 h2
-    have hU : |UPsi ψ z| ≤ K1 * (1 + ‖z‖) ^ (3 / 2 : ℝ) := by
-      rw [UPsi_eq_multU]; exact hK1 z
-    have hX : 1 ≤ (1 + ‖z‖) ^ (3 / 2 : ℝ) :=
-      Real.one_le_rpow (by linarith [norm_nonneg z]) (by norm_num)
-    have : |Real.log ‖f z‖| ≤ |UPsi ψ z| + |C| := by
-      rw [abs_le]; constructor <;> cases abs_cases (UPsi ψ z) <;> cases abs_cases C <;> linarith
-    calc |Real.log ‖f z‖| ≤ K1 * (1 + ‖z‖) ^ (3 / 2 : ℝ) + |C| := this.trans (by linarith)
-      _ ≤ (|K1| + |C|) * (1 + ‖z‖) ^ (3 / 2 : ℝ) := by
-          nlinarith [le_abs_self K1, abs_nonneg C, abs_nonneg K1]
+  have hgrow := log_growth_of_approx hψ'c.measurable hMψ hf0z hC
   obtain ⟨b₀, c₀, hlog⟩ := log_norm_eq_multU_add_affine hf.1 hf0z hφf hφf' hgc hMg hgrow
   -- the density
-  set w : ℝ → ℝ := fun t ↦ ψ' t - g t / Real.pi with hwdef
+  set w : ℝ → ℝ := fun t ↦ deriv ψ t - g t / Real.pi with hwdef
   have hwc : Continuous w := hψ'c.sub (hgc.div_const _)
   have hw0 : Tendsto w (cocompact ℝ) (𝓝 0) := by
     have := hψ.2.2.2.sub (hφ.div_const Real.pi)
@@ -366,74 +501,13 @@ theorem exists_good_density {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi ψ) {f : �
     have := abs_le.mp h3
     rw [abs_le]; simp only [hhdef]; constructor <;> linarith
   have hhR : ∀ t, R < |t| → h t = 0 := fun t ht ↦ by simp [hhdef, hmw t ht]
-  have hπ : 0 < Real.pi := Real.pi_pos
-  -- `m` as a sum
-  have hm_eq : ∀ t, m t = ((1 + ψ' t) + (-(1 / Real.pi)) * g t) + h t := fun t ↦ by
+  have hmsplit : ∀ t, m t = (1 + w t) + h t := fun t ↦ by simp only [hhdef]; ring
+  have hm_eq : ∀ t, m t = ((1 + deriv ψ t) + (-(1 / Real.pi)) * g t) + h t := fun t ↦ by
     simp only [hhdef, hwdef]; ring
-  have hMg0 : 0 ≤ Mg := (abs_nonneg _).trans (hMg 0)
-  have hMψ0 : 0 ≤ Mψ := (abs_nonneg _).trans (hMψ 0)
-  have hMh0 : 0 ≤ b + 1 + Bw + 1 := (abs_nonneg _).trans (hhb 0)
-  set Mall : ℝ := 1 + Mψ + Mg + (b + 1 + Bw + 1) with hMall
-  have hπ1 : 1 / Real.pi ≤ 1 := by rw [div_le_one hπ]; linarith [Real.pi_gt_three]
-  have hu1 : ∀ t : ℝ, |(1 : ℝ)| ≤ Mall := fun t ↦ by simp only [abs_one, hMall]; linarith
-  have hu2 : ∀ t, |ψ' t| ≤ Mall := fun t ↦ (hMψ t).trans (by simp only [hMall]; linarith)
-  have hu3' : ∀ t, |(-(1 / Real.pi)) * g t| ≤ Mg := fun t ↦ by
-    rw [abs_mul, abs_neg, abs_of_pos (by positivity)]
-    calc 1 / Real.pi * |g t| ≤ 1 * Mg := by gcongr; exact hMg t
-      _ = Mg := one_mul _
-  have hu3 : ∀ t, |(-(1 / Real.pi)) * g t| ≤ Mall := fun t ↦
-    (hu3' t).trans (by simp only [hMall]; linarith)
-  have hu4 : ∀ t, |h t| ≤ Mall := fun t ↦ (hhb t).trans (by simp only [hMall]; linarith)
-  have hu12' : ∀ t, |1 + ψ' t| ≤ 1 + Mψ := fun t ↦ by
-    calc |1 + ψ' t| ≤ |(1 : ℝ)| + |ψ' t| := abs_add_le _ _
-      _ ≤ 1 + Mψ := by rw [abs_one]; linarith [hMψ t]
-  have hu12 : ∀ t, |1 + ψ' t| ≤ Mall := fun t ↦
-    (hu12' t).trans (by simp only [hMall]; linarith)
-  have hu123 : ∀ t, |(1 + ψ' t) + (-(1 / Real.pi)) * g t| ≤ Mall := fun t ↦ by
-    calc |(1 + ψ' t) + (-(1 / Real.pi)) * g t| ≤ |1 + ψ' t| + |(-(1 / Real.pi)) * g t| :=
-          abs_add_le _ _
-      _ ≤ (1 + Mψ) + Mg := add_le_add (hu12' t) (hu3' t)
-      _ ≤ Mall := by simp only [hMall]; linarith
-  have hsplit : ∀ z : ℂ, OCS.multU m 0 z = OCS.multU (fun _ ↦ (1 : ℝ)) 0 z + OCS.multU ψ' 0 z
-      + (-(1 / Real.pi)) * OCS.multU g 0 z + OCS.multU h 0 z := by
-    intro z
-    have hmf : m = fun t ↦ ((1 + ψ' t) + (-(1 / Real.pi)) * g t) + h t := funext hm_eq
-    have e1 := multU_add (g := fun t ↦ (1 + ψ' t) + (-(1 / Real.pi)) * g t) (h := h)
-      ((measurable_const.add hψ'c.measurable).add (measurable_const.mul hgc.measurable)) hhm hu123 hu4 z
-    have e2 := multU_add (g := fun t ↦ 1 + ψ' t) (h := fun t ↦ (-(1 / Real.pi)) * g t)
-      (measurable_const.add hψ'c.measurable) (measurable_const.mul hgc.measurable) hu12 hu3 z
-    have e3 := multU_add (g := fun _ ↦ (1 : ℝ)) (h := ψ') measurable_const hψ'c.measurable hu1 hu2 z
-    have e4 := multU_const_mul g (-(1 / Real.pi)) z
-    beta_reduce at e1 e2 e3
-    rw [hmf, e1, e2, e3, e4]
+  have hsplit := multU_split_density hψ'c.measurable hgc.measurable hhm hMψ hMg hhb hm_eq
   -- the potential
   obtain ⟨Ch, hCh⟩ := multU_compact_sub_linear hhm hhb hhR hint0
-  have hmom' : (∫ t, (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * (h t / t)) = -b₀ := hmom
-  have hpot : ∃ C' : ℝ, ∀ z : ℂ, 0 ≤ z.im → |OCS.multU m 0 z - Real.pi * z.im| ≤ C' := by
-    refine ⟨C + |c₀| + Ch, fun z hz ↦ ?_⟩
-    rw [hsplit z, multU_one, abs_of_nonneg hz, ← UPsi_eq_multU]
-    have h1 := hlog z hz
-    have h2 := hCh z hz
-    rw [hmom'] at h2
-    have h3 := (hC z hz)
-    have hpos : 0 < ‖f z‖ := norm_pos_iff.mpr (hf0z z hz)
-    have h4 := Real.log_le_log (Real.exp_pos _) h3.1
-    have h5 := Real.log_le_log hpos h3.2
-    rw [Real.log_exp] at h4 h5
-    have e : OCS.multU g 0 z = Real.pi * (Real.log ‖f z‖ - b₀ * z.re - c₀) := by
-      rw [h1]; field_simp; ring
-    rw [e]
-    have : -(1 / Real.pi) * (Real.pi * (Real.log ‖f z‖ - b₀ * z.re - c₀)) =
-        -(Real.log ‖f z‖) + b₀ * z.re + c₀ := by field_simp; ring
-    have hexp : Real.pi * z.im + UPsi ψ z + -(1 / Real.pi) * (Real.pi * (Real.log ‖f z‖ - b₀ * z.re - c₀)) +
-        OCS.multU h 0 z - Real.pi * z.im =
-        (UPsi ψ z - Real.log ‖f z‖) + c₀ + (OCS.multU h 0 z - -b₀ * z.re) := by
-      rw [this]; ring
-    rw [hexp]
-    have h6 := abs_le.mp h2
-    rw [abs_le]
-    constructor <;> cases abs_cases c₀ <;> linarith [abs_nonneg c₀, h6.1, h6.2]
-  obtain ⟨C', hC'⟩ := hpot
+  have hpot := abs_multU_sub_le_of_split hf0z hC hsplit hlog hCh hmom
   -- limit
   have hlim : Tendsto m (cocompact ℝ) (𝓝 1) := by
     have h1 : Tendsto (fun t ↦ 1 + w t) (cocompact ℝ) (𝓝 1) := by
@@ -443,32 +517,9 @@ theorem exists_good_density {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi ψ) {f : �
       (tendsto_norm_cocompact_atTop (E := ℝ)).eventually (eventually_gt_atTop R)
     filter_upwards [hev] with t ht
     exact (hmw t ht).symm
-  -- phase
-  have hhint := intervalIntegrable_of_abs_le hhm hhb
-  have h1int : ∀ x y : ℝ, IntervalIntegrable (fun t : ℝ ↦ 1 + w t) volume x y := fun x y ↦
-    (continuous_const.add hwc).intervalIntegrable x y
-  have hmsplit : ∀ t, m t = (1 + w t) + h t := fun t ↦ by simp only [hhdef]; ring
-  refine ⟨m, a, b, -Real.pi * ψ 0 + φf 0 + Real.pi * ∫ t in (0 : ℝ)..R, h t, R, hmeas, ha, hlow, hup,
-    hlim, ⟨C', hC'⟩, fun x hx ↦ ?_⟩
-  have hx0 := integral_zero_of_mass_zero hhm hhb hR.le hhR hint0 hx
-  have hψint : ∫ t in (0 : ℝ)..x, ψ' t = ψ x - ψ 0 :=
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ hψd t) (hψ'c.intervalIntegrable _ _)
-  have hφint : ∫ t in (0 : ℝ)..x, g t = φf x - φf 0 :=
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ hφf' t) (hgc.intervalIntegrable _ _)
-  have hwint : ∫ t in (0 : ℝ)..x, (1 + w t) = x + (ψ x - ψ 0) - (φf x - φf 0) / Real.pi := by
-    rw [intervalIntegral.integral_add (intervalIntegrable_const) (hwc.intervalIntegrable _ _)]
-    simp only [hwdef]
-    rw [intervalIntegral.integral_sub (hψ'c.intervalIntegrable _ _) ((hgc.div_const _).intervalIntegrable _ _),
-      intervalIntegral.integral_div, hψint, hφint]
-    simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one]
-    ring
-  have hM : OCS.multPrim m x = x + (ψ x - ψ 0) - (φf x - φf 0) / Real.pi + ∫ t in (0 : ℝ)..R, h t := by
-    unfold OCS.multPrim
-    simp_rw [hmsplit]
-    rw [intervalIntegral.integral_add (h1int _ _) (hhint _ _), hwint, hx0]
-  rw [hM]
-  field_simp
-  ring
+  exact ⟨m, a, b, -Real.pi * ψ 0 + φf 0 + Real.pi * ∫ t in (0 : ℝ)..R, h t, R, hmeas, ha, hlow,
+    hup, hlim, ⟨_, hpot⟩, fun x hx ↦
+      phase_of_modified_density hψ hgc hφf' (fun _ ↦ rfl) hwc hhm hhb hR hhR hint0 hmsplit hx⟩
 
 end Density
 
@@ -508,7 +559,7 @@ theorem exists_perturbation_of_phase {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi �
       Tendsto δ (cocompact ℝ) (𝓝 0) := by
   obtain ⟨hsm, hsurj, hexp⟩ := strictMono_add_psi hψ
   set Ψ : ℝ → ℝ := fun x ↦ x + ψ x with hΨ
-  set Ψi : ℝ → ℝ := Function.surjInv hsurj with hΨi
+  set Ψi : ℝ → ℝ := Function.surjInv hsurj
   have h1 : ∀ y, Ψ (Ψi y) = y := Function.surjInv_eq hsurj
   have h2 : ∀ x, Ψi (Ψ x) = x := fun x ↦ hsm.injective (h1 (Ψ x))
   have hlt : ∀ a b : ℝ, a < b → Ψi a < Ψi b := fun a b hab ↦ by
@@ -551,7 +602,8 @@ theorem exists_perturbation_of_phase {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi �
       have := h2 y
       rw [show Ψ y = k from hk] at this
       exact this
-  · refine squeeze_zero_norm (a := fun x ↦ ‖Θ x / Real.pi - (x + ψ x)‖) (fun x ↦ ?_) (by simpa using hlim.norm)
+  · refine squeeze_zero_norm (a := fun x ↦ ‖Θ x / Real.pi - (x + ψ x)‖) (fun x ↦ ?_)
+      (by simpa using hlim.norm)
     have e : Ψi (Θ x / Real.pi) - x = Ψi (Θ x / Real.pi) - Ψi (Ψ x) := by rw [h2]
     rw [e, Real.norm_eq_abs, Real.norm_eq_abs]
     rcases le_total (Θ x / Real.pi) (Ψ x) with h | h
@@ -598,6 +650,64 @@ end PhasePerturbation
 
 /-! ## Corollary 2 -/
 
+/-- `Θ` is onto `ℝ` when it is continuous and `Θ(x)/π - (x + ψ(x)) → 0` at infinity. -/
+private theorem surjective_of_phase_limit {ψ Θ : ℝ → ℝ} (hψ : IsAdmissiblePsi ψ)
+    (hΘcont : Continuous Θ)
+    (hlim : Tendsto (fun x ↦ Θ x / Real.pi - (x + ψ x)) (cocompact ℝ) (𝓝 0)) :
+    Function.Surjective Θ := by
+  have hΨtop : Tendsto (fun x : ℝ ↦ x + ψ x) atTop atTop := by
+    refine tendsto_atTop_mono' atTop ((eventually_ge_atTop 0).mono fun y hy ↦ ?_)
+      (tendsto_id.atTop_add (tendsto_const_nhds (x := ψ 0)))
+    have := hψ.2.1 hy
+    simp only [id]; linarith
+  have hΨbot : Tendsto (fun x : ℝ ↦ x + ψ x) atBot atBot := by
+    refine tendsto_atBot_mono' atBot ((eventually_le_atBot 0).mono fun y hy ↦ ?_)
+      (tendsto_id.atBot_add (tendsto_const_nhds (x := ψ 0)))
+    have := hψ.2.1 hy
+    simp only [id]; linarith
+  refine hΘcont.surjective ?_ ?_
+  · have h1 : Tendsto (fun x ↦ (x + ψ x) + (Θ x / Real.pi - (x + ψ x))) atTop atTop :=
+      hΨtop.atTop_add (hlim.mono_left atTop_le_cocompact)
+    have h2 : Tendsto (fun x ↦ Real.pi * (Θ x / Real.pi)) atTop atTop :=
+      (h1.congr fun x ↦ by ring).const_mul_atTop Real.pi_pos
+    exact h2.congr fun x ↦ by field_simp
+  · have h1 : Tendsto (fun x ↦ (x + ψ x) + (Θ x / Real.pi - (x + ψ x))) atBot atBot :=
+      hΨbot.atBot_add (hlim.mono_left atBot_le_cocompact)
+    have h2 : Tendsto (fun x ↦ Real.pi * (Θ x / Real.pi)) atBot atBot :=
+      (h1.congr fun x ↦ by ring).const_mul_atBot Real.pi_pos
+    exact h2.congr fun x ↦ by field_simp
+
+/-- The level set `{Θ ∈ π ℤ}` of `Θ = φ_E - β + φ_f - π/2` is separated. -/
+private theorem isSeparated_phase_sum (hPW : PaleyWienerThm) (hE : TheoremE) {E f : ℂ → ℂ}
+    {φE φf Θ : ℝ → ℝ} {β Mg : ℝ} (hEHB : IsHB E) (hEPW : HEEqPW E) (hE0 : ∀ x : ℝ, E x ≠ 0)
+    (hcomp : ∃ c C : ℝ, 0 < c ∧ ∀ z : ℂ, 0 ≤ z.im →
+      c * Real.exp (Real.pi * z.im) ≤ ‖E z‖ ∧ ‖E z‖ ≤ C * Real.exp (Real.pi * z.im))
+    (hφE' : ∀ x, HasDerivAt φE (phaseDeriv E x) x)
+    (hφf' : ∀ x, HasDerivAt φf (phaseDeriv f x) x) (hMg : ∀ x, |phaseDeriv f x| ≤ Mg)
+    (hΘdef : ∀ x, Θ x = (φE x - β) + φf x - Real.pi / 2) (hΘsm : StrictMono Θ) :
+    IsSeparated {x : ℝ | ∃ k : ℤ, Θ x = k * Real.pi} := by
+  obtain ⟨CE, hCE⟩ := HEEqPW.phaseDeriv_mul_sq_le hPW hE hEHB hEPW
+  obtain ⟨c, Cc, hc, hcc⟩ := hcomp
+  have hEx : ∀ x : ℝ, c ≤ ‖E x‖ := fun x ↦ by simpa using (hcc (x : ℂ) (by simp)).1
+  have hpE : ∀ x : ℝ, phaseDeriv E x ≤ max CE 0 / c ^ 2 := fun x ↦ by
+    rw [le_div_iff₀ (by positivity)]
+    have h0 : 0 ≤ phaseDeriv E x := hEHB.phaseDeriv_nonneg (hE0 x)
+    have h1 : c ^ 2 ≤ ‖E x‖ ^ 2 := by gcongr; exact hEx x
+    calc phaseDeriv E x * c ^ 2 ≤ phaseDeriv E x * ‖E x‖ ^ 2 := by gcongr
+      _ ≤ CE := hCE x
+      _ ≤ max CE 0 := le_max_left _ _
+  have hΘ' : ∀ x, HasDerivAt Θ (phaseDeriv E x + phaseDeriv f x) x := fun x ↦ by
+    have h := (((hφE' x).sub_const β).add (hφf' x)).sub_const (Real.pi / 2)
+    have e : Θ = fun x ↦ ((fun x ↦ φE x - β) + φf) x - Real.pi / 2 := funext hΘdef
+    rwa [← e] at h
+  have hMg0 : 0 ≤ Mg := (abs_nonneg _).trans (hMg 0)
+  have hbd : ∀ x, phaseDeriv E x + phaseDeriv f x ≤ max CE 0 / c ^ 2 + Mg + 1 := fun x ↦ by
+    have := hpE x; have := (le_abs_self _).trans (hMg x); linarith
+  exact isSeparated_levelSet hΘsm (C := max CE 0 / c ^ 2 + Mg + 1)
+    (by have : 0 ≤ max CE 0 / c ^ 2 := by positivity
+        linarith)
+    (fun x y hxy ↦ sub_le_mul_sub_of_hasDerivAt hΘ' hbd hxy)
+
 /-- **Corollary 2** (p. 800): `Λ(ψ)` is sampling for `PW` if there is `f ∈ \overline{HB}` with
 `φ_f'(x) → 0` as `|x| → ∞` and `|U_ψ(z) - log|f(z)|| ≲ 1` for `Im z ≥ 0`. -/
 theorem corollary2 (hPW : PaleyWienerThm) (hE : TheoremE) (hDS : DSPerturbation)
@@ -634,7 +744,8 @@ theorem corollary2 (hPW : PaleyWienerThm) (hE : TheoremE) (hDS : DSPerturbation)
   have hEβ0 : ∀ x : ℝ, Eβ x ≠ 0 := fun x ↦ mul_ne_zero (Complex.exp_ne_zero _) (hE0 x)
   have hnormβ : ∀ z, ‖Eβ z‖ = ‖E z‖ := fun z ↦ by
     simp only [hEβ, norm_mul]
-    rw [show Complex.I * (β : ℂ) = (β : ℂ) * Complex.I by ring, Complex.norm_exp_ofReal_mul_I, one_mul]
+    rw [show Complex.I * (β : ℂ) = (β : ℂ) * Complex.I by ring,
+      Complex.norm_exp_ofReal_mul_I, one_mul]
   have hEPW : HEEqPW E := heEqPW_of_comparable hPW hEHB hcomp
   have hEβPW : HEEqPW Eβ := heEqPW_of_comparable hPW hEβHB
     (by obtain ⟨c, C, hc, h⟩ := hcomp; exact ⟨c, C, hc, fun z hz ↦ by rw [hnormβ]; exact h z hz⟩)
@@ -657,29 +768,7 @@ theorem corollary2 (hPW : PaleyWienerThm) (hE : TheoremE) (hDS : DSPerturbation)
     simp only [hΘ, hβ]
     field_simp
     linarith
-  obtain ⟨hΨsm, hΨsurj, hΨexp⟩ := strictMono_add_psi hψ
-  have hΘsurj : Function.Surjective Θ := by
-    have hΨtop : Tendsto (fun x : ℝ ↦ x + ψ x) atTop atTop := by
-      refine tendsto_atTop_mono' atTop ((eventually_ge_atTop 0).mono fun y hy ↦ ?_)
-        (tendsto_id.atTop_add (tendsto_const_nhds (x := ψ 0)))
-      have := hψ.2.1 hy
-      simp only [id]; linarith
-    have hΨbot : Tendsto (fun x : ℝ ↦ x + ψ x) atBot atBot := by
-      refine tendsto_atBot_mono' atBot ((eventually_le_atBot 0).mono fun y hy ↦ ?_)
-        (tendsto_id.atBot_add (tendsto_const_nhds (x := ψ 0)))
-      have := hψ.2.1 hy
-      simp only [id]; linarith
-    refine hΘcont.surjective ?_ ?_
-    · have h1 : Tendsto (fun x ↦ (x + ψ x) + (Θ x / Real.pi - (x + ψ x))) atTop atTop :=
-        hΨtop.atTop_add (hlim.mono_left atTop_le_cocompact)
-      have h2 : Tendsto (fun x ↦ Real.pi * (Θ x / Real.pi)) atTop atTop :=
-        (h1.congr fun x ↦ by ring).const_mul_atTop Real.pi_pos
-      exact h2.congr fun x ↦ by field_simp
-    · have h1 : Tendsto (fun x ↦ (x + ψ x) + (Θ x / Real.pi - (x + ψ x))) atBot atBot :=
-        hΨbot.atBot_add (hlim.mono_left atBot_le_cocompact)
-      have h2 : Tendsto (fun x ↦ Real.pi * (Θ x / Real.pi)) atBot atBot :=
-        (h1.congr fun x ↦ by ring).const_mul_atBot Real.pi_pos
-      exact h2.congr fun x ↦ by field_simp
+  have hΘsurj : Function.Surjective Θ := surjective_of_phase_limit hψ hΘcont hlim
   have hzero : ∀ z : ℂ, Eβ z * f z + fstar Eβ z * fstar f z = 0 ↔
       ∃ x ∈ {x : ℝ | ∃ k : ℤ, Θ x = k * Real.pi}, z = (x : ℂ) := by
     intro z
@@ -688,26 +777,8 @@ theorem corollary2 (hPW : PaleyWienerThm) (hE : TheoremE) (hDS : DSPerturbation)
     constructor
     · rintro ⟨x, ⟨k, hk⟩, rfl⟩; exact ⟨x, ⟨k, by simp only [hΘ]; linarith⟩, rfl⟩
     · rintro ⟨x, ⟨k, hk⟩, rfl⟩; exact ⟨x, ⟨k, by simp only [hΘ] at hk; linarith⟩, rfl⟩
-  have hsep : IsSeparated {x : ℝ | ∃ k : ℤ, Θ x = k * Real.pi} := by
-    obtain ⟨CE, hCE⟩ := HEEqPW.phaseDeriv_mul_sq_le hPW hE hEHB hEPW
-    obtain ⟨c, Cc, hc, hcc⟩ := hcomp
-    have hEx : ∀ x : ℝ, c ≤ ‖E x‖ := fun x ↦ by simpa using (hcc (x : ℂ) (by simp)).1
-    have hpE : ∀ x : ℝ, phaseDeriv E x ≤ max CE 0 / c ^ 2 := fun x ↦ by
-      rw [le_div_iff₀ (by positivity)]
-      have h0 : 0 ≤ phaseDeriv E x := hEHB.phaseDeriv_nonneg (hE0 x)
-      have h1 : c ^ 2 ≤ ‖E x‖ ^ 2 := by gcongr; exact hEx x
-      calc phaseDeriv E x * c ^ 2 ≤ phaseDeriv E x * ‖E x‖ ^ 2 := by gcongr
-        _ ≤ CE := hCE x
-        _ ≤ max CE 0 := le_max_left _ _
-    have hΘ' : ∀ x, HasDerivAt Θ (phaseDeriv E x + phaseDeriv f x) x := fun x ↦
-      (((hφE' x).sub_const β).add (hφf' x)).sub_const (Real.pi / 2)
-    have hMg0 : 0 ≤ Mg := (abs_nonneg _).trans (hMg 0)
-    have hbd : ∀ x, phaseDeriv E x + phaseDeriv f x ≤ max CE 0 / c ^ 2 + Mg + 1 := fun x ↦ by
-      have := hpE x; have := (le_abs_self _).trans (hMg x); linarith
-    exact isSeparated_levelSet hΘsm (C := max CE 0 / c ^ 2 + Mg + 1)
-      (by have : 0 ≤ max CE 0 / c ^ 2 := by positivity
-          linarith)
-      (fun x y hxy ↦ sub_le_mul_sub_of_hasDerivAt hΘ' hbd hxy)
+  have hsep : IsSeparated {x : ℝ | ∃ k : ℤ, Θ x = k * Real.pi} :=
+    isSeparated_phase_sum hPW hE hEHB hEPW hE0 hcomp hφE' hφf' hMg (fun _ ↦ rfl) hΘsm
   have hsamp := theorem1_sufficiency hPW hE hsep hEβHB hf hEβPW hzero
   obtain ⟨δ, hinj, himg, hδ⟩ := exists_perturbation_of_phase hψ hΘsm hΘsurj hlim
   rw [← himg]

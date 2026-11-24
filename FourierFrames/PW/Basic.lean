@@ -58,7 +58,8 @@ theorem MemL2pi.integrableOn_mul_exp {g : ℝ → ℂ} (hg : MemL2pi g) (z : ℂ
 
 theorem lintegral_enorm_sq_lt_top_of_memLp {α : Type*} {m : MeasurableSpace α} {μ : Measure α}
     {f : α → ℂ} (hf : MemLp f 2 μ) : ∫⁻ x, ‖f x‖ₑ ^ 2 ∂μ < ∞ := by
-  have := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (by norm_num) (by norm_num) hf.eLpNorm_lt_top
+  have := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (by norm_num) (by
+      norm_num) hf.eLpNorm_lt_top
   simpa using this
 
 theorem memLp_two_of_lintegral {α : Type*} {m : MeasurableSpace α} {μ : Measure α}
@@ -108,7 +109,8 @@ theorem pwFT_sub {g h : ℝ → ℂ} (hg : MemL2pi g) (hh : MemL2pi h) (z : ℂ)
     pwFT (fun t ↦ g t - h t) z = pwFT g z - pwFT h z := by
   unfold pwFT
   simp_rw [sub_mul]
-  exact intervalIntegral.integral_sub (intervalIntegrable_mul_exp hg z) (intervalIntegrable_mul_exp hh z)
+  exact intervalIntegral.integral_sub (intervalIntegrable_mul_exp hg z)
+      (intervalIntegrable_mul_exp hh z)
 
 theorem norm_exp_I_mul_le (z : ℂ) {t : ℝ} (ht : t ∈ Ioc (-Real.pi) Real.pi) :
     ‖Complex.exp (I * z * t)‖ ≤ Real.exp (Real.pi * |z.im|) := by
@@ -122,7 +124,8 @@ theorem norm_exp_I_mul_le (z : ℂ) {t : ℝ} (ht : t ∈ Ioc (-Real.pi) Real.pi
     _ ≤ Real.pi * |z.im| := by gcongr
 
 theorem lintegral_enorm_le_sqrt {g : ℝ → ℂ} (hg : MemL2pi g) :
-    (∫⁻ t in Ioc (-Real.pi) Real.pi, ‖g t‖ₑ).toReal ≤ Real.sqrt (2 * Real.pi * (l2piSq g).toReal) := by
+    (∫⁻ t in Ioc (-Real.pi) Real.pi, ‖g t‖ₑ).toReal ≤ Real.sqrt (2 * Real.pi * (l2piSq g).toReal) :=
+        by
   have hm : AEMeasurable (fun t ↦ ‖g t‖ₑ) (volume.restrict (Ioc (-Real.pi) Real.pi)) :=
     (MemLp.aestronglyMeasurable hg).eNorm
   have hH := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume.restrict (Ioc (-Real.pi) Real.pi))
@@ -143,7 +146,7 @@ theorem lintegral_enorm_le_sqrt {g : ℝ → ℂ} (hg : MemL2pi g) :
 
 theorem norm_pwFT_le {g : ℝ → ℂ} (hg : MemL2pi g) (z : ℂ) :
     ‖pwFT g z‖ ≤ Real.exp (Real.pi * |z.im|) * Real.sqrt (2 * Real.pi * (l2piSq g).toReal) := by
-  set B := Real.exp (Real.pi * |z.im|) with hB
+  set B := Real.exp (Real.pi * |z.im|)
   unfold pwFT
   rw [intervalIntegral.integral_of_le (by linarith [Real.pi_pos])]
   refine (norm_integral_le_lintegral_norm _).trans ?_
@@ -242,7 +245,8 @@ theorem l2piSq_eq_of_pwFT_eq {g h : ℝ → ℂ} (hg : MemL2pi g) (hh : MemL2pi 
 
 /-- Locally uniform limits (along any filter) of functions of `PW` with a uniform bound
 `|F_i(z)| ≤ K e^{π|Im z|}` and bounded norms lie in `PW`, and `‖f‖² ≤ liminf ‖F_i‖²` (Fatou). -/
-theorem memPW_of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] [l.IsCountablyGenerated] {F : ι → ℂ → ℂ} {f : ℂ → ℂ}
+theorem memPW_of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] [l.IsCountablyGenerated] {F : ι → ℂ →
+    ℂ} {f : ℂ → ℂ}
     (hF : ∀ i, MemPW (F i)) {K : ℝ} (hK : ∀ i z, ‖F i z‖ ≤ K * Real.exp (Real.pi * |z.im|))
     (hd : Differentiable ℂ f) (hlim : ∀ z, Tendsto (fun i ↦ F i z) l (nhds (f z)))
     {M : ℝ≥0∞} (hM' : M ≠ ⊤) (hM : ∀ i, pwNormSq (F i) ≤ M) :
@@ -319,7 +323,7 @@ theorem MemPW.lin {f g : ℂ → ℂ} (hf : MemPW f) (hg : MemPW g) (a b : ℂ) 
     (hf.2.2.const_mul a).add (hg.2.2.const_mul b)⟩
 
 theorem memPW_zero : MemPW (fun _ : ℂ ↦ (0 : ℂ)) := by
-  refine ⟨differentiable_const _, fun ε hε ↦ ⟨0, fun z ↦ by simp⟩, ?_⟩
+  refine ⟨differentiable_const _, fun ε _ ↦ ⟨0, fun z ↦ by simp⟩, ?_⟩
   simp
 
 theorem MemPW.add {f g : ℂ → ℂ} (hf : MemPW f) (hg : MemPW g) : MemPW (f + g) := by
@@ -372,7 +376,8 @@ theorem MemPW.fstar {f : ℂ → ℂ} (hf : MemPW f) : MemPW (FF.fstar f) := by
     obtain ⟨C, hC⟩ := hf.2.1 ε hε
     refine ⟨C, fun z ↦ ?_⟩
     simpa [FF.fstar] using hC (conj z)
-  · refine memLp_two_of_lintegral (hd.continuous.comp Complex.continuous_ofReal).aestronglyMeasurable ?_
+  · refine memLp_two_of_lintegral
+        (hd.continuous.comp Complex.continuous_ofReal).aestronglyMeasurable ?_
     have := pwNormSq_fstar f
     unfold pwNormSq at this
     rw [this]
@@ -416,8 +421,7 @@ theorem MemPW.mul_div_sub {f : ℂ → ℂ} (hf : MemPW f) {a : ℂ} (ha : f a =
   · intro ε hε
     obtain ⟨C, hC⟩ := hf.2.1 (ε / 2) (by positivity)
     refine ⟨(|C| + |Ma|) * (2 / ε + ‖b‖), fun z ↦ ?_⟩
-    set x := ‖z‖ with hx
-    have hx0 : 0 ≤ x := norm_nonneg z
+    set x := ‖z‖
     have hE1 : 1 ≤ Real.exp ((Real.pi + ε / 2) * x) :=
       Real.one_le_exp (by have := Real.pi_pos; positivity)
     have hE2 : 1 + ε / 2 * x ≤ Real.exp (ε / 2 * x) := by

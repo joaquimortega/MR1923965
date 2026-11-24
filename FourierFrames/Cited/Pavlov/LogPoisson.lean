@@ -193,7 +193,9 @@ lemma schwarzIntegral_re_le_log_deficit_of_compact
   have hb : ∀ᶠ R : ℝ in atTop,
       ‖A z‖^2 * Real.exp (2*p z) ≤ M^2 * Real.exp (2*e R) := by
     filter_upwards [eventually_gt_atTop (max (max (2*B) (‖z‖+1)) 1)] with R hRbig
-    have hR : 0 < R := by have := lt_of_le_of_lt (le_max_right (max (2*B) (‖z‖+1)) 1) hRbig; linarith
+    have hR : 0 < R := by
+      have := lt_of_le_of_lt (le_max_right (max (2*B) (‖z‖+1)) 1) hRbig
+      linarith
     have hBR : B ≤ R/2 := by
       have := lt_of_le_of_lt ((le_max_left (2*B) (‖z‖+1)).trans
         (le_max_left (max (2*B) (‖z‖+1)) 1)) hRbig
@@ -203,9 +205,11 @@ lemma schwarzIntegral_re_le_log_deficit_of_compact
         (le_max_left (max (2*B) (‖z‖+1)) 1)) hRbig
       linarith
     apply poisson_modulus_le_on_halfdisk hR hM.le (by dsimp [e]; positivity) hA
-      ((differentiableOn_schwarzIntegral hg).analyticOnNhd (isOpen_lt continuous_const continuous_im))
+      ((differentiableOn_schwarzIntegral hg).analyticOnNhd
+          (isOpen_lt continuous_const continuous_im))
       (continuousOn_poissonExtension hg hgc) hpre hclose
-      (by intro t; simpa [p, poissonExtension] using hdiam t) ?_ z ⟨by simpa using hzn, (show 0 ≤ z.im from hz.le)⟩
+      (by intro t; simpa [p, poissonExtension] using hdiam t) ?_ z ⟨by simpa using hzn,
+          (show 0 ≤ z.im from hz.le)⟩
     intro w hwn hwi
     change p w ≤ e R
     by_cases hw : 0 < w.im
@@ -232,10 +236,10 @@ lemma schwarzIntegral_re_le_log_deficit_of_compact
   have hlim : Tendsto (fun R ↦ M^2 * Real.exp (2*e R)) atTop (𝓝 (M^2)) := by
     have hx : Tendsto (fun R : ℝ ↦ 2*e R) atTop (𝓝 0) := by simpa using he0.const_mul (2 : ℝ)
     have hy : Tendsto (fun R : ℝ ↦ Real.exp (2*e R)) atTop (𝓝 1) := by
-      simpa only [Function.comp_def, Real.exp_zero] using Real.continuous_exp.continuousAt.tendsto.comp hx
+      simpa only [Function.comp_def,
+          Real.exp_zero] using Real.continuous_exp.continuousAt.tendsto.comp hx
     simpa using hy.const_mul (M^2)
   have hfinal := ge_of_tendsto hlim hb
-  have hn : 0 < ‖A z‖ := norm_pos_iff.mpr hAz
   have hlog := Real.log_le_log (by positivity : 0 < ‖A z‖^2*Real.exp (2*p z)) hfinal
   rw [Real.log_mul (by positivity) (Real.exp_ne_zero _), Real.log_pow, Real.log_exp,
     Real.log_pow] at hlog

@@ -57,7 +57,8 @@ theorem levelSet_ineq_aux (hE : TheoremE) {E : ℂ → ℂ}
     heNormSq_mul hGHB
   have hTE := (hE _ hstrict' hE'0 ψ hψ α hα).1 _ hg
   -- termwise bound
-  have hterm : ∀ γ : phaseLevel ψ α, orthWeight (fun z ↦ E z * G z) γ * ‖(G (γ : ℝ) * f (γ : ℝ))‖ₑ ^ 2 ≤
+  have hterm : ∀ γ : phaseLevel ψ α,
+      orthWeight (fun z ↦ E z * G z) γ * ‖(G (γ : ℝ) * f (γ : ℝ))‖ₑ ^ 2 ≤
       ENNReal.ofReal (Real.pi / c1) * ‖f ((γ : ℝ) : ℂ)‖ₑ ^ 2 := by
     intro γ
     set x : ℝ := (γ : ℝ)
@@ -153,8 +154,7 @@ theorem levelSet_separated_aux (hPW : PaleyWienerThm) (hE : TheoremE) {E : ℂ �
     (hEHB : IsHB E) (hEPW : HEEqPW E) {φ : ℝ → ℝ} (hφ : IsPhaseFunction E φ) {α : ℝ}
     (hα : ¬ MemHE E (sAlpha E α)) : IsSeparated (phaseLevel φ α) := by
   obtain ⟨K, hK⟩ := levelSet_data_aux hE hEHB hEPW hφ hα
-  set Θ : ℝ := Real.sqrt ((Real.pi * Real.exp 1) ^ 2 * max K 0) with hΘ
-  have hΘ0 : 0 ≤ Θ := Real.sqrt_nonneg _
+  set Θ : ℝ := Real.sqrt ((Real.pi * Real.exp 1) ^ 2 * max K 0)
   refine ⟨1 / (Θ + 1), by positivity, ?_⟩
   intro γ hγ γ' hγ' hne
   obtain ⟨f, hf, hf1, hf0, hfK⟩ := hK γ hγ
@@ -182,7 +182,6 @@ theorem levelSet_separated_aux (hPW : PaleyWienerThm) (hE : TheoremE) {E : ℂ �
 theorem levelSet_cis_aux (hE : TheoremE) {E : ℂ → ℂ}
     (hEHB : IsHB E) (hEPW : HEEqPW E) {φ : ℝ → ℝ} (hφ : IsPhaseFunction E φ) {α : ℝ}
     (hα : ¬ MemHE E (sAlpha E α)) : IsCompleteInterpolating (phaseLevel φ α) := by
-  have hπ := Real.pi_pos
   have hstrict : IsStrictHB E := HEEqPW.isStrictHB hEHB hEPW
   have hE0 : ∀ x : ℝ, E x ≠ 0 := HEEqPW.ne_zero_ofReal hEHB hEPW
   obtain ⟨c, C, hc, hcC⟩ := hEPW.2

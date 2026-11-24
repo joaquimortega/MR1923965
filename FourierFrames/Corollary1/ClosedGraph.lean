@@ -25,7 +25,8 @@ noncomputable def pwLp {f : ℂ → ℂ} (hf : MemPW f) : Lp ℂ 2 (volume : Mea
 
 theorem norm_pwLp_sq {f : ℂ → ℂ} (hf : MemPW f) : ‖pwLp hf‖ ^ 2 = (pwNormSq f).toReal := by
   unfold pwLp
-  rw [Lp.norm_toLp, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hf.2.2.aestronglyMeasurable]
+  rw [Lp.norm_toLp, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
+    hf.2.2.aestronglyMeasurable]
   have h2 : ∀ x : ℝ, ‖f x‖ₑ ^ ((2 : ℝ≥0∞).toReal) = ‖f x‖ₑ ^ 2 := by
     intro x
     rw [ENNReal.toReal_ofNat, ENNReal.rpow_two]
@@ -159,7 +160,7 @@ theorem Tmap_continuous (hPW : PaleyWienerThm) : Continuous (Tmap hcis) := by
   have hc : ∀ ε : ℝ≥0∞, ε ≠ 0 → ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N,
       pwNormSq (fun z ↦ f m z - f n z) < ε := by
     intro ε hε
-    obtain ⟨r, hr0, hr1, hr2⟩ := ENNReal.lt_iff_exists_real_btwn.mp (pos_iff_ne_zero.mpr hε)
+    obtain ⟨r, -, hr1, hr2⟩ := ENNReal.lt_iff_exists_real_btwn.mp (pos_iff_ne_zero.mpr hε)
     have hr : 0 < r := ENNReal.ofReal_pos.mp hr1
     obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hcauchy (Real.sqrt r) (Real.sqrt_pos.mpr hr)
     refine ⟨N, fun m hm n hn ↦ ?_⟩
@@ -192,7 +193,8 @@ theorem Tmap_continuous (hPW : PaleyWienerThm) : Continuous (Tmap hcis) := by
   have hg_eq : g = interp hcis x := by
     apply interp_unique hcis x hg
     intro l hl
-    have h1 : Tendsto (fun n ↦ f n l) atTop (𝓝 (g l)) := (hloc.tendstoLocallyUniformlyOn (s := Set.univ)).tendsto_at (Set.mem_univ l)
+    have h1 : Tendsto (fun n ↦ f n l) atTop (𝓝 (g l)) :=
+      (hloc.tendstoLocallyUniformlyOn (s := Set.univ)).tendsto_at (Set.mem_univ l)
     have h2 : Tendsto (fun n ↦ f n l) atTop (𝓝 (x ⟨l, hl⟩)) := by
       have : ∀ n, f n l = u n ⟨l, hl⟩ := fun n ↦ by
         rw [hfdef]; simp only
@@ -219,8 +221,7 @@ theorem isSampling_aux (hPW : PaleyWienerThm) {Λ : Set ℝ} (hΛ : IsSeparated 
   obtain ⟨B, hB⟩ := plancherelPolya hPW hδ
   let T' : lp (fun _ : Λ ↦ ℂ) 2 →L[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
     { toLinearMap := Tmap hcis, cont := Tmap_continuous hcis hPW }
-  set C : ℝ := ‖T'‖ with hC
-  have hC0 : 0 ≤ C := norm_nonneg _
+  set C : ℝ := ‖T'‖
   -- the main inequality
   have key : ∀ f : ℂ → ℂ, MemPW f →
       pwNormSq f ≤ ENNReal.ofReal (C ^ 2) * sampleSum Λ f := by

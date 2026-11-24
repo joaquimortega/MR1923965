@@ -68,7 +68,6 @@ theorem abs_sigma_le (z : ℂ) (t : ℝ) : |sigma z t| ≤ Real.pi + ‖z‖ := 
 
 theorem argUp'_far (z : ℂ) {t : ℝ} (ht1 : 1 < |t|) (hz : ‖z‖ ≤ |t| / 2) :
     argUp' z t = Complex.arg (1 - z / t) := by
-  have ht0 : t ≠ 0 := fun h ↦ by rw [h] at ht1; norm_num at ht1
   have hwn : ‖z / (t : ℂ)‖ ≤ 1 / 2 := by
     rw [norm_div]
     have : ‖(t : ℂ)‖ = |t| := by simp
@@ -91,7 +90,6 @@ theorem argUp'_far (z : ℂ) {t : ℝ} (ht1 : 1 < |t|) (hz : ‖z‖ ≤ |t| / 2
 
 theorem abs_sigma_far (z : ℂ) {t : ℝ} (ht1 : 1 < |t|) (hz : ‖z‖ ≤ |t| / 2) :
     |sigma z t| ≤ ‖z‖ ^ 2 / t ^ 2 := by
-  have ht0 : t ≠ 0 := fun h ↦ by rw [h] at ht1; norm_num at ht1
   have hχ : chi t = 1 := by rw [chi_eq]; simp [not_le.mpr ht1]
   unfold sigma
   rw [hχ, one_mul, argUp'_far z ht1 hz]
@@ -114,7 +112,7 @@ theorem abs_sigma_far (z : ℂ) {t : ℝ} (ht1 : 1 < |t|) (hz : ‖z‖ ≤ |t| 
 
 theorem integrable_sigma_mul {g : ℝ → ℝ} (hg : Measurable g) {M : ℝ} (hM : ∀ t, |g t| ≤ M)
     (z : ℂ) : Integrable fun t ↦ sigma z t * g t := by
-  set T : ℝ := 2 * ‖z‖ + 2 with hT
+  set T : ℝ := 2 * ‖z‖ + 2
   have hT0 : 0 < T := by linarith [norm_nonneg z]
   have hmeas : Measurable fun t ↦ sigma z t * g t := (measurable_sigma z).mul hg
   rw [← integrableOn_univ, ← union_compl_self (Icc (-T) T)]
@@ -158,7 +156,8 @@ theorem integrable_potCInt {g : ℝ → ℝ} (hg : Measurable g) {M : ℝ} (hM :
 
 theorem potC'_re {g : ℝ → ℝ} (hg : Measurable g) {M : ℝ} (hM : ∀ t, |g t| ≤ M) (z : ℂ) :
     (potC' g z).re = OCS.multU g 0 z := by
-  rw [potC'_eq, ← RCLike.re_to_complex, ← integral_re (integrable_potCInt hg hM z), multU_eq_integral]
+  rw [potC'_eq, ← RCLike.re_to_complex, ← integral_re (integrable_potCInt hg hM z),
+    multU_eq_integral]
   congr 1; funext t
   simp [potCInt]
 
@@ -187,7 +186,8 @@ theorem sigma_ofReal (x t : ℝ) :
         indicator_of_notMem (show t ∉ Ioo 0 x from fun h' ↦ by linarith [h'.1])]
       ring
     · have : 0 ≤ 1 - x / t := le_of_not_gt (fun h' ↦ h (hx.mp h'))
-      rw [Complex.arg_ofReal_of_nonneg this, indicator_of_notMem (show t ∉ Ioo x 0 from fun h' ↦ h h'.1),
+      rw [Complex.arg_ofReal_of_nonneg this,
+        indicator_of_notMem (show t ∉ Ioo x 0 from fun h' ↦ h h'.1),
         indicator_of_notMem (show t ∉ Ioo 0 x from fun h' ↦ by linarith [h'.1])]
       ring
   · subst ht
@@ -202,7 +202,8 @@ theorem sigma_ofReal (x t : ℝ) :
         indicator_of_notMem (show t ∉ Ioo x 0 from fun h' ↦ by linarith [h'.2])]
       ring
     · have : 0 ≤ 1 - x / t := le_of_not_gt (fun h' ↦ h (hx.mp h'))
-      rw [Complex.arg_ofReal_of_nonneg this, indicator_of_notMem (show t ∉ Ioo 0 x from fun h' ↦ h h'.2),
+      rw [Complex.arg_ofReal_of_nonneg this,
+        indicator_of_notMem (show t ∉ Ioo 0 x from fun h' ↦ h h'.2),
         indicator_of_notMem (show t ∉ Ioo x 0 from fun h' ↦ by linarith [h'.2])]
       ring
 

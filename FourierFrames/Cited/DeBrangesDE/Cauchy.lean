@@ -80,7 +80,6 @@ theorem inv_norm_sq_le_of_le {z w : ℂ} {r : ℝ} (hr : 0 < r) (hzw : r ≤ ‖
   have h2 : (z.re - w.re) ^ 2 ≤ ‖z - w‖ ^ 2 := by
     rw [← sq_abs]; gcongr
   have h3 : r ^ 2 ≤ ‖z - w‖ ^ 2 := by gcongr
-  have hpos : 0 < (z.re - w.re) ^ 2 + r ^ 2 := by positivity
   calc (‖z - w‖ ^ 2)⁻¹ = 2 * (2 * ‖z - w‖ ^ 2)⁻¹ := by field_simp
     _ ≤ 2 * ((z.re - w.re) ^ 2 + r ^ 2)⁻¹ := by gcongr; linarith
 
@@ -157,7 +156,7 @@ theorem IsH2Cont.exists_side_seq {F : ℂ → ℂ} (hF : IsH2Cont F) {Y : ℝ} :
     simp only [hg, hF']
     rw [Set.piecewise_eq_of_mem]
     simpa using hy
-  set H : ℝ → ℝ≥0∞ := fun x ↦ ∫⁻ y in Ioc (0 : ℝ) Y, g ((x : ℂ) + (y : ℂ) * I) with hH
+  set H : ℝ → ℝ≥0∞ := fun x ↦ ∫⁻ y in Ioc (0 : ℝ) Y, g ((x : ℂ) + (y : ℂ) * I)
   have hHm : Measurable H := measurable_lintegral_strip hgm Y
   have hHfin : ∫⁻ x, H x ≠ ⊤ := by
     refine ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.ofReal_ne_top)
@@ -236,7 +235,7 @@ theorem IsH2Cont.integrable_line_of_dominated (hF : IsH2Cont F)
     Integrable fun x : ℝ ↦ G ((x : ℂ) + (y : ℂ) * I) := by
   have hcont : Continuous fun x : ℝ ↦ G ((x : ℂ) + (y : ℂ) * I) :=
     hc.comp_continuous (by fun_prop) (fun x ↦ by simpa using hy)
-  set a := w₀.re with ha
+  set a := w₀.re
   obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
     (hcont.continuousOn (s := Icc (a - 1) (a + 1)))
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM a ⟨by linarith, by linarith⟩)
@@ -293,9 +292,9 @@ theorem IsH2Cont.norm_integral_line_le (hF : IsH2Cont F)
     {ε Y : ℝ} (hε : 0 < ε) (hY0 : 0 ≤ Y) (hY : w₀.im + 1 ≤ Y) :
     ‖∫ x : ℝ, G ((x : ℂ) + (Y : ℂ) * I)‖ ≤
       ε / 2 * C + (1 / (2 * ε) + |A|) * (Real.pi / (Y - w₀.im)) := by
-  set a := w₀.re with ha
-  set b := w₀.im with hb
-  set k := 1 / (2 * ε) + |A| with hk
+  set a := w₀.re
+  set b := w₀.im
+  set k := 1 / (2 * ε) + |A|
   have hYb : 0 < Y - b := by linarith
   have hml := hF.memLp_line hY0
   have hF2 : Integrable fun x : ℝ ↦ ‖F ((x : ℂ) + (Y : ℂ) * I)‖ ^ 2 :=
@@ -308,8 +307,6 @@ theorem IsH2Cont.norm_integral_line_le (hF : IsH2Cont F)
     intro x
     have hn := norm_sq_line_sub x Y w₀
     have hd : 1 ≤ ‖(x : ℂ) + (Y : ℂ) * I - w₀‖ := by
-      have h1 : 1 ≤ ‖(x : ℂ) + (Y : ℂ) * I - w₀‖ ^ 2 := by
-        rw [hn]; nlinarith [sq_nonneg (x - w₀.re)]
       nlinarith [norm_nonneg ((x : ℂ) + (Y : ℂ) * I - w₀)]
     have := le_of_dom hd hε (hdom _ (by simpa using hY0) hd)
     rwa [hn] at this
@@ -331,9 +328,8 @@ theorem IsH2Cont.tendsto_integral_line_of_dominated (hF : IsH2Cont F)
   rw [Metric.tendsto_atTop]
   intro η hη
   set ε := η / (C + 1) with hε
-  have hC0 : (0 : ℝ) ≤ C := C.2
   have hε0 : 0 < ε := by positivity
-  set k := 1 / (2 * ε) + |A| with hk
+  set k := 1 / (2 * ε) + |A|
   refine ⟨max (max 0 (w₀.im + 1)) (w₀.im + 2 * k * Real.pi / η + 1), fun Y hY ↦ ?_⟩
   have hY0 : 0 ≤ Y := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hY
   have hY1 : w₀.im + 1 ≤ Y := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hY
@@ -409,7 +405,6 @@ theorem IsH2Cont.exists_sides_of_dominated (hF : IsH2Cont F)
           gcongr
           exact hRs n
       _ = ENNReal.ofReal (B n) := by
-          have hk : 0 ≤ (R n - ‖w₀‖)⁻¹ / 2 + |A| * (R n - ‖w₀‖)⁻¹ ^ 2 := by positivity
           rw [mul_one, hc1, hc2, hB_def, ← ENNReal.ofReal_ofNat 2,
             ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_mul (by positivity),
             ← ENNReal.ofReal_add (by positivity) (by positivity)]
@@ -479,7 +474,7 @@ theorem IsH2Cont.integrable_div {F : ℂ → ℂ} (hF : IsH2Cont F) {w : ℂ} (h
     simp only [Complex.sub_im, Complex.ofReal_im, Complex.zero_im, zero_sub, neg_eq_zero] at this
     exact this)
   have hcF : Continuous fun t : ℝ ↦ F (t : ℂ) :=
-    hF.continuousOn.comp_continuous Complex.continuous_ofReal (fun t ↦ by simp)
+    hF.continuousOn.comp_continuous Complex.continuous_ofReal (fun _ ↦ by simp)
   have hcont : Continuous fun t : ℝ ↦ F (t : ℂ) / ((t : ℂ) - w) :=
     hcF.div (by fun_prop) hne
   have hml := hF.memLp_real
@@ -491,8 +486,7 @@ theorem IsH2Cont.integrable_div {F : ℂ → ℂ} (hF : IsH2Cont F) {w : ℂ} (h
   have hn : ‖(t : ℂ) - w‖ ^ 2 = (t - w.re) ^ 2 + w.im ^ 2 := by
     have := norm_sq_line_sub t 0 w
     simpa using this
-  have hd : 0 < ‖(t : ℂ) - w‖ := norm_pos_iff.mpr (hne t)
-  show ‖F (t : ℂ) / ((t : ℂ) - w)‖ ≤ (‖F (t : ℂ)‖ ^ 2 + ((t - w.re) ^ 2 + w.im ^ 2)⁻¹) / 2
+  change ‖F (t : ℂ) / ((t : ℂ) - w)‖ ≤ (‖F (t : ℂ)‖ ^ 2 + ((t - w.re) ^ 2 + w.im ^ 2)⁻¹) / 2
   rw [norm_div, ← hn, div_eq_mul_inv, ← inv_pow]
   nlinarith [sq_nonneg (‖F (t : ℂ)‖ - ‖(t : ℂ) - w‖⁻¹)]
 
@@ -577,12 +571,10 @@ theorem norm_dslope_le {F : ℂ → ℂ} {w c : ℂ} (hw : 0 ≤ w.im) (hc : c.i
     have := congrArg Complex.im h
     simp only [Complex.sub_im, Complex.zero_im] at this
     linarith
-  have hδ : 0 < ‖w - c‖ := norm_pos_iff.mpr hwc
   have hκ : 0 < min (1 / 2) (-c.im / (2 * ‖w - c‖)) :=
     lt_min (by norm_num) (div_pos (by linarith) (by positivity))
-  set κ := min (1 / 2) (-c.im / (2 * ‖w - c‖)) with hκdef
+  set κ := min (1 / 2) (-c.im / (2 * ‖w - c‖))
   have hk := norm_sub_ge_mul_norm_sub hz hc hw
-  have hdpos : 0 < ‖z - w‖ := by linarith
   rw [dslope_of_ne _ hzw, slope_def_field, sub_mul_div_self_eq_zero F hwc, sub_zero, norm_div]
   have h1 : ‖F z - F w * ((w - c) / (z - c))‖ ≤ ‖F z‖ + ‖F w‖ * ‖w - c‖ / (κ * ‖z - w‖) := by
     calc ‖F z - F w * ((w - c) / (z - c))‖ ≤ ‖F z‖ + ‖F w * ((w - c) / (z - c))‖ :=
@@ -745,13 +737,11 @@ theorem IsH2Cont.poisson {F : ℂ → ℂ} (hF : IsH2Cont F) {w : ℂ} (hw : 0 <
       have := congrArg Complex.im h
       simp only [Complex.sub_im, Complex.ofReal_im, Complex.zero_im, Complex.conj_im] at this
       linarith
-    have hX : ((t - w.re) ^ 2 + w.im ^ 2 : ℝ) ≠ 0 := by positivity
     have e : F (t : ℂ) / ((t : ℂ) - w) - F (t : ℂ) / ((t : ℂ) - conj w) =
         F (t : ℂ) * ((w - conj w) / (((t : ℂ) - w) * ((t : ℂ) - conj w))) := by
       field_simp
       ring
     rw [e, cauchy_pair_eq]
-    have hX' : (((t - w.re) ^ 2 + w.im ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hX
     push_cast
     field_simp
   simp_rw [hpt] at hsub
@@ -805,7 +795,7 @@ theorem IsH2Cont.lintegral_line_le {F : ℂ → ℂ} (hF : IsH2Cont F) {y : ℝ}
   have hPm : Measurable fun p : ℝ × ℝ ↦ ENNReal.ofReal (P p.1 p.2) :=
     ENNReal.measurable_ofReal.comp (by fun_prop)
   have hFm : Measurable fun t : ℝ ↦ ‖F (t : ℂ)‖ₑ :=
-    (hF.continuousOn.comp_continuous Complex.continuous_ofReal (fun t ↦ by simp)).measurable.eNorm
+    (hF.continuousOn.comp_continuous Complex.continuous_ofReal (fun _ ↦ by simp)).measurable.eNorm
   have hint : ∀ x, ∫⁻ t, ENNReal.ofReal (P x t) = 1 := fun x ↦ lintegral_poissonKernel x hy
   have hint' : ∀ t, ∫⁻ x, ENNReal.ofReal (P x t) = 1 := by
     intro t

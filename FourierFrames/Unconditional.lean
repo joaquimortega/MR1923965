@@ -23,9 +23,10 @@ import FourierFrames.Cited.Pavlov
 # The main results with the proved cited results discharged
 
 Phase 2 proves the Paley–Wiener theorem (`paleyWiener_holds`), de Branges' Theorems C, D and E
-(`theoremC_holds`, `theoremD_holds`, `theoremE_holds`), Theorem F (`theoremF_holds`), the John–Nirenberg inequality
-(`johnNirenberg_holds`) and Duffin–Schaeffer's Lemma III (`dsPerturbation_holds`).  This file
-applies them to the main theorems.  The results that need only these hypotheses become
+(`theoremC_holds`, `theoremD_holds`, `theoremE_holds`), Theorem F (`theoremF_holds`), the
+John–Nirenberg inequality (`johnNirenberg_holds`) and Duffin–Schaeffer's Lemma III
+(`dsPerturbation_holds`).  This file applies them to the main theorems.  The results that need
+only these hypotheses become
 unconditional (`*_unconditional`). Pavlov's BMO necessity theorem (`pavlovBMO_holds`)
 also makes Landau's inequality unconditional. The earlier versions with explicit hypotheses
 are retained for compatibility.

@@ -22,8 +22,7 @@ theorem potCInt_eq_log (g : ℝ → ℝ) {z : ℂ} (hz : 0 < z.im) (t : ℝ) :
   by_cases ht : t = 0
   · subst ht
     simp [potCInt, potKernel, sigma, argUp', chi]
-  · have htc : (t : ℂ) ≠ 0 := by exact_mod_cast ht
-    have him : (1 - z / (t : ℂ)).im = -(z.im / t) := by
+  · have him : (1 - z / (t : ℂ)).im = -(z.im / t) := by
       rw [Complex.sub_im, Complex.one_im, Complex.div_ofReal_im]; ring
     have hne : (1 - z / (t : ℂ)).im ≠ 0 := by
       rw [him]; exact neg_ne_zero.mpr (div_ne_zero hz.ne' ht)
@@ -118,7 +117,6 @@ theorem integrable_potFBound (M δ : ℝ) {R : ℝ} (hR : 0 ≤ R) : Integrable 
 theorem norm_potF'_le {g : ℝ → ℝ} {M : ℝ} (hM : ∀ t, |g t| ≤ M) {δ R : ℝ} (hδ : 0 < δ)
     {z : ℂ} (hz : δ ≤ z.im) (hzR : ‖z‖ ≤ R) (t : ℝ) :
     ‖potF' g z t‖ ≤ potFBound M δ R t := by
-  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0)
   have hR0 : 0 ≤ R := (norm_nonneg z).trans hzR
   unfold potF' potFBound
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
@@ -134,7 +132,8 @@ theorem norm_potF'_le {g : ℝ → ℝ} {M : ℝ} (hM : ∀ t, |g t| ≤ M) {δ 
     have h2 : ‖(chi t : ℂ) / (t : ℂ)‖ ≤ 1 := by
       rw [← Complex.ofReal_div, Complex.norm_real, Real.norm_eq_abs]; exact abs_chi_div_le t
     calc ‖1 / (z - (t : ℂ)) + (chi t : ℂ) / (t : ℂ)‖ * |g t| ≤ (1 / δ + 1) * M :=
-          mul_le_mul ((norm_add_le _ _).trans (add_le_add h1 h2)) (hM t) (abs_nonneg _) (by positivity)
+          mul_le_mul ((norm_add_le _ _).trans (add_le_add h1 h2)) (hM t) (abs_nonneg _)
+            (by positivity)
       _ = M * (1 / δ + 1) := by ring
   · rw [indicator_of_notMem ht, indicator_of_mem (by simpa using ht), zero_add]
     have htT : 2 * R + 2 < |t| := by
@@ -165,7 +164,6 @@ theorem norm_potF'_le {g : ℝ → ℝ} {M : ℝ} (hM : ∀ t, |g t| ≤ M) {δ 
           rw [div_le_div_iff₀ (by positivity) (by positivity)]
           have : ‖z‖ * (t ^ 2) ≤ 2 * R * (|t| * ‖z - (t : ℂ)‖) := by
             rw [← sq_abs t]
-            have h1 : ‖z‖ ≤ R := hzR
             nlinarith [norm_nonneg z, mul_le_mul_of_nonneg_left hzt2 hpos.le]
           exact this
       _ = M * (2 * R) * (t ^ 2)⁻¹ := by ring

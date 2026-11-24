@@ -78,7 +78,7 @@ theorem deBrangesKernel_eq_dslope {E : ℂ → ℂ} (hE : Differentiable ℂ E) 
     have hd1 : DifferentiableAt ℂ (fun z ↦ E z * conj (E w)) (conj w) := (hE _).mul_const _
     have hd2 : DifferentiableAt ℂ (fun z ↦ fstar E z * conj (fstar E w)) (conj w) :=
       ((Differentiable.fstar hE) _).mul_const _
-    show _ = deriv (fun z ↦ E z * conj (E w) - fstar E z * conj (fstar E w)) (conj w)
+    change _ = deriv (fun z ↦ E z * conj (E w) - fstar E z * conj (fstar E w)) (conj w)
     rw [deriv_fun_sub hd1 hd2, deriv_mul_const (hE _),
       deriv_mul_const ((Differentiable.fstar hE) _)]
   · rw [dslope_of_ne _ hz, slope_def_field, kernelNum_conj_self, sub_zero,
@@ -133,7 +133,7 @@ theorem conj_deBrangesKernel (E : ℂ → ℂ) (w z : ℂ) :
 theorem fstar_deBrangesKernel (E : ℂ → ℂ) (w : ℂ) :
     fstar (deBrangesKernel E w) = deBrangesKernel E (conj w) := by
   funext z
-  show conj (deBrangesKernel E w (conj z)) = _
+  change conj (deBrangesKernel E w (conj z)) = _
   rw [conj_deBrangesKernel E]
   by_cases h : w = z
   · subst h; rfl
@@ -240,7 +240,7 @@ theorem exists_bound_deBrangesKernel {E : ℂ → ℂ} (hE : Differentiable ℂ 
     intro u hu
     have e : deriv (kernelNum E w) u =
         deriv E u * conj (E w) - conj (deriv E (conj u)) * conj (fstar E w) := by
-      show deriv (fun z ↦ E z * conj (E w) - fstar E z * conj (fstar E w)) u = _
+      change deriv (fun z ↦ E z * conj (E w) - fstar E z * conj (fstar E w)) u = _
       rw [deriv_fun_sub ((hE u).mul_const _) (((Differentiable.fstar hE) u).mul_const _),
         deriv_mul_const (hE u), deriv_mul_const ((Differentiable.fstar hE) u), deriv_fstar]
     rw [e]
@@ -295,7 +295,8 @@ theorem integrand_eq {E : ℂ → ℂ} (w : ℂ) (f : ℂ → ℂ) {t : ℝ} (hE
 
 /-- Decomposition of the integrand at a real point `x` (`t ≠ x`), with `A = f/E`, `g = f^*/E`,
 `ψ(t) = i/(t - x + i)`:
-`(-i/2π) [E(x) (A(t) - A(x)ψ(t))/(t-x) - E^*(x) conj((g(t) - g(x)ψ(t))/(t-x)) + f(x) 2i/((t-x)²+1)]`. -/
+`(-i/2π) [E(x) (A(t) - A(x)ψ(t))/(t-x) - E^*(x) conj((g(t) - g(x)ψ(t))/(t-x)) + f(x)
+2i/((t-x)²+1)]`. -/
 theorem integrand_eq_real {E : ℂ → ℂ} (f : ℂ → ℂ) {x t : ℝ} (hEx : E x ≠ 0) (hEt : E t ≠ 0)
     (ht : t ≠ x) :
     f t * conj (deBrangesKernel E x t) / ((‖E t‖ ^ 2 : ℝ) : ℂ) =
@@ -337,7 +338,7 @@ theorem isH2Upper_of_decay {G : ℂ → ℂ} (hG : DifferentiableOn ℂ G {z : �
     (A r M : ℝ) (hr : 0 < r)
     (hfar : ∀ z : ℂ, 0 < z.im → r ≤ ‖z - c‖ → ‖G z‖ ≤ A / ‖z - c‖)
     (hnear : ∀ z : ℂ, 0 < z.im → ‖z - c‖ < r → ‖G z‖ ≤ M) : IsH2Upper G := by
-  set a := c.re with ha
+  set a := c.re
   set b : ℝ → ℝ := fun x ↦ (Icc (a - r) (a + r)).indicator (fun _ ↦ M ^ 2) x +
     2 * A ^ 2 * ((x - a) ^ 2 + r ^ 2)⁻¹ with hb
   have hbI : Integrable b :=
@@ -366,7 +367,6 @@ theorem isH2Upper_of_decay {G : ℂ → ℂ} (hG : DifferentiableOn ℂ G {z : �
     have : 0 ≤ 2 * A ^ 2 * ((x - a) ^ 2 + r ^ 2)⁻¹ := by positivity
     linarith
   · rw [not_lt] at hnr
-    have hd : 0 < ‖(x : ℂ) + (y : ℂ) * I - c‖ := hr.trans_le hnr
     have h1 := hfar _ hz hnr
     have h2 : ‖G ((x : ℂ) + (y : ℂ) * I)‖ ^ 2 ≤ A ^ 2 * (‖(x : ℂ) + (y : ℂ) * I - c‖ ^ 2)⁻¹ := by
       calc ‖G ((x : ℂ) + (y : ℂ) * I)‖ ^ 2 ≤ (A / ‖(x : ℂ) + (y : ℂ) * I - c‖) ^ 2 :=
@@ -532,7 +532,7 @@ theorem integrable_heInner {E f g : ℂ → ℂ} (hE : Differentiable ℂ E) (h0
     rw [norm_div, norm_mul, Complex.norm_conj, norm_div, norm_div, Complex.norm_real,
       Real.norm_of_nonneg (by positivity)]
     field_simp
-  show _ ≤ (‖f t / E t‖ ^ 2 + ‖g t / E t‖ ^ 2) / 2
+  change _ ≤ (‖f t / E t‖ ^ 2 + ‖g t / E t‖ ^ 2) / 2
   rw [e]
   nlinarith [sq_nonneg (‖f t / E t‖ - ‖g t / E t‖)]
 

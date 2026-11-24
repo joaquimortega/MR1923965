@@ -9,18 +9,18 @@ import FourierFrames.Corollary1.Rotate
 import FourierFrames.Corollary1.Kernel
 import FourierFrames.Corollary1.ClosedGraph
 
+/-!
+# M04 — Corollary 1 and the remark of p. 797
+
+See `blueprint/M04_Sufficiency.md`.
+-/
+
 open MeasureTheory Metric Set Complex Filter Topology
 open scoped ENNReal NNReal ComplexConjugate
 
 namespace FF
 
 open Suff
-
-/-!
-# M04 — Corollary 1 and the remark of p. 797
-
-See `blueprint/M04_Sufficiency.md`.
--/
 
 /-! ## Enumerating a level set by `ℤ` -/
 
@@ -152,9 +152,9 @@ theorem zero_set_single {E : ℂ → ℂ} (hE : IsStrictHB E) (hE0 : ∀ x : ℝ
     E z + fstar E z = 0 ↔ ∃ x ∈ phaseLevel φ (Real.pi / 2), z = (x : ℂ) := by
   have h1 : IsPhaseFunction (fun _ : ℂ ↦ (1 : ℂ)) (fun _ ↦ (0 : ℝ)) :=
     ⟨continuous_const, fun x ↦ by simp⟩
-  have := zero_set_eq_phaseLevel hE isHB_one hE0 (fun x ↦ one_ne_zero) hφ h1 z
+  have := zero_set_eq_phaseLevel hE isHB_one hE0 (fun _ ↦ one_ne_zero) hφ h1 z
   simp only [fstar, map_one, mul_one] at this
-  show E z + conj (E (conj z)) = 0 ↔ _
+  change E z + conj (E (conj z)) = 0 ↔ _
   rw [this]
   simp only [add_zero, Set.mem_image]
   constructor
@@ -259,7 +259,7 @@ theorem levelSet_eq_of_cis (hPW : PaleyWienerThm) (hD : TheoremD) {E : ℂ → �
   have hKz : K = fun _ ↦ 0 := by
     obtain ⟨f, -, hfu⟩ := hcis (fun _ ↦ 0) (by simp)
     have h1 := hfu K ⟨hKPW, fun b hb ↦ hK0 b hb⟩
-    have h2 := hfu (fun _ ↦ 0) ⟨memPW_zero, fun b hb ↦ rfl⟩
+    have h2 := hfu (fun _ ↦ 0) ⟨memPW_zero, fun b _ ↦ rfl⟩
     exact h1.trans h2.symm
   have hgx : MemPW (fun z ↦ g (z - x)) := hgPW.comp_sub_ofReal x
   have h1 := hrep _ ((hEPW.1 _).mpr hgx)

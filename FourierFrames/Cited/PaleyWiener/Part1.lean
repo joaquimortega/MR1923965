@@ -83,16 +83,19 @@ theorem differentiable_ft {g : ℝ → ℂ} (hg : L2pi g) : Differentiable ℂ (
     (μ := volume) (a := -Real.pi) (b := Real.pi)
     (F := fun (z : ℂ) (t : ℝ) ↦ g t * Complex.exp (I * z * t))
     (F' := fun (z : ℂ) (t : ℝ) ↦ g t * (I * t) * Complex.exp (I * z * t))
-    (x₀ := z₀) (s := Metric.ball z₀ 1) (bound := fun t ↦ ‖g t‖ * Real.pi * Real.exp (Real.pi * (‖z₀‖ + 1)))
+    (x₀ := z₀) (s := Metric.ball z₀ 1) (bound := fun t ↦
+        ‖g t‖ * Real.pi * Real.exp (Real.pi * (‖z₀‖ + 1)))
     (Metric.ball_mem_nhds _ one_pos) (Eventually.of_forall hmeas) hF
     (by
       have := (hmeas z₀)
-      refine AEStronglyMeasurable.congr (this.mul (by fun_prop : AEStronglyMeasurable (fun t : ℝ ↦ (I * (t : ℂ))) _)) ?_
+      refine AEStronglyMeasurable.congr (this.mul (by
+          fun_prop : AEStronglyMeasurable (fun t : ℝ ↦ (I * (t : ℂ))) _)) ?_
       exact Eventually.of_forall fun t ↦ by simp only [Pi.mul_apply]; ring)
     (by
       refine Eventually.of_forall fun t ht z hz ↦ ?_
       have htπ := abs_le_pi_of_mem_uIoc ht
-      rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
+      rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
+          Real.norm_eq_abs]
       have hz' : ‖z‖ ≤ ‖z₀‖ + 1 := by
         have := Metric.mem_ball.1 hz
         rw [dist_eq_norm] at this
@@ -159,13 +162,10 @@ theorem ft_add_intCast {g : ℝ → ℂ} (x : ℝ) (k : ℤ) :
 /-- The Fourier coefficient of `g` on `[-π, π]` (period `2π`) is `(2π)⁻¹ ft g (-n)`. -/
 theorem ft_intCast_eq_fourierCoeffOn {g : ℝ → ℂ} (n : ℤ) :
     ft g (n : ℂ) =
-      (2 * Real.pi : ℂ) * fourierCoeffOn (by linarith [Real.pi_pos] : -Real.pi < Real.pi) g (-n) := by
+      (2 * Real.pi : ℂ) * fourierCoeffOn (by linarith [Real.pi_pos] : -Real.pi < Real.pi) g (-n) :=
+          by
   rw [fourierCoeffOn_eq_integral]
   unfold ft
-  have h2 : (Real.pi - -Real.pi) = 2 * Real.pi := by ring
-  have hne : (2 * Real.pi : ℂ) ≠ 0 := by
-    have := Real.pi_pos.ne'
-    simp [this]
   have hf : ∀ x : ℝ, fourier (- -n) (x : AddCircle (Real.pi - -Real.pi)) =
       Complex.exp (I * n * x) := by
     intro y
@@ -175,7 +175,8 @@ theorem ft_intCast_eq_fourierCoeffOn {g : ℝ → ℂ} (n : ℤ) :
     have : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_pos.ne'
     field_simp
     ring
-  have hI : ∫ (x : ℝ) in -Real.pi..Real.pi, (fourier (- -n)) (x : AddCircle (Real.pi - -Real.pi)) * g x
+  have hI : ∫ (x : ℝ) in -Real.pi..Real.pi,
+      (fourier (- -n)) (x : AddCircle (Real.pi - -Real.pi)) * g x
       = ∫ (t : ℝ) in -Real.pi..Real.pi, g t * Complex.exp (I * n * t) :=
     intervalIntegral.integral_congr fun t _ ↦ by simp only [hf]; ring
   simp only [smul_eq_mul]
@@ -219,7 +220,8 @@ theorem tsum_enorm_sq_ft_add_intCast {g : ℝ → ℂ} (hg : L2pi g) (x : ℝ) :
   rw [← h1]
   have hint : Integrable (fun t ↦ ‖g t‖ ^ 2) (volume.restrict (Ioc (-Real.pi) Real.pi)) :=
     (memLp_two_iff_integrable_sq_norm (MemLp.aestronglyMeasurable hg)).1 hg
-  rw [ENNReal.ofReal_mul (by positivity), intervalIntegral.integral_of_le (by linarith [Real.pi_pos]),
+  rw [ENNReal.ofReal_mul (by positivity),
+      intervalIntegral.integral_of_le (by linarith [Real.pi_pos]),
     ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall fun t ↦ by positivity)]
   congr 1
   refine lintegral_congr fun t ↦ ?_
@@ -228,7 +230,7 @@ theorem tsum_enorm_sq_ft_add_intCast {g : ℝ → ℂ} (hg : L2pi g) (x : ℝ) :
 /-- Unit-interval decomposition of `∫_ℝ |F|²` for measurable `F`. -/
 theorem lintegral_enorm_sq_eq_lintegral_tsum {F : ℝ → ℂ} (hF : Measurable F) :
     ∫⁻ x : ℝ, ‖F x‖ₑ ^ 2 = ∫⁻ x in Ico (0 : ℝ) 1, ∑' k : ℤ, ‖F (x + k)‖ₑ ^ 2 := by
-  set G : ℝ → ℝ≥0∞ := fun x ↦ ‖F x‖ₑ ^ 2 with hG
+  set G : ℝ → ℝ≥0∞ := fun x ↦ ‖F x‖ₑ ^ 2
   have hGm : Measurable G := (hF.eNorm).pow_const 2
   have h1 : ∫⁻ x : ℝ, G x = ∑' k : ℤ, ∫⁻ x in Ico (k : ℝ) (k + 1), G x := by
     rw [← lintegral_iUnion (fun k ↦ measurableSet_Ico) (pairwise_disjoint_Ico_intCast ℝ)]

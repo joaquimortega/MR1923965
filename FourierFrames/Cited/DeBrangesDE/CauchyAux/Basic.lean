@@ -44,7 +44,7 @@ theorem exists_ge_add_neg_le_one {H : ℝ → ℝ≥0∞} (hH : Measurable H) (h
     (a : ℝ) : ∃ x, a ≤ x ∧ H x + H (-x) ≤ 1 := by
   by_contra hcon
   push Not at hcon
-  have h1 : ∫⁻ x in Ici a, (1 : ℝ≥0∞) ≤ ∫⁻ x in Ici a, (H x + H (-x)) :=
+  have h1 : ∫⁻ _ in Ici a, (1 : ℝ≥0∞) ≤ ∫⁻ x in Ici a, (H x + H (-x)) :=
     setLIntegral_mono' measurableSet_Ici fun x hx ↦ (hcon x hx).le
   have h2 : ∫⁻ x in Ici a, (H x + H (-x)) ≤ ∫⁻ x, (H x + H (-x)) :=
     setLIntegral_le_lintegral _ _
@@ -94,15 +94,13 @@ theorem rect_identity {G : ℂ → ℂ} {Y : ℝ} (hY : 0 < Y)
 `g ≤ (ε/2) f² + (1/(2ε) + |A|) d⁻²`. -/
 theorem le_of_dom {g f d A ε : ℝ} (hd : 1 ≤ d) (hε : 0 < ε) (h : g ≤ f / d + A / d ^ 2) :
     g ≤ ε / 2 * f ^ 2 + (1 / (2 * ε) + |A|) * (d ^ 2)⁻¹ := by
-  have hd0 : 0 < d := by linarith
   have h1 : f / d ≤ ε / 2 * f ^ 2 + 1 / (2 * ε) * (d ^ 2)⁻¹ := by
     rw [div_eq_mul_inv, ← inv_pow]
-    have key : 0 ≤ (ε * f - d⁻¹) ^ 2 := sq_nonneg _
     have e : (ε / 2 * f ^ 2 + 1 / (2 * ε) * d⁻¹ ^ 2) * (2 * ε) = ε ^ 2 * f ^ 2 + d⁻¹ ^ 2 := by
       field_simp
     refine le_of_mul_le_mul_right ?_ (by positivity : 0 < 2 * ε)
     rw [e]
-    nlinarith
+    nlinarith [sq_nonneg (ε * f - d⁻¹)]
   have h2 : A / d ^ 2 ≤ |A| * (d ^ 2)⁻¹ := by
     rw [div_eq_mul_inv]
     exact mul_le_mul_of_nonneg_right (le_abs_self A) (by positivity)

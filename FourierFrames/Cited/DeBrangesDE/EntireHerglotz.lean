@@ -38,7 +38,7 @@ theorem continuousOn_poissonKernel_sphere {u : ℂ} {R : ℝ} (hu : ‖u‖ < R)
   apply ContinuousAt.continuousWithinAt
   have h1 : ‖(ζ - 0) - (u - 0)‖ ^ 2 ≠ 0 := by
     simpa [sub_eq_zero] using hne
-  show ContinuousAt (fun z ↦ (‖z - 0‖ ^ 2 - ‖u - 0‖ ^ 2) / ‖(z - 0) - (u - 0)‖ ^ 2) ζ
+  change ContinuousAt (fun z ↦ (‖z - 0‖ ^ 2 - ‖u - 0‖ ^ 2) / ‖(z - 0) - (u - 0)‖ ^ 2) ζ
   have hnum : ContinuousAt (fun z : ℂ ↦ ‖z - 0‖ ^ 2 - ‖u - 0‖ ^ 2) ζ := by fun_prop
   have hden : ContinuousAt (fun z : ℂ ↦ ‖(z - 0) - (u - 0)‖ ^ 2) ζ := by fun_prop
   exact hnum.div hden h1
@@ -114,7 +114,6 @@ theorem kernel_ratio_le {R r : ℝ} {w w' ζ : ℂ} (hr : 0 < r) (hrR : r < R) (
   have ha' : ‖ζ - w'‖ ≤ R + r := (norm_sub_le _ _).trans (by linarith)
   have hb' : ‖ζ - conj w'‖ ≤ R + r :=
     (norm_sub_le _ _).trans (by rw [Complex.norm_conj]; linarith)
-  have hwn := norm_nonneg w
   have hw'n := norm_nonneg w'
   have h1 : (R ^ 2 - ‖w‖ ^ 2) / (‖ζ - w‖ ^ 2 * ‖ζ - conj w‖ ^ 2) ≤ R ^ 2 / (R - r) ^ 4 := by
     apply div_le_div₀ (by positivity) (by nlinarith) (by positivity)
@@ -150,7 +149,7 @@ theorem continuousOn_pickKer {R : ℝ} {w : ℂ} (hw : ‖w‖ < R) :
   apply ContinuousAt.continuousWithinAt
   have h1 : ‖ζ - w‖ ^ 2 * ‖ζ - conj w‖ ^ 2 ≠ 0 := by
     apply mul_ne_zero <;> simpa [sub_eq_zero]
-  show ContinuousAt (fun ζ ↦ (R ^ 2 - ‖w‖ ^ 2) / (‖ζ - w‖ ^ 2 * ‖ζ - conj w‖ ^ 2)) ζ
+  change ContinuousAt (fun ζ ↦ (R ^ 2 - ‖w‖ ^ 2) / (‖ζ - w‖ ^ 2 * ‖ζ - conj w‖ ^ 2)) ζ
   have hnum : ContinuousAt (fun _ : ℂ ↦ R ^ 2 - ‖w‖ ^ 2) ζ := continuousAt_const
   have hden : ContinuousAt (fun ζ : ℂ ↦ ‖ζ - w‖ ^ 2 * ‖ζ - conj w‖ ^ 2) ζ := by fun_prop
   exact hnum.div hden h1
@@ -205,7 +204,7 @@ theorem im_div_im_le {h : ℂ → ℂ} (hd : Differentiable ℂ h)
           (κ R)).circleIntegrable'
       · intro ζ hζ
         rw [mem_sphere_zero_iff_norm, abs_of_pos hR] at hζ
-        show pickKer R w ζ * m ζ ≤ κ R * (pickKer R w' ζ * m ζ)
+        change pickKer R w ζ * m ζ ≤ κ R * (pickKer R w' ζ * m ζ)
         exact (mul_le_mul_of_nonneg_right (kernel_ratio_le hr hrR hwr hw'r hζ) (hm ζ)).trans_eq
           (mul_assoc _ _ _)
     rw [Real.circleAverage_smul, smul_eq_mul] at hle

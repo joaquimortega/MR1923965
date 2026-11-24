@@ -150,7 +150,7 @@ theorem meanOsc_conjugatePoisson_le :
       apply abs_le.mpr
       dsimp [c, r]
       constructor <;> linarith [hx.1, hx.2]
-    obtain ⟨hfi, hfb⟩ := conjugatePoissonFarFraction_integrable_bound hu hM.le hosc hy hr hxc
+    obtain ⟨_, hfb⟩ := conjugatePoissonFarFraction_integrable_bound hu hM.le hosc hy hr hxc
     have hnorm : |Real.pi⁻¹ *
         ∫ t in (Icc (c-2*r) (c+2*r))ᶜ, conjugatePoissonFarFraction y x c t *
           (u t-intervalMean u (c-2*r) (c+2*r))| ≤ (40/Real.pi)*M := by

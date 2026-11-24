@@ -6,16 +6,16 @@ Authors: Joaquim Ortega-Cerdà
 import FourierFrames.Theorem1.Necessity
 import FourierFrames.Theorem1.Sufficiency
 
-open MeasureTheory Metric Set Complex Filter Topology
-open scoped ENNReal NNReal ComplexConjugate
-
-namespace FF
-
 /-!
 # M04 — `theorem1`
 
 See `blueprint/M04_Sufficiency.md`.
 -/
+
+open MeasureTheory Metric Set Complex Filter Topology
+open scoped ENNReal NNReal ComplexConjugate
+
+namespace FF
 
 /-- **Theorem 1** (p. 795): a separated sequence `Λ` is sampling for `PW` if and only if there are
 `E, F ∈ \overline{HB}` with `H(E) = PW` such that `Λ` is the zero set of `EF + E^*F^*`. -/

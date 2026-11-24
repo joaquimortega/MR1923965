@@ -55,8 +55,8 @@ theorem finset_sum_le (h : RegData ψ t C M) {x : ℝ} (hx : 0 < x) (F : Finset 
   classical
   have hM := one_le_M h
   have hs := h.sum_le x hx
-  set S : Set ℕ := {n : ℕ | 1 ≤ n ∧ x / 2 < t n ∧ t n < 2 * x} with hS
-  set g : ℕ → ℝ := fun n => cellLen t n ^ 2 / ((x - t n) ^ 2 + cellLen t n ^ 2) with hg
+  set S : Set ℕ := {n : ℕ | 1 ≤ n ∧ x / 2 < t n ∧ t n < 2 * x}
+  set g : ℕ → ℝ := fun n => cellLen t n ^ 2 / ((x - t n) ^ 2 + cellLen t n ^ 2)
   have hg0 : ∀ n, 0 ≤ g n := fun n => by positivity
   have hsub : ENNReal.ofReal (∑ n ∈ F, g n) ≤ ENNReal.ofReal M := by
     rw [ENNReal.ofReal_sum_of_nonneg (fun n _ => hg0 n)]

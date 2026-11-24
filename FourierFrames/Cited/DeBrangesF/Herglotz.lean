@@ -58,7 +58,6 @@ lemma inv_sq_eq (t : ℝ) {z : ℂ} (hz : 0 < z.im) :
 lemma norm_kernel_le {z : ℂ} {r R : ℝ} (hr : 0 < r) (hz : r ≤ z.im)
     (hR : ‖z‖ ≤ R) (t : ℝ) :
     ‖kernel t z‖ ≤ ((1 + R ^ 2) * r⁻¹ + R) * (1 / (1 + t ^ 2)) := by
-  have hR0 : 0 ≤ R := (norm_nonneg _).trans hR
   have hnum : ‖1 + z ^ 2‖ ≤ 1 + R ^ 2 := by
     calc
       ‖1 + z ^ 2‖ ≤ ‖(1 : ℂ)‖ + ‖z ^ 2‖ := norm_add_le _ _
@@ -206,7 +205,8 @@ theorem herglotzG_spec {μ : Measure ℝ}
       (poissonInt μ z).toReal =
           ∫ t : ℝ, z.im / (Real.pi * ((t - z.re) ^ 2 + z.im ^ 2)) ∂μ := by
         symm
-        exact integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall hpos) hip.aestronglyMeasurable
+        exact integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall hpos)
+            hip.aestronglyMeasurable
       _ = (∫ t : ℝ, (-I / Real.pi) * Herglotz.kernel t z ∂μ).re := by
         calc
           _ = ∫ t : ℝ, ((-I / Real.pi) * Herglotz.kernel t z).re ∂μ :=
