@@ -122,7 +122,7 @@ theorem Grid.locallyIntegrable_log_infDist (g : Grid Γ) :
 
 /-- On intervals far from the grid the logarithmic distance has bounded oscillation. -/
 theorem Grid.meanOsc_log_infDist_le_of_far (g : Grid Γ) {a b : ℝ} (hab : a < b)
-    (hfar : 2*(b-a) ≤ Metric.infDist a Γ) :
+    (hfar : 2 * (b - a) ≤ Metric.infDist a Γ) :
     meanOsc (fun x ↦ Real.log (Metric.infDist x Γ)) a b ≤ 2*Real.log 2 := by
   let d := Metric.infDist a Γ
   have hd : 0 < d := lt_of_lt_of_le (by linarith) hfar
@@ -159,7 +159,7 @@ theorem Grid.meanOsc_log_infDist_le_of_far (g : Grid Γ) {a b : ℝ} (hab : a < 
 
 /-- Every point within half the lower gap belongs to the central Voronoi cell. -/
 theorem Grid.mem_cell_of_abs_sub_le (g : Grid Γ) {k : ℤ} {x : ℝ}
-    (hx : |x-g.point k| ≤ g.lower/2) : x ∈ cell g k := by
+    (hx : |x - g.point k| ≤ g.lower / 2) : x ∈ cell g k := by
   have hxl := (abs_le.mp hx).1
   have hxr := (abs_le.mp hx).2
   have hl := g.gap_lower (k-1)
@@ -170,8 +170,8 @@ theorem Grid.mem_cell_of_abs_sub_le (g : Grid Γ) {k : ℤ} {x : ℝ}
 
 /-- On a short interval starting near the grid, one node is nearest everywhere. -/
 theorem Grid.exists_nearest_on_short_interval (g : Grid Γ) {a b : ℝ}
-    (hab : a < b) (hsmall : b-a < g.lower/8)
-    (hnear : Metric.infDist a Γ < 2*(b-a)) :
+    (hab : a < b) (hsmall : b - a < g.lower / 8)
+    (hnear : Metric.infDist a Γ < 2 * (b - a)) :
     ∃ k : ℤ, |g.point k-a| < 2*(b-a) ∧
       ∀ x ∈ Icc a b, Metric.infDist x Γ = |x-g.point k| := by
   obtain ⟨k, hk⟩ := g.exists_cell a

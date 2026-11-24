@@ -42,7 +42,7 @@ lemma continuous_conjugatePoissonFarFraction {y : ℝ} (hy : 0 < y) (x c : ℝ) 
   exact (hc x).sub (hc c)
 
 lemma abs_conjugatePoissonFarFraction_shell_le {y x c r : ℝ}
-    (hy : 0 < y) (hr : 0 < r) (hx : |x-c| ≤ r) {k : ℕ} {t : ℝ}
+    (hy : 0 < y) (hr : 0 < r) (hx : |x - c| ≤ r) {k : ℕ} {t : ℝ}
     (ht : t ∈ bmoCenteredShell c r k) :
     |conjugatePoissonFarFraction y x c t| ≤
       2*r / (((2:ℝ)^(k+1)*r)^2) := by

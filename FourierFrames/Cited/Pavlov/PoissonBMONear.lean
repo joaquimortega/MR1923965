@@ -24,7 +24,7 @@ def centeredCutoff (u : ℝ → ℝ) (a b : ℝ) : ℝ → ℂ :=
   (Icc a b).indicator (fun t ↦ ((u t-intervalMean u a b : ℝ) : ℂ))
 
 theorem centeredCutoff_memLp_two {u : ℝ → ℝ} (hu : LocallyIntegrable u)
-    {a b : ℝ} (hs : IntegrableOn (fun t ↦ (u t-intervalMean u a b)^2) (Icc a b)) :
+    {a b : ℝ} (hs : IntegrableOn (fun t ↦ (u t - intervalMean u a b) ^ 2) (Icc a b)) :
     MemLp (centeredCutoff u a b) 2 volume := by
   apply (memLp_indicator_iff_restrict measurableSet_Icc.nullMeasurableSet).mpr
   apply MemLp.ofReal
@@ -45,7 +45,7 @@ theorem c2_norm_sq_eq_integral (f : C2) : ‖f‖^2 = ∫ t : ℝ, ‖f t‖^2 :
 /-- The cutoff defines an `L²` class with exactly the local square integral as norm. -/
 theorem exists_centeredCutoff_L2 {u : ℝ → ℝ} (hu : LocallyIntegrable u)
     {a b : ℝ} (hab : a < b)
-    (hs : IntegrableOn (fun t ↦ (u t-intervalMean u a b)^2) (Icc a b)) :
+    (hs : IntegrableOn (fun t ↦ (u t - intervalMean u a b) ^ 2) (Icc a b)) :
     ∃ f : C2, (f : ℝ → ℂ) =ᵐ[volume] centeredCutoff u a b ∧
       ‖f‖^2 = ∫ t in a..b, (u t-intervalMean u a b)^2 := by
   let hm := centeredCutoff_memLp_two hu hs
@@ -127,7 +127,7 @@ theorem nearConjugatePoisson_eq_fraction (u : ℝ → ℝ) (y c r x : ℝ) :
 
 theorem conjugatePoisson_centeredCutoff_eq {u : ℝ → ℝ} {c r y : ℝ}
     (hy : 0 < y) (f : C2)
-    (hf : (f : ℝ → ℂ) =ᵐ[volume] centeredCutoff u (c-2*r) (c+2*r)) :
+    (hf : (f : ℝ → ℂ) =ᵐ[volume] centeredCutoff u (c - 2 * r) (c + 2 * r)) :
     (conjugatePoissonOperator y hy f : ℝ → ℂ) =ᵐ[volume]
       (fun x ↦ (nearConjugatePoisson u y c r x : ℂ)) := by
   refine (conjugatePoissonOperator_eq_integral hy f).trans ?_
@@ -156,10 +156,10 @@ theorem conjugatePoisson_centeredCutoff_eq {u : ℝ → ℝ} {c r y : ℝ}
 theorem nearConjugatePoisson_bound {u : ℝ → ℝ} (hu : LocallyIntegrable u)
     {C M c r y : ℝ} (hC : 0 < C) (hM : 0 < M) (hr : 0 < r) (hy : 0 < y)
     (hs : IntegrableOn
-      (fun t ↦ (u t-intervalMean u (c-2*r) (c+2*r))^2)
-      (Icc (c-2*r) (c+2*r)))
-    (hb : (∫ t in (c-2*r)..(c+2*r),
-      (u t-intervalMean u (c-2*r) (c+2*r))^2) ≤ C*M^2*(4*r)) :
+      (fun t ↦ (u t - intervalMean u (c - 2 * r) (c + 2 * r)) ^ 2)
+      (Icc (c - 2 * r) (c + 2 * r)))
+    (hb : (∫ t in (c - 2 * r)..(c + 2 * r),
+      (u t - intervalMean u (c - 2 * r) (c + 2 * r)) ^ 2) ≤ C * M ^ 2 * (4 * r)) :
     IntegrableOn (nearConjugatePoisson u y c r) (Icc (c-r) (c+r)) ∧
       (2*r)⁻¹ * ∫ x in (c-r)..(c+r), |nearConjugatePoisson u y c r x| ≤
         Real.sqrt (2*C)*M := by

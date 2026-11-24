@@ -86,7 +86,7 @@ theorem Grid.integral_le_min_cell_sum {Γ : Set ℝ} (g : Grid Γ)
 
 /-- The number of cells is harmless after using the shorter effective length. -/
 theorem Grid.min_length_mul_card_le {Γ : Set ℝ} (g : Grid Γ) {L n : ℝ}
-    (hL : 0 < L) (hn : 0 ≤ n) (hcard : n ≤ L/g.lower+2) :
+    (hL : 0 < L) (hn : 0 ≤ n) (hcard : n ≤ L / g.lower + 2) :
     min g.upper L * n ≤ (3*g.upper/g.lower)*L := by
   have hq := g.lower_pos
   have hD := g.upper_pos
@@ -114,7 +114,7 @@ theorem Grid.integral_A2_of_cells {Γ : Set ℝ} (g : Grid Γ)
     (v : ℤ → ℝ) (hv : ∀ k, 0 < v k) {w : ℝ → ℝ}
     (hw : LocallyIntegrable w) (hwi : LocallyIntegrable (fun x ↦ (w x)⁻¹))
     {c C A : ℝ} (hc : 0 < c) (hC : 0 < C) (hA : 0 < A)
-    (hcell : ∀ k, ∀ x ∈ cell g k, c*v k ≤ w x ∧ w x ≤ C*v k)
+    (hcell : ∀ k, ∀ x ∈ cell g k, c * v k ≤ w x ∧ w x ≤ C * v k)
     (hdiscrete : ∀ m n : ℤ, m ≤ n →
       (∑ k ∈ Finset.Icc m n, v k) * (∑ k ∈ Finset.Icc m n, (v k)⁻¹) ≤
         A * (((n-m+1 : ℤ) : ℝ))^2)

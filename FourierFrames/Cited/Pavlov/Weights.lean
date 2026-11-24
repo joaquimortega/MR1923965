@@ -137,7 +137,7 @@ theorem card_sq_le_weightSum_mul_invWeightSum (s : Finset ι) (v : ι → ℝ)
 /-- Two cross tests and the companion block's lower bound give diagonal A2. -/
 theorem diagonal_of_cross_tests {WI VI WJ VJ K n : ℝ}
     (hWI : 0 ≤ WI) (hVI : 0 ≤ VI) (hWJ : 0 ≤ WJ) (hVJ : 0 ≤ VJ)
-    (hn : 0 < n) (hlower : n^2 ≤ WJ * VJ)
+    (hn : 0 < n) (hlower : n ^ 2 ≤ WJ * VJ)
     (hcross₁ : WJ * VI ≤ K) (hcross₂ : WI * VJ ≤ K) :
     WI * VI ≤ K^2 / n^2 := by
   have hK : 0 ≤ K := (mul_nonneg hWJ hVI).trans hcross₁
@@ -151,7 +151,7 @@ theorem cross_test_of_positive_matrix [DecidableEq ι] (s t : Finset ι) (v : ι
     (T : ι → ι → ℝ) {κ C : ℝ} (hs : s.Nonempty)
     (hv : ∀ k ∈ s ∪ t, 0 < v k) (hκ : 0 < κ)
     (hT : ∀ j ∈ t, ∀ k ∈ s, κ ≤ T j k)
-    (hbound : (∑ j ∈ t, v j * (∑ k ∈ s, T j k / v k)^2) ≤
+    (hbound : (∑ j ∈ t, v j * (∑ k ∈ s, T j k / v k) ^ 2) ≤
       C * invWeightSum s v) :
     weightSum t v * invWeightSum s v ≤ C / κ^2 := by
   classical
@@ -185,7 +185,7 @@ theorem cross_test_of_complex_matrix [DecidableEq ι] (s t : Finset ι) (v : ι 
     (T : ι → ι → ℂ) {κ C : ℝ} (hs : s.Nonempty)
     (hv : ∀ k ∈ s ∪ t, 0 < v k) (hκ : 0 < κ)
     (hT : ∀ j ∈ t, ∀ k ∈ s, κ ≤ (T j k).re)
-    (hbound : (∑ j ∈ t, v j * ‖∑ k ∈ s, ((v k)⁻¹ : ℂ) * T j k‖^2) ≤
+    (hbound : (∑ j ∈ t, v j * ‖∑ k ∈ s, ((v k)⁻¹ : ℂ) * T j k‖ ^ 2) ≤
       C * invWeightSum s v) :
     weightSum t v * invWeightSum s v ≤ C / κ^2 := by
   apply cross_test_of_positive_matrix s t v (fun j k ↦ (T j k).re) hs hv hκ hT
@@ -235,8 +235,8 @@ theorem Grid.point_sub_bounds {Γ : Set ℝ} (g : Grid Γ) {k j : ℤ} (hkj : k 
 /-- The real Cauchy kernel between separated N-blocks is bounded below by c/N. -/
 theorem Grid.block_cauchy_re_lower {Γ : Set ℝ} (g : Grid Γ)
     {a N j k : ℤ} {ε : ℝ} (hN : 0 < N) (hε : 0 ≤ ε) (hεu : ε ≤ g.upper)
-    (hk : k ∈ Finset.Ico a (a+N))
-    (hj : j ∈ Finset.Ico (a+2*N) (a+3*N)) :
+    (hk : k ∈ Finset.Ico a (a + N))
+    (hj : j ∈ Finset.Ico (a + 2 * N) (a + 3 * N)) :
     (g.lower / (10 * g.upper^2)) / (N : ℝ) ≤
       (((g.point j : ℂ) + (ε : ℂ)*I - (g.point k : ℂ))⁻¹).re := by
   have hk' := Finset.mem_Ico.mp hk

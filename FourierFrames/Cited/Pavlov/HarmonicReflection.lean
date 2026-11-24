@@ -110,7 +110,7 @@ private lemma dirichlet_eq_upper {r h : ℂ → ℝ} {R : ℝ} (hR : 0 < R)
       linarith
     rw [hhzero, boundary_zero hzero hz0]
 
-/-- Continuous harmonic data that vanish on the real axis admit odd harmonic reflection. -/
+/-- Continuous harmonic data that vanish on the real axis have an odd harmonic reflection. -/
 theorem harmonicOnNhd_oddReflection {r : ℂ → ℝ}
     (hr : HarmonicOnNhd r FF.UHP)
     (hcont : ContinuousOn r {z : ℂ | 0 ≤ z.im})

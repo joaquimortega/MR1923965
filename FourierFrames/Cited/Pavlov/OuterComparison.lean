@@ -163,7 +163,7 @@ theorem factor_of_log_defect {u : ℝ → ℝ} (hu : LogIntegrable u)
     {A : ℂ → ℂ} (hA : DifferentiableOn ℂ A UHP)
     (hnz : ∀ z ∈ UHP, A z ≠ 0) (a : ℝ)
     (hdefect : ∀ z ∈ UHP,
-      (schwarzIntegral u z).re - Real.log ‖A z‖ = a*z.im) :
+      (schwarzIntegral u z).re - Real.log ‖A z‖ = a * z.im) :
     ∃ b : ℝ, ∀ z ∈ UHP,
       A z = Complex.exp (I*((a : ℂ)*z+(b : ℂ))) *
         Complex.exp (schwarzIntegral u z) := by

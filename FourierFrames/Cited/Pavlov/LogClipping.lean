@@ -38,12 +38,12 @@ theorem logClipCutoff_monotone (t : ℝ) : Monotone (fun n : ℕ ↦ logClipCuto
   have he : (m:ℝ) ≤ n := by exact_mod_cast hmn
   linarith
 
-theorem logClipCutoff_eq_one {n : ℕ} {t : ℝ} (h : |t| ≤ (n:ℝ)) :
+theorem logClipCutoff_eq_one {n : ℕ} {t : ℝ} (h : |t| ≤ (n : ℝ)) :
     logClipCutoff n t = 1 := by
   unfold logClipCutoff
   rw [min_eq_left (by linarith), max_eq_right (by norm_num)]
 
-theorem logClipCutoff_eq_zero {n : ℕ} {t : ℝ} (h : (n:ℝ)+1 ≤ |t|) :
+theorem logClipCutoff_eq_zero {n : ℕ} {t : ℝ} (h : (n : ℝ) + 1 ≤ |t|) :
     logClipCutoff n t = 0 := by
   unfold logClipCutoff
   apply max_eq_left
@@ -99,7 +99,7 @@ theorem continuous_logClip {M : ℝ} {A : ℂ → ℂ} (hM : 0 < M)
     (continuous_const.sub (hc.log (fun t ↦ (logClip_floor_pos hM A n t).ne')))
 
 theorem logClip_eq_zero_of_abs_ge {M : ℝ} {A : ℂ → ℂ} {n : ℕ} {t : ℝ}
-    (h : (n:ℝ)+1 ≤ |t|) : logClip M A n t = 0 := by
+    (h : (n : ℝ) + 1 ≤ |t|) : logClip M A n t = 0 := by
   simp only [logClip, logClipCutoff_eq_zero h, zero_mul]
 
 theorem hasCompactSupport_logClip (M : ℝ) (A : ℂ → ℂ) (n : ℕ) :

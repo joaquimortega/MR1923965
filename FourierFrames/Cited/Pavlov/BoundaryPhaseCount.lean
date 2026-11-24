@@ -28,7 +28,7 @@ theorem Grid.gapMid_mem (g : Grid Γ) (k : ℤ) :
 
 /-- An open gap contains no grid node. -/
 theorem Grid.not_mem_of_mem_gap (g : Grid Γ) {k : ℤ} {x : ℝ}
-    (hx : x ∈ Ioo (g.point k) (g.point (k+1))) : x ∉ Γ := by
+    (hx : x ∈ Ioo (g.point k) (g.point (k + 1))) : x ∉ Γ := by
   intro hn
   obtain ⟨j, rfl⟩ := g.range_eq.symm.subset hn
   have hkj := g.strictMono.lt_iff_lt.mp hx.1
@@ -52,8 +52,8 @@ private theorem finite_inter_Ioc_of_separated (hΓ : IsSeparated Γ) (a b : ℝ)
 
 /-- The prescribed counting function is constant on each open gap. -/
 theorem Grid.countFn_eq_on_gap (g : Grid Γ) (hΓ : IsSeparated Γ) {k : ℤ} {x y : ℝ}
-    (hx : x ∈ Ioo (g.point k) (g.point (k+1)))
-    (hy : y ∈ Ioo (g.point k) (g.point (k+1))) : countFn Γ x = countFn Γ y := by
+    (hx : x ∈ Ioo (g.point k) (g.point (k + 1)))
+    (hy : y ∈ Ioo (g.point k) (g.point (k + 1))) : countFn Γ x = countFn Γ y := by
   have hzero {a b : ℝ} (ha : a ∈ Ioo (g.point k) (g.point (k+1)))
       (hb : b ∈ Ioo (g.point k) (g.point (k+1))) : Γ ∩ Ioc a b = ∅ := by
     apply Set.eq_empty_iff_forall_notMem.mpr
@@ -70,7 +70,7 @@ theorem Grid.countFn_eq_on_gap (g : Grid Γ) (hΓ : IsSeparated Γ) {k : ℤ} {x
     linarith
 
 theorem Grid.countFn_eq_of_mem_gap (g : Grid Γ) (hΓ : IsSeparated Γ) {k : ℤ} {x : ℝ}
-    (hx : x ∈ Ioo (g.point k) (g.point (k+1))) : countFn Γ x = countFn Γ (gapMid g k) :=
+    (hx : x ∈ Ioo (g.point k) (g.point (k + 1))) : countFn Γ x = countFn Γ (gapMid g k) :=
   g.countFn_eq_on_gap hΓ hx (g.gapMid_mem k)
 
 /-- Between successive gap midpoints there is exactly one node. -/

@@ -40,7 +40,7 @@ theorem memBMO_countFn_sub_id_of_conjugatePoisson_limit {Γ : Set ℝ}
     (hΓ : IsSeparated Γ) {u : ℝ → ℝ} (hu : MemBMO u) (c : ℝ)
     {y : ℕ → ℝ} (hy : ∀ n, 0 < y n)
     (hlim : ∀ᵐ x : ℝ, Tendsto (fun n ↦ conjugatePoisson u (y n) x) atTop
-      (𝓝 (-Real.pi*(countFn Γ x-x)+c))) :
+      (𝓝 (-Real.pi * (countFn Γ x - x) + c))) :
     MemBMO (fun x ↦ countFn Γ x-x) := by
   have hd := locallyIntegrable_countFn_sub_id hΓ
   have hg : LocallyIntegrable (fun x ↦ -Real.pi*(countFn Γ x-x)+c) :=

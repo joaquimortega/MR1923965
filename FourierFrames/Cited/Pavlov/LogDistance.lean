@@ -17,8 +17,8 @@ variable {Γ : Set ℝ}
 
 /-- Short intervals near the grid reduce to one logarithmic singularity. -/
 theorem Grid.meanOsc_log_infDist_le_of_near (g : Grid Γ) {a b : ℝ}
-    (hab : a < b) (hsmall : b-a < g.lower/8)
-    (hnear : Metric.infDist a Γ < 2*(b-a)) :
+    (hab : a < b) (hsmall : b - a < g.lower / 8)
+    (hnear : Metric.infDist a Γ < 2 * (b - a)) :
     meanOsc (fun x ↦ Real.log (Metric.infDist x Γ)) a b ≤ 2*logSingularityBound := by
   obtain ⟨k, hk, he⟩ := g.exists_nearest_on_short_interval hab hsmall hnear
   rw [meanOsc_congr_on_Icc hab.le (show EqOn
@@ -60,7 +60,7 @@ theorem memBMO_boundary_log_of_cell_comparison
     MemBMO (fun x : ℝ ↦ Real.log ‖G x‖) :=
   memBMO_boundary_log_of_distance g G ε C g.memBMO_log_infDist hboundary hshift hcmp
 
-/-- A cardinal generator admits a height at which shifted BMO implies boundary BMO. -/
+/-- For a cardinal generator there is a height at which shifted BMO implies boundary BMO. -/
 theorem exists_boundary_log_BMO_transfer (g : Grid Γ) (d : CardinalData Γ) :
     ∃ ε : ℝ, 0 < ε ∧ ε < g.lower/8 ∧
       (MemBMO (fun x : ℝ ↦ Real.log ‖d.G ((x:ℂ)+(ε:ℂ)*I)‖) →

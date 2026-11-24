@@ -39,7 +39,7 @@ theorem logSingularityBound_nonneg : 0 ≤ logSingularityBound := by
 /-- A nearby node has uniformly bounded normalized logarithmic oscillation
 around the logarithm of the interval length. -/
 theorem log_singularity_comparison {a b γ : ℝ} (hab : a < b)
-    (hγ : |γ-a| ≤ 3*(b-a)) :
+    (hγ : |γ - a| ≤ 3 * (b - a)) :
     (b-a)⁻¹ * ∫ x in a..b, |Real.log |x-γ| - Real.log (b-a)| ≤
       logSingularityBound := by
   let L := b-a

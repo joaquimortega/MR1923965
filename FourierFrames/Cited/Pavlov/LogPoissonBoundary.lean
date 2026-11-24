@@ -31,14 +31,14 @@ private lemma exists_local_factor {A : ℂ → ℂ} (hA : Differentiable ℂ A)
   exact hnz I (by simp [FF.UHP]) (heq (mem_univ I))
 
 private lemma log_norm_factor {A B : ℂ → ℂ} {a z : ℂ} {m : ℕ}
-    (hf : A z = (z-a)^m*B z) (hz : z ≠ a) (hB : B z ≠ 0) :
+    (hf : A z = (z - a) ^ m * B z) (hz : z ≠ a) (hB : B z ≠ 0) :
     Real.log ‖A z‖ = (m : ℝ)*Real.log ‖z-a‖+Real.log ‖B z‖ := by
   rw [hf, norm_mul, norm_pow, Real.log_mul (pow_ne_zero _ (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hz)))
     (norm_ne_zero_iff.mpr hB), Real.log_pow]
 
 private lemma continuousAt_log_residual {A B : ℂ → ℂ} {a : ℝ} {m : ℕ}
     (hB : AnalyticAt ℂ B (a : ℂ)) (hBne : B a ≠ 0)
-    (hf : ∀ᶠ z in 𝓝 (a : ℂ), A z = (z-(a : ℂ))^m*B z) :
+    (hf : ∀ᶠ z in 𝓝 (a : ℂ), A z = (z - (a : ℂ)) ^ m * B z) :
     ContinuousAt (Function.update (fun t : ℝ ↦ Real.log ‖A t‖-(m : ℝ)*Real.log |t-a|)
       a (Real.log ‖B a‖)) a := by
   have hc : ContinuousAt (fun t : ℝ ↦ Real.log ‖B t‖) a :=

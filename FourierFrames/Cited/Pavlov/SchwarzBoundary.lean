@@ -52,7 +52,7 @@ private lemma P_mul_integrable {u : ℝ → ℝ} (hu : LogIntegrable u)
   rfl
 
 private lemma P_far_le {x δ : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : 0 < z.im)
-    (hnear : |z.re-x| ≤ min 1 (δ/2)) {t : ℝ} (ht : δ ≤ |t-x|) :
+    (hnear : |z.re - x| ≤ min 1 (δ / 2)) {t : ℝ} (ht : δ ≤ |t - x|) :
     P z t ≤ ((2+(1+2*(|x|+1)^2)/(δ^2/4))/Real.pi)*z.im/(1+t^2) := by
   have hd : δ/2 ≤ |t-z.re| := by
     have := abs_add_le (t-z.re) (z.re-x)

@@ -23,7 +23,7 @@ variable {Γ : Set ℝ}
 
 /-- Removing the central zero leaves a zero-free neighborhood of its whole cell. -/
 theorem cardinal_ne_zero_rect (g : Grid Γ) (d : GeneratingData Γ) (k : ℤ)
-    {r : ℝ} (hr : r < g.lower/2) :
+    {r : ℝ} (hr : r < g.lower / 2) :
     ∀ z ∈ rect ((g.point (k-1)+g.point k)/2) ((g.point k+g.point (k+1))/2) r,
       cardinal d.G (g.point k) z ≠ 0 := by
   intro z hz hn

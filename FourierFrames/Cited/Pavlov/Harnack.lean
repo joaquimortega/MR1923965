@@ -23,8 +23,8 @@ def rect (a b r : ℝ) : Set ℂ :=
   {z | a-r < z.re ∧ z.re < b+r ∧ |z.im| < r}
 
 private lemma interpolation_bounds {a b p q D δ s : ℝ}
-    (hp : p ∈ Icc a b) (hq : q ∈ Icc a b) (hD : b-a ≤ D)
-    (hδ : 0 ≤ δ) (hs : -δ ≤ s ∧ s ≤ 1+δ) :
+    (hp : p ∈ Icc a b) (hq : q ∈ Icc a b) (hD : b - a ≤ D)
+    (hδ : 0 ≤ δ) (hs : -δ ≤ s ∧ s ≤ 1 + δ) :
     a-D*δ ≤ p+(q-p)*s ∧ p+(q-p)*s ≤ b+D*δ := by
   have hpq : -D ≤ q-p ∧ q-p ≤ D := by constructor <;> linarith [hp.1,hp.2,hq.1,hq.2]
   by_cases hd : 0 ≤ q-p
@@ -40,9 +40,9 @@ private lemma interpolation_bounds {a b p q D δ s : ℝ}
 
 private lemma affine_mem_rect {r D δ a b t₀ x y : ℝ}
     (hr : 0 < r) (hD : 0 < D) (hδ : 0 < δ)
-    (hsmall : δ*(D+r) < r/2)
-    (ht : t₀ ∈ Icc a b) (hx : x ∈ Icc a b) (hlen : b-a ≤ D)
-    (hy : |y| ≤ r/2) {w : ℂ} (hw : w ∈ rect 0 1 δ) :
+    (hsmall : δ * (D + r) < r / 2)
+    (ht : t₀ ∈ Icc a b) (hx : x ∈ Icc a b) (hlen : b - a ≤ D)
+    (hy : |y| ≤ r / 2) {w : ℂ} (hw : w ∈ rect 0 1 δ) :
     (t₀ : ℂ) + (((x : ℂ)+(y : ℂ)*I)-(t₀ : ℂ))*w ∈ rect a b r := by
   obtain ⟨hslo,hshi,htim⟩ := hw
   have hs : -δ ≤ w.re ∧ w.re ≤ 1+δ := by constructor <;> linarith

@@ -127,7 +127,7 @@ lemma norm_le_on_closed_upper {A : ℂ → ℂ} (hA : Continuous A) {M : ℝ}
 
 /-- Uniform decay of the half-plane Poisson kernel on a large semicircle,
 for boundary data supported in a fixed compact interval. -/
-lemma poisson_kernel_le_on_semicircle {R B : ℝ} (hR : 0 < R) (hBR : B ≤ R/2)
+lemma poisson_kernel_le_on_semicircle {R B : ℝ} (hR : 0 < R) (hBR : B ≤ R / 2)
     {z : ℂ} (hzn : ‖z‖ = R) {t : ℝ} (ht : |t| ≤ B) :
     z.im / (Real.pi*((t-z.re)^2+z.im^2)) ≤ 4/(Real.pi*R) := by
   have hnorm : R/2 ≤ ‖(t : ℂ)-z‖ := by
@@ -148,7 +148,7 @@ lemma poisson_kernel_le_on_semicircle {R B : ℝ} (hR : 0 < R) (hBR : B ≤ R/2)
 extension on a large upper semicircle. -/
 lemma schwarzIntegral_re_le_on_semicircle {g : ℝ → ℝ}
     (hg : LogIntegrable g) (hgi : Integrable g) (hgn : ∀ t, 0 ≤ g t)
-    {R B : ℝ} (hR : 0 < R) (hBR : B ≤ R/2)
+    {R B : ℝ} (hR : 0 < R) (hBR : B ≤ R / 2)
     (hgs : ∀ t : ℝ, B < |t| → g t = 0)
     {z : ℂ} (hzn : ‖z‖ = R) (hz : 0 < z.im) :
     (schwarzIntegral g z).re ≤ (4/(Real.pi*R)) * ∫ t : ℝ, g t := by

@@ -21,8 +21,8 @@ namespace FF.Pavlov
 
 /-- Difference of two normalized integrands is the unregularized kernel difference. -/
 theorem conjugatePoisson_difference_integrable {u : ℝ → ℝ} {y x c : ℝ}
-    (hx : Integrable (fun t ↦ ((x-t)/((x-t)^2+y^2)+t/(1+t^2))*u t))
-    (hc : Integrable (fun t ↦ ((c-t)/((c-t)^2+y^2)+t/(1+t^2))*u t)) :
+    (hx : Integrable (fun t ↦ ((x - t) / ((x - t) ^ 2 + y ^ 2) + t / (1 + t ^ 2)) * u t))
+    (hc : Integrable (fun t ↦ ((c - t) / ((c - t) ^ 2 + y ^ 2) + t / (1 + t ^ 2)) * u t)) :
     Integrable (fun t ↦ conjugatePoissonFarFraction y x c t*u t) := by
   apply (hx.sub hc).congr
   filter_upwards with t
@@ -31,8 +31,8 @@ theorem conjugatePoisson_difference_integrable {u : ℝ → ℝ} {y x c : ℝ}
 
 /-- Centered differences eliminate the regularization without splitting divergent integrals. -/
 theorem conjugatePoisson_sub_eq_integral {u : ℝ → ℝ} {y x c : ℝ}
-    (hx : Integrable (fun t ↦ ((x-t)/((x-t)^2+y^2)+t/(1+t^2))*u t))
-    (hc : Integrable (fun t ↦ ((c-t)/((c-t)^2+y^2)+t/(1+t^2))*u t)) :
+    (hx : Integrable (fun t ↦ ((x - t) / ((x - t) ^ 2 + y ^ 2) + t / (1 + t ^ 2)) * u t))
+    (hc : Integrable (fun t ↦ ((c - t) / ((c - t) ^ 2 + y ^ 2) + t / (1 + t ^ 2)) * u t)) :
     conjugatePoisson u y x-conjugatePoisson u y c =
       Real.pi⁻¹ * ∫ t, conjugatePoissonFarFraction y x c t*u t := by
   unfold conjugatePoisson
@@ -46,8 +46,8 @@ theorem conjugatePoisson_sub_eq_integral {u : ℝ → ℝ} {y x c : ℝ}
 /-- The centered difference splits into its local and distant ordinary integrals. -/
 theorem conjugatePoisson_sub_eq_near_add_far {u : ℝ → ℝ} {y x c : ℝ} {J : Set ℝ}
     (hJ : MeasurableSet J)
-    (hx : Integrable (fun t ↦ ((x-t)/((x-t)^2+y^2)+t/(1+t^2))*u t))
-    (hc : Integrable (fun t ↦ ((c-t)/((c-t)^2+y^2)+t/(1+t^2))*u t)) :
+    (hx : Integrable (fun t ↦ ((x - t) / ((x - t) ^ 2 + y ^ 2) + t / (1 + t ^ 2)) * u t))
+    (hc : Integrable (fun t ↦ ((c - t) / ((c - t) ^ 2 + y ^ 2) + t / (1 + t ^ 2)) * u t)) :
     conjugatePoisson u y x-conjugatePoisson u y c =
       Real.pi⁻¹ * (∫ t in J, conjugatePoissonFarFraction y x c t*u t) +
       Real.pi⁻¹ * (∫ t in Jᶜ, conjugatePoissonFarFraction y x c t*u t) := by
@@ -58,8 +58,8 @@ theorem conjugatePoisson_sub_eq_near_add_far {u : ℝ → ℝ} {y x c : ℝ} {J 
 theorem meanOsc_le_of_near_and_bounded {f n : ℝ → ℝ}
     (hf : LocallyIntegrable f) {a b : ℝ} (hn : IntervalIntegrable n volume a b)
     (hab : a < b) {c A B : ℝ}
-    (hcmp : ∀ x ∈ Icc a b, |f x-c| ≤ |n x|+B)
-    (hnear : (∫ x in a..b, |n x|) ≤ A*(b-a)) :
+    (hcmp : ∀ x ∈ Icc a b, |f x - c| ≤ |n x| + B)
+    (hnear : (∫ x in a..b, |n x|) ≤ A * (b - a)) :
     meanOsc f a b ≤ 2*(A+B) := by
   have hi : IntervalIntegrable f volume a b :=
     (hf.integrableOn_isCompact isCompact_uIcc).intervalIntegrable
