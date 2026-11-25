@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 import FourierFrames.Defs
+import FourierFrames.HB.MeanValue
 import FourierFrames.Lemma3Uniform
 import FourierFrames.Theorem2ii.Window
 import FourierFrames.Theorem2ii.UOne
@@ -114,11 +115,6 @@ theorem multUIntegrand_one_real (x : ℝ) :
     ∫ t : ℝ, OCS.multUIntegrand (fun _ ↦ (1 : ℝ)) (x : ℂ) t = 0 := by
   rw [T2ii.multUIntegrand_one]; simp
 
-/-- `U_1(z) = π |Im z|`. -/
-theorem multUIntegrand_one (z : ℂ) :
-    ∫ t : ℝ, OCS.multUIntegrand (fun _ ↦ (1 : ℝ)) z t = Real.pi * |z.im| :=
-  T2ii.multUIntegrand_one z
-
 /-- `U_m(z) = π|Im z| + W(z) + κ Re z` for `m = dens a₁ a₂`. -/
 theorem rampMu_eq_zero {a₁ a₂ : ℝ} (h₂ : 2 * a₁ < a₂) (h₁ : 0 < a₁) {t : ℝ}
     (ht : t ∉ Icc a₁ (2 * a₂)) : rampMu a₁ a₂ t = 0 := by
@@ -183,18 +179,12 @@ theorem multU_dens {a₁ a₂ : ℝ} (h₁ : 1 ≤ a₁) (h₂ : 2 * a₁ < a₂
     intro t; simp only [OCS.multUIntegrand, dens, bracketU]; ring
   rw [OCS.multU_eq, add_zero]
   simp_rw [hdecomp]
-  rw [integral_add hI1 (integrable_rampMu_mul_bracketU h₁ h₂ z), multUIntegrand_one z,
+  rw [integral_add hI1 (integrable_rampMu_mul_bracketU h₁ h₂ z), T2ii.multUIntegrand_one z,
     integral_congr_ae (rampMu_mul_bracketU_ae h₁ h₂ z),
     integral_add (integrable_rampMu_log h₁ h₂ z) ((integrable_rampMu_div h₁ h₂).const_mul z.re),
     integral_const_mul]
   simp only [potW, kappaMu]
   ring
-
-/-- **Ramp potential.**  For `a ≥ 1` and real `x`,
-`|(1/a) ∫_a^{2a} log|1 - x/t| dt - log max(1, |x|/a)| ≤ 4`. -/
-theorem rampPot_estimate {a : ℝ} (ha : 1 ≤ a) (x : ℝ) :
-    |(1 / a) * ∫ t in a..2 * a, Real.log ‖1 - (x : ℂ) / t‖ - Real.log (max 1 (|x| / a))| ≤ 4 :=
-  T2ii.rampPot_estimate (by linarith) x
 
 /-- **Envelope.**  `|W(x) - (1/2) log env(x)| ≤ 4` for real `x` (needs `1 ≤ a₁`, `2 a₁ < a₂`). -/
 theorem integral_indicator_ramp {a : ℝ} (ha : 0 < a) (z : ℂ) :
@@ -943,10 +933,6 @@ theorem testFn_sq_le_window {C₁ : ℝ} {a₁ a₂ η : ℝ} (hC₁ : 0 ≤ C�
       C₁ ^ 2 * η ^ 2 * (Real.sqrt (a₁ / (x + 1 / 2))) ^ 2 := by ring
     _ = _ := by rw [hs]
 
-/-- `‖z‖ₑ ^ 2` as `ENNReal.ofReal (‖z‖ ^ 2)`. -/
-private theorem enorm_sq_eq_ofReal (z : ℂ) : ‖z‖ₑ ^ 2 = ENNReal.ofReal (‖z‖ ^ 2) := by
-  rw [← ofReal_norm, ENNReal.ofReal_pow (norm_nonneg _)]
-
 /-- The cell-counting estimate for the sample sum of `testFn` over a subset `A` of `Λ(ψ) ∩ [0,∞)`,
 stated as a hypothesis (`N` is the maximal number of points of `Λ(ψ)` in a unit cell). -/
 private abbrev CellsBd (ψ : ℝ → ℝ) (a₁ a₂ : ℝ) (N : ℕ) : Prop :=
@@ -1190,16 +1176,6 @@ theorem sampleSum_testFn_le {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi ψ) (h0 : 
 
 /-! ## Part E: the choice of the window -/
 
-/-- **The window** (this is where `x ψ'(x) → 0` is used): for every `η > 0`, `s > 0`, `A₀`, there
-are `a₁ ≥ A₀`, `a₂` with `16 a₁ ≤ a₂`, `log(a₂/(4a₁)) ≥ s`, such that `Λ(ψ)` is `η`-close to
-`ℤ + 1/2` on `[2a₁ + 3, a₂ - 3]`. -/
-theorem exists_window {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi ψ) (h0 : ∀ x : ℝ, x ≤ 0 → ψ x = 0)
-    (hsmall : Tendsto (fun x ↦ x * deriv ψ x) atTop (𝓝 0)) {η s : ℝ} (hη : 0 < η) (hs : 0 < s)
-    (A₀ : ℝ) :
-    ∃ a₁ a₂ : ℝ, A₀ ≤ a₁ ∧ 8 ≤ a₁ ∧ 16 * a₁ ≤ a₂ ∧ s ≤ Real.log (a₂ / (4 * a₁)) ∧
-      ∀ l ∈ LambdaPsi ψ, l ∈ Icc (2 * a₁ + 3) (a₂ - 3) → ∃ k : ℤ, |l - (k + 1 / 2)| ≤ η :=
-  T2ii.exists_window hψ h0 hsmall hη hs A₀
-
 /-! ## Main theorem -/
 
 /-- **Theorem 2 (ii)** (p. 801): if `ψ = 0` on `(-∞, 0]` and `ψ'(x) = o(1/x)`, then `Λ(ψ)` is not
@@ -1224,7 +1200,8 @@ theorem theorem2_ii {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi ψ)
   have hηpos : 0 < η := Real.sqrt_pos.2 (by positivity)
   have hη2 : η ^ 2 * (3 * C * (1 + Real.log 4)) = (A : ℝ) * c := by
     rw [hη, Real.sq_sqrt (by positivity)]; field_simp
-  obtain ⟨a₁, a₂, -, h8, h16, hL, hwin⟩ := exists_window hψ h0 hsmall hηpos (by linarith : 0 < s) 8
+  obtain ⟨a₁, a₂, -, h8, h16, hL, hwin⟩ :=
+    T2ii.exists_window hψ h0 hsmall hηpos (by linarith : 0 < s) 8
   have h₁ : 1 ≤ a₁ := by linarith
   have h₂ : 2 * a₁ < a₂ := by linarith
   have hf := memPW_testFn h₁ h₂

@@ -35,43 +35,6 @@ theorem isHB_cexp_real_linear (β : ℂ) (c : ℝ) :
     Complex.ofReal_im, Complex.conj_re, Complex.conj_im]
   simp
 
-/-! ## Gaps of `Γ` and the position of `γ_j` inside `I_j` -/
-
-section Gaps
-
-variable {m : ℝ → ℝ} {a b : ℝ}
-
-/-- If `m → 1` then `|I_j| → 1`, `γ_j - x_j → 1/2` and hence `γ_{j+1} - γ_j → 1` as `|j| → ∞`. -/
-theorem tendsto_multBary_sub_multPt (hw : OCS.IsMultWeight m a b)
-    (hlim : Tendsto m (cocompact ℝ) (𝓝 1)) :
-    Tendsto (fun j : ℤ ↦ OCS.multBary m j - OCS.multPt m j) cofinite (𝓝 (1 / 2)) :=
-    Gaps.tendsto_multBary_sub_multPt hw hlim
-
-theorem tendsto_multBary_succ_sub (hw : OCS.IsMultWeight m a b)
-    (hlim : Tendsto m (cocompact ℝ) (𝓝 1)) :
-    Tendsto (fun j : ℤ ↦ OCS.multBary m (j + 1) - OCS.multBary m j) cofinite (𝓝 1) :=
-    Gaps.tendsto_multBary_succ_sub hw hlim
-
-/-- `M(γ_j) = j + 1/2 + o(1)`. -/
-theorem tendsto_multPrim_multBary (hw : OCS.IsMultWeight m a b)
-    (hlim : Tendsto m (cocompact ℝ) (𝓝 1)) :
-    Tendsto (fun j : ℤ ↦ OCS.multPrim m (OCS.multBary m j) - (j + 1 / 2)) cofinite (𝓝 0) :=
-    Gaps.tendsto_multPrim_multBary hw hlim
-
-/-- `M(x + τ) - M(x) → τ` uniformly in `|τ| ≤ T` as `|x| → ∞`. -/
-theorem tendsto_multPrim_sub (hw : OCS.IsMultWeight m a b)
-    (hlim : Tendsto m (cocompact ℝ) (𝓝 1)) (T : ℝ) :
-    ∀ ε : ℝ, 0 < ε → ∃ X : ℝ, ∀ x : ℝ, X ≤ |x| → ∀ τ : ℝ, |τ| ≤ T →
-      |OCS.multPrim m (x + τ) - OCS.multPrim m x - τ| ≤ ε := Gaps.tendsto_multPrim_sub hw hlim T
-
-/-- There is `N` such that `γ_{j+1} - γ_j > 1/2` for `|j| ≥ N`, i.e.
-`γ_j + 1/2 ∈ (γ_j, γ_{j+1})`. -/
-theorem exists_gap_index (hw : OCS.IsMultWeight m a b) (hlim : Tendsto m (cocompact ℝ) (𝓝 1)) :
-    ∃ N : ℕ, ∀ j : ℤ, N ≤ |j| → 1 / 2 < OCS.multBary m (j + 1) - OCS.multBary m j :=
-    Gaps.exists_gap_index hw hlim
-
-end Gaps
-
 /-! ## Division by finitely many simple zeros -/
 
 /-- `∏_{t ∈ l} (z - t)`. -/
@@ -262,7 +225,7 @@ theorem compD_mul_Q (hw : OCS.IsMultWeight m a b) (N : ℕ) (z : ℂ) :
   rw [← prodLin_compRemoved]
   exact divZeros_mul_prodLin (nodup_compRemoved hw N) (genA_shift_zero hw N) z
 
-theorem compB_conj_aux (hw : OCS.IsMultWeight m a b) (N : ℕ) (z : ℂ) :
+theorem compB_conj (hw : OCS.IsMultWeight m a b) (N : ℕ) (z : ℂ) :
     compB m N (conj z) = conj (compB m N z) := by
   unfold compB
   rw [map_mul, divZeros_conj (compRemoved_im N) (fun w ↦ ?_) z, map_prod]
@@ -367,10 +330,6 @@ theorem differentiable_compB (hw : OCS.IsMultWeight m a b) (N : ℕ) :
   unfold compB
   refine (differentiable_divZeros _ ?_).mul (by fun_prop)
   exact differentiable_genA_shift hw
-
-theorem compB_conj (hw : OCS.IsMultWeight m a b) (N : ℕ) (z : ℂ) :
-    compB m N (conj z) = conj (compB m N z) := by
-  exact compB_conj_aux hw N z
 
 /-- The zero set of `B` is `{β_j}`, all simple. -/
 theorem compB_eq_zero_iff (hw : OCS.IsMultWeight m a b) (N : ℕ) (z : ℂ) :
@@ -564,14 +523,6 @@ theorem norm_genA_comparable (hw : OCS.IsMultWeight m a b) :
       c₁ * Real.exp (OCS.multU m 0 z) * min 1 (infDist z (OCS.multGammaC m)) ≤ ‖genA m z‖ ∧
       ‖genA m z‖ ≤ c₂ * Real.exp (OCS.multU m 0 z) * min 1 (infDist z (OCS.multGammaC m)) := by
   exact Comparable.norm_multF_comparable hw
-
-/-- **Polynomial Hermite–Biehler**: if `a_0 < b_0 < a_1 < b_1 < … < a_n < b_n` are real then
-`∏ (z - b_k)/(z - a_k)` has positive imaginary part on `Im z > 0` (the arguments of the factors add
-up to a number in `(0, π)`). -/
-theorem im_prod_div_pos {n : ℕ} {a b : Fin (n + 1) → ℝ}
-    (hab : ∀ k, a k < b k) (hba : ∀ k : Fin n, b k.castSucc < a k.succ) {z : ℂ} (hz : 0 < z.im) :
-    0 < (∏ k, ((z - b k) / (z - a k))).im := by
-  exact im_prod_div_pos' hab hba hz
 
 end CompanionLemmas
 

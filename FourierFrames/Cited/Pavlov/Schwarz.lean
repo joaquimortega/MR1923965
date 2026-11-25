@@ -174,6 +174,18 @@ theorem conjugatePoisson_integrand_integrable {u : ℝ → ℝ} (hu : LogIntegra
 theorem logIntegrable_const (c : ℝ) : LogIntegrable (fun _ ↦ c) := by
   simpa only [LogIntegrable, div_eq_mul_inv] using integrable_inv_one_add_sq.const_mul c
 
+/-- The Poisson kernel `P_z(t) = Im z / (π ((t - Re z)² + (Im z)²))`. -/
+def P (z : ℂ) (t : ℝ) : ℝ :=
+  z.im / (Real.pi * ((t-z.re)^2+z.im^2))
+
+theorem P_nonneg {z : ℂ} (hz : 0 < z.im) (t : ℝ) : 0 ≤ P z t := by
+  dsimp [P]
+  positivity
+
+theorem P_integrable {z : ℂ} (hz : 0 < z.im) : Integrable (P z) := by
+  change Integrable (fun t : ℝ ↦ z.im/(Real.pi*((t-z.re)^2+z.im^2)))
+  simpa only [mul_one] using poissonKernel_mul_integrable (logIntegrable_const 1) hz
+
 theorem LogIntegrable.sub_const {u : ℝ → ℝ} (hu : LogIntegrable u) (c : ℝ) :
     LogIntegrable (fun t ↦ u t - c) := by
   have hc := logIntegrable_const c

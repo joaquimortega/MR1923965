@@ -104,10 +104,10 @@ theorem RegData.sum_far_im_le (h : RegData ψ t C M) {z : ℂ} :
     rw [Finset.sum_map] at this; exact this
   rcases le_or_gt 0 z.im with hy | hy
   · exact Real.tsum_le_of_sum_le (fun n => by
-      have := D2.cellLen_pos h n.2.1
+      have := h.A_cellLen_pos n.2.1
       positivity) key
   · refine le_trans (tsum_nonpos fun n => ?_) (by positivity)
-    have := D2.cellLen_pos h n.2.1
+    have := h.A_cellLen_pos n.2.1
     exact div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos this.le hy.le)
       (by positivity)
 

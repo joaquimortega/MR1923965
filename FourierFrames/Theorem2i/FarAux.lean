@@ -116,7 +116,7 @@ private theorem B_far_Q (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) {ρ₁ :
   set c := cAngle ψ t C
   set u := ‖z - (r : ℂ)‖
   have hr0 : 0 < r := rCentre_pos ψ t n
-  have hd0 : 0 < d := cellLen_pos h hn
+  have hd0 : 0 < d := h.A_cellLen_pos hn
   have hc0 : 0 < c := h.cAngle_pos
   have hc1 : c < 1 := c_lt_one h
   set θ := c * d / r with hθ
@@ -180,7 +180,7 @@ theorem B_far (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) {ρ₁ : ℝ} (hρ
         2 * (cellLen t n * z.im / ‖z - (rCentre ψ t n : ℂ)‖ ^ 2) := by
   have hu0 : 0 < ‖z - (rCentre ψ t n : ℂ)‖ := by
     have : 0 < (8 + 2 * ρ₁) * cellLen t n := by
-      have := cellLen_pos h hn
+      have := h.A_cellLen_pos hn
       positivity
     linarith
   obtain ⟨hQ0, hΔ2⟩ := B_far_Q h hn hz hu0 hur
@@ -188,7 +188,7 @@ theorem B_far (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) {ρ₁ : ℝ} (hρ
   set d := cellLen t n
   set u := ‖z - (r : ℂ)‖
   have hr0 : 0 < r := rCentre_pos ψ t n
-  have hd0 : 0 < d := cellLen_pos h hn
+  have hd0 : 0 < d := h.A_cellLen_pos hn
   set Q := ‖zPt ψ t C n - z‖
   set Δ := Q ^ 2 - u ^ 2 with hΔ
   -- |v| ≤ 1/2
@@ -249,8 +249,8 @@ theorem abs_cellTerm_far_aux (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z 
   set d := cellLen t n with hd
   set u := ‖z - (r : ℂ)‖ with hu
   have hr0 : 0 < r := rCentre_pos ψ t n
-  have hd0 : 0 < d := cellLen_pos h hn1
-  have ha : 0 < t (n - 1) := t_pos h (by omega)
+  have hd0 : 0 < d := h.A_cellLen_pos hn1
+  have ha : 0 < t (n - 1) := h.A_t_pos (by omega)
   have hu0 : 0 < u := by
     have : 0 < (8 + 2 * ρ₁) * d := by positivity
     linarith

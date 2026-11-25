@@ -5,6 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 import FourierFrames.Defs
 import OrtegaCerdaSeip.Lemma3.Main
+import FourierFrames.Cited.Pavlov.LogSingularity
 
 /-!
 # M09 helper: the ramp potential estimate
@@ -104,11 +105,6 @@ lemma log_le_log_of_nonneg {y z : ℝ} (hy : 0 ≤ y) (hz : 1 ≤ z) (h : y ≤ 
 /-- The normalised ramp potential `∫_1^2 log|1 - ξ/s| ds`. -/
 def rampInt (ξ : ℝ) : ℝ := ∫ s in (1 : ℝ)..2, Real.log ‖1 - (ξ : ℂ) / (s : ℂ)‖
 
-lemma intervalIntegrable_log_abs_sub (ξ u v : ℝ) :
-    IntervalIntegrable (fun s : ℝ ↦ Real.log |s - ξ|) volume u v := by
-  have := (intervalIntegrable_log_abs (u - ξ) (v - ξ)).comp_sub_right ξ
-  simpa using this
-
 lemma log_norm_one_sub_div_real (ξ s : ℝ) (hs : 0 < s) (hne : s ≠ ξ) :
     Real.log ‖1 - (ξ : ℂ) / (s : ℂ)‖ = Real.log |s - ξ| - Real.log s := by
   have h : (1 : ℂ) - (ξ : ℂ) / (s : ℂ) = (((s - ξ) / s : ℝ) : ℂ) := by
@@ -120,7 +116,7 @@ lemma log_norm_one_sub_div_real (ξ s : ℝ) (hs : 0 < s) (hne : s ≠ ξ) :
 lemma rampInt_eq (ξ : ℝ) :
     rampInt ξ = (∫ s in (1 : ℝ)..2, Real.log |s - ξ|) - ∫ s in (1 : ℝ)..2, Real.log s := by
   unfold rampInt
-  rw [← intervalIntegral.integral_sub (intervalIntegrable_log_abs_sub _ _ _)
+  rw [← intervalIntegral.integral_sub (Pavlov.intervalIntegrable_log_abs_sub _ _ _)
     (by simp)]
   refine intervalIntegral.integral_congr_ae ?_
   filter_upwards [OCS.ae_ne_real ξ] with s hs hs'
@@ -151,7 +147,7 @@ lemma neg_two_le_P (ξ : ℝ) : -2 ≤ ∫ s in (1 : ℝ)..2, Real.log |s - ξ| 
 lemma P_le (ξ : ℝ) : ∫ s in (1 : ℝ)..2, Real.log |s - ξ| ≤ Real.log (|ξ| + 2) := by
   have := intervalIntegral.integral_mono_on (a := 1) (b := 2) (by norm_num)
     (f := fun s ↦ Real.log |s - ξ|) (g := fun _ ↦ Real.log (|ξ| + 2))
-    (intervalIntegrable_log_abs_sub _ _ _) intervalIntegrable_const
+    (Pavlov.intervalIntegrable_log_abs_sub _ _ _) intervalIntegrable_const
     (fun s hs ↦ by
       refine log_le_log_of_nonneg (abs_nonneg _) (by linarith [abs_nonneg ξ]) ?_
       rw [abs_le]
@@ -163,7 +159,7 @@ lemma le_P_of_large {ξ : ℝ} (hξ : 3 ≤ |ξ|) :
     Real.log |ξ| - Real.log 3 ≤ ∫ s in (1 : ℝ)..2, Real.log |s - ξ| := by
   have := intervalIntegral.integral_mono_on (a := 1) (b := 2) (by norm_num)
     (f := fun _ ↦ Real.log |ξ| - Real.log 3) (g := fun s ↦ Real.log |s - ξ|)
-    intervalIntegrable_const (intervalIntegrable_log_abs_sub _ _ _)
+    intervalIntegrable_const (Pavlov.intervalIntegrable_log_abs_sub _ _ _)
     (fun s hs ↦ by
       have h3 : |ξ| / 3 ≤ |s - ξ| := by
         have : |ξ| ≤ |s - ξ| + |s| := by
@@ -209,7 +205,7 @@ theorem rampInt_estimate (ξ : ℝ) : |rampInt ξ - Real.log (max 1 |ξ|)| ≤ 4
 
 lemma intervalIntegrable_g {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x : ℝ) :
     IntervalIntegrable (fun t : ℝ ↦ Real.log ‖1 - (x : ℂ) / t‖) volume a b := by
-  have h1 := (intervalIntegrable_log_abs_sub x a b).sub
+  have h1 := (Pavlov.intervalIntegrable_log_abs_sub x a b).sub
     (intervalIntegral.intervalIntegrable_log' (a := a) (b := b))
   refine h1.congr_ae ?_
   have hae : ∀ᵐ t ∂(volume.restrict (Ι a b)), t ≠ x := ae_restrict_of_ae (OCS.ae_ne_real x)

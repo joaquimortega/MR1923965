@@ -20,20 +20,6 @@ noncomputable section
 
 namespace FF.Pavlov
 
-private def P (z : ℂ) (t : ℝ) : ℝ :=
-  z.im / (Real.pi * ((t-z.re)^2+z.im^2))
-
-private lemma P_nonneg {z : ℂ} (hz : 0 < z.im) (t : ℝ) : 0 ≤ P z t := by
-  dsimp [P]
-  positivity
-
-private lemma P_integrable {z : ℂ} (hz : 0 < z.im) : Integrable (P z) := by
-  have heq : P z = fun t : ℝ ↦ (z.im/Real.pi)*((t-z.re)^2+z.im^2)⁻¹ := by
-    ext t
-    simp [P, div_eq_mul_inv, mul_inv_rev, mul_assoc, mul_comm]
-  rw [heq]
-  exact (integrable_inv_sq_add_sq z.re hz.ne').const_mul _
-
 private lemma integral_P {z : ℂ} (hz : 0 < z.im) : ∫ t : ℝ, P z t = 1 := by
   have hi := FF.lintegral_poissonKernel z.re hz
   change ∫⁻ t : ℝ, ENNReal.ofReal (P z t) = 1 at hi

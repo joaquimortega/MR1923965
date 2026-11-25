@@ -23,15 +23,6 @@ variable {ψ : ℝ → ℝ} {t : ℕ → ℝ} {C M K : ℝ}
 
 namespace D2
 
-theorem cellLen_pos (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) : 0 < cellLen t n := by
-  unfold cellLen
-  have := h.mono (show n - 1 < n by omega)
-  linarith
-
-theorem t_nonneg (h : RegData ψ t C M) (n : ℕ) : 0 ≤ t n := by
-  have := h.mono.monotone (Nat.zero_le n)
-  rwa [h.t0] at this
-
 /-- `M ≥ 1`: the cell `n = 1` contributes `1` to the sum at `x = t 1`. -/
 theorem one_le_M (h : RegData ψ t C M) : 1 ≤ M := by
   have h1 : 0 < t 1 := by
@@ -73,10 +64,10 @@ theorem finset_sum_le (h : RegData ψ t C M) {x : ℝ} (hx : 0 < x) (F : Finset 
 theorem key (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) (z : ℂ) :
     cellLen t n ^ 2 / (‖z - (rCentre ψ t n : ℂ)‖ ^ 2 + cellLen t n ^ 2) ≤
       3 * (cellLen t n ^ 2 / ((‖z‖ - t n) ^ 2 + cellLen t n ^ 2)) := by
-  have hd := cellLen_pos h hn
+  have hd := h.A_cellLen_pos hn
   obtain ⟨hr1, hr2⟩ := h.rCentre_mem hn
   have hr0 : 0 ≤ rCentre ψ t n := by
-    have := t_nonneg h (n - 1); linarith
+    have := h.A_t_nonneg (n - 1); linarith
   have h1 : |‖z‖ - rCentre ψ t n| ≤ ‖z - (rCentre ψ t n : ℂ)‖ := by
     have := abs_norm_sub_norm_le z (rCentre ψ t n : ℂ)
     simpa [abs_of_nonneg hr0] using this
@@ -108,7 +99,7 @@ theorem RegData.finset_card_near_le (h : RegData ψ t C M) {z : ℂ} (hz0 : z �
       3 * (cellLen t n ^ 2 / ((‖z‖ - t n) ^ 2 + cellLen t n ^ 2)) := by
     intro n hn
     obtain ⟨hn1, -, -, hnear⟩ := hF n hn
-    have hd := D2.cellLen_pos h hn1
+    have hd := h.A_cellLen_pos hn1
     refine le_trans ?_ (D2.key h hn1 z)
     have hu : ‖z - (rCentre ψ t n : ℂ)‖ ^ 2 ≤ (k * cellLen t n) ^ 2 :=
       pow_le_pow_left₀ (norm_nonneg _) hnear.le 2
@@ -150,7 +141,7 @@ theorem RegData.finset_sum_far_le (h : RegData ψ t C M) {z : ℂ} (hz0 : z ≠ 
       (1 + k⁻¹ ^ 2) * (3 * (cellLen t n ^ 2 / ((‖z‖ - t n) ^ 2 + cellLen t n ^ 2))) := by
     intro n hn
     obtain ⟨hn1, -, -, hfar⟩ := hF n hn
-    have hd := D2.cellLen_pos h hn1
+    have hd := h.A_cellLen_pos hn1
     have hu0 : 0 < ‖z - (rCentre ψ t n : ℂ)‖ := lt_of_lt_of_le (by positivity) hfar
     have hkey := D2.key h hn1 z
     have h1 : cellLen t n ^ 2 / ‖z - (rCentre ψ t n : ℂ)‖ ^ 2 ≤

@@ -82,9 +82,6 @@ theorem tele_down (g : ℕ → ℝ) (hg : Antitone g) (hg0 : ∀ n, 0 ≤ g n) (
     _ = g 0 - g (S.sup id + 1) := Finset.sum_range_sub' g _
     _ ≤ g 0 := by linarith [hg0 (S.sup id + 1)]
 
-theorem cellLen_succ (t : ℕ → ℝ) (n : ℕ) : cellLen t (n + 1) = t (n + 1) - t n := by
-  simp [cellLen]
-
 theorem below_sum (h : RegData ψ t C M) {z : ℂ} (hz0 : z ≠ 0) (S : Finset ℕ)
     (hS : ∀ n ∈ S, t (n + 1) ≤ ‖z‖ / 2) : ∑ n ∈ S, cellLen t (n + 1) ≤ ‖z‖ / 2 := by
   have := tele_up t h.mono.monotone (‖z‖ / 2) S hS
@@ -210,9 +207,6 @@ theorem K0_ge (h : RegData ψ t C M) : 16 ≤ K0 C := by
 
 theorem cellLen_pos (h : RegData ψ t C M) (n : ℕ) : 0 < cellLen t (n + 1) := by
   rw [cellLen_succ]; linarith [h.mono (Nat.lt_succ_self n)]
-
-theorem t_pos (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) : 0 < t n := by
-  have := h.mono (show 0 < n by omega); rwa [h.t0] at this
 
 theorem cnear_nonneg : 0 ≤ cnear ψ t C K := le_max_left _ _
 

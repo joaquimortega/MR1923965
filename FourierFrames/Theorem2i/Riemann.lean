@@ -67,7 +67,7 @@ theorem RegData.finset_sum_far_im_le (h : RegData ψ t C M) {z : ℂ} {k : ℝ} 
   have hpi := Real.pi_pos
   rcases le_or_gt z.im 0 with hy | hy
   · refine le_trans (Finset.sum_nonpos fun n hn => ?_) (by positivity)
-    have := D2.cellLen_pos h (hF n hn).1
+    have := h.A_cellLen_pos (hF n hn).1
     exact div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos this.le hy) (by positivity)
   set P : ℝ → ℝ := fun s => z.im / ((s - z.re) ^ 2 + z.im ^ 2) with hP
   have hPint := D2.poisson_integrable z.re hy
@@ -76,7 +76,7 @@ theorem RegData.finset_sum_far_im_le (h : RegData ψ t C M) {z : ℂ} {k : ℝ} 
       81 / 64 * ∫ s in cell t n, P s := by
     intro n hn
     obtain ⟨hn1, hfar⟩ := hF n hn
-    have hd := D2.cellLen_pos h hn1
+    have hd := h.A_cellLen_pos hn1
     have hu : 0 < ‖z - (rCentre ψ t n : ℂ)‖ := lt_of_lt_of_le (by positivity) hfar
     set u := ‖z - (rCentre ψ t n : ℂ)‖
     have hdu : cellLen t n ≤ u / 8 := by

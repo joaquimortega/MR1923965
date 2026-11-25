@@ -19,24 +19,6 @@ open FF
 
 variable {ψ : ℝ → ℝ} {t : ℕ → ℝ} {C M : ℝ}
 
-theorem t_pos (h : RegData ψ t C M) {k : ℕ} (hk : 1 ≤ k) : 0 < t k := by
-  have := h.mono (Nat.pos_of_ne_zero (by omega) : 0 < k)
-  rwa [h.t0] at this
-
-theorem cellLen_pos (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) : 0 < cellLen t n := by
-  unfold cellLen
-  have := h.mono (show n - 1 < n by omega)
-  linarith
-
-theorem psi_cont (h : RegData ψ t C M) : Continuous (deriv ψ) :=
-  h.adm.1.continuous_deriv le_rfl
-
-theorem psi_nonneg (h : RegData ψ t C M) (s : ℝ) : 0 ≤ deriv ψ s :=
-  h.adm.2.1.deriv_nonneg
-
-theorem integrableOn_psi (h : RegData ψ t C M) (n : ℕ) : IntegrableOn (deriv ψ) (cell t n) :=
-  ((psi_cont h).continuousOn.integrableOn_Icc).mono_set Ioc_subset_Icc_self
-
 theorem cell_subset (n : ℕ) : cell t n ⊆ Icc (t (n - 1)) (t n) := Ioc_subset_Icc_self
 
 /-- Continuity of `s ↦ log ‖1 - z / s‖` on an interval of positive reals avoiding `z`. -/
@@ -72,7 +54,7 @@ private theorem A_taylor (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : �
   set a := t (n - 1)
   set b := t n
   set r := rCentre ψ t n
-  have ha : 0 < a := t_pos h (by omega)
+  have ha : 0 < a := h.A_t_pos (by omega)
   obtain ⟨har, hrb⟩ := h.rCentre_mem hn1
   have hr_mem : r ∈ Icc a b := ⟨har.le, hrb.le⟩
   have hspos : ∀ s ∈ Icc a b, 0 < s := fun s hs => ha.trans_le hs.1
@@ -131,7 +113,7 @@ theorem A_bound (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : ℂ} {M' : 
   set a := t (n - 1)
   set b := t n
   set r := rCentre ψ t n
-  have ha : 0 < a := t_pos h (by omega)
+  have ha : 0 < a := h.A_t_pos (by omega)
   obtain ⟨har, hrb⟩ := h.rCentre_mem hn1
   have hr_mem : r ∈ Icc a b := ⟨har.le, hrb.le⟩
   have hszne : ∀ s ∈ Icc a b, (s : ℂ) ≠ z := fun s hs hsz => by
@@ -151,11 +133,11 @@ theorem A_bound (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : ℂ} {M' : 
     have : ContinuousOn (fun s : ℝ => (Real.log s - σ0) * deriv ψ s) (Icc a b) := by
       apply ContinuousOn.mul
       · exact (Real.continuousOn_log.mono (fun s hs => (hspos s hs).ne')).sub continuousOn_const
-      · exact (psi_cont h).continuousOn
+      · exact h.A_continuous_deriv.continuousOn
     exact this.integrableOn_Icc.mono_set (cell_subset n)
   have hf1int : IntegrableOn (fun s : ℝ => (F s - F r) * deriv ψ s) (cell t n) := by
     have : ContinuousOn (fun s : ℝ => (F s - F r) * deriv ψ s) (Icc a b) :=
-      (hFc.sub continuousOn_const).mul (psi_cont h).continuousOn
+      (hFc.sub continuousOn_const).mul h.A_continuous_deriv.continuousOn
     exact this.integrableOn_Icc.mono_set (cell_subset n)
   have hg0 : ∫ s in cell t n, (Real.log s - σ0) * deriv ψ s = 0 := h.integral_log_sub_centre hn1
   have hsplit : ∫ s in cell t n, (F s - F r) * deriv ψ s =
@@ -178,10 +160,10 @@ theorem A_bound (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : ℂ} {M' : 
     (f := fun s : ℝ => (HH (Real.log s) - HH σ0 - H1 z.re z.im σ0 * (Real.log s - σ0)) *
         deriv ψ s)
     (g := fun s : ℝ => (M' / 2 * lam ^ 2) * deriv ψ s)
-    ((integrableOn_psi h n).const_mul _)
+    ((h.A_integrableOn_deriv_cell n).const_mul _)
     ((ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall fun s hs => by
-      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (psi_nonneg h s)]
-      exact mul_le_mul_of_nonneg_right (hT s (cell_subset n hs)) (psi_nonneg h s)))
+      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (h.A_deriv_nonneg s)]
+      exact mul_le_mul_of_nonneg_right (hT s (cell_subset n hs)) (h.A_deriv_nonneg s)))
   rw [integral_const_mul, h.integral_cell hn1, Real.norm_eq_abs] at hbound
   simpa using hbound
 
@@ -193,7 +175,7 @@ theorem cellTerm_eq (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : ℂ}
         deriv ψ s) +
       (Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖ - Real.log ‖1 - z / zPt ψ t C n‖) := by
   have hn1 : 1 ≤ n := by omega
-  have ha : 0 < t (n - 1) := t_pos h (by omega)
+  have ha : 0 < t (n - 1) := h.A_t_pos (by omega)
   have hFc := continuousOn_logNorm z ha hz
   have hf1int : IntegrableOn (fun s : ℝ =>
       (Real.log ‖1 - z / (s : ℂ)‖ - Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖) * deriv ψ s)
@@ -201,7 +183,7 @@ theorem cellTerm_eq (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : ℂ}
     have : ContinuousOn (fun s : ℝ =>
       (Real.log ‖1 - z / (s : ℂ)‖ - Real.log ‖1 - z / (rCentre ψ t n : ℂ)‖) * deriv ψ s)
         (Icc (t (n - 1)) (t n)) :=
-      (hFc.sub continuousOn_const).mul (psi_cont h).continuousOn
+      (hFc.sub continuousOn_const).mul h.A_continuous_deriv.continuousOn
     exact this.integrableOn_Icc.mono_set (cell_subset n)
   unfold cellTerm
   have e : ∫ s in cell t n, (Real.log ‖1 - z / (s : ℂ)‖ - Real.log ‖1 - z / zPt ψ t C n‖) *
@@ -213,20 +195,20 @@ theorem cellTerm_eq (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) {z : ℂ}
     intro s _
     simp only
     ring
-  rw [e, integral_add hf1int ((integrableOn_psi h n).const_mul _), integral_const_mul,
+  rw [e, integral_add hf1int ((h.A_integrableOn_deriv_cell n).const_mul _), integral_const_mul,
     h.integral_cell hn1]
   ring
 
 theorem lam_nonneg (h : RegData ψ t C M) {n : ℕ} (hn2 : 2 ≤ n) :
     0 ≤ Real.log (t n) - Real.log (t (n - 1)) := by
-  have ha : 0 < t (n - 1) := t_pos h (by omega)
+  have ha : 0 < t (n - 1) := h.A_t_pos (by omega)
   have := h.mono (show n - 1 < n by omega)
   linarith [Real.log_le_log ha this.le]
 
 theorem lam_le_log (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) :
     Real.log (t n) - Real.log (t (n - 1)) ≤ Real.log (1 + C) := by
-  have ha : 0 < t (n - 1) := t_pos h (by omega)
-  have hb : 0 < t n := t_pos h (by omega)
+  have ha : 0 < t (n - 1) := h.A_t_pos (by omega)
+  have hb : 0 < t n := h.A_t_pos (by omega)
   have := h.t_le hn
   have hC := h.one_le
   have h1 : Real.log (t n) ≤ Real.log ((1 + C) * t (n - 1)) := Real.log_le_log hb this
@@ -235,8 +217,8 @@ theorem lam_le_log (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) :
 
 theorem lam_le_div (h : RegData ψ t C M) {n : ℕ} (hn : 2 ≤ n) :
     Real.log (t n) - Real.log (t (n - 1)) ≤ cellLen t n / t (n - 1) := by
-  have ha : 0 < t (n - 1) := t_pos h (by omega)
-  have hb : 0 < t n := t_pos h (by omega)
+  have ha : 0 < t (n - 1) := h.A_t_pos (by omega)
+  have hb : 0 < t n := h.A_t_pos (by omega)
   rw [← Real.log_div hb.ne' ha.ne']
   have := Real.log_le_sub_one_of_pos (div_pos hb ha)
   have e : t n / t (n - 1) - 1 = cellLen t n / t (n - 1) := by unfold cellLen; field_simp

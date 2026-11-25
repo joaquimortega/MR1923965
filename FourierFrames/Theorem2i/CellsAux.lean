@@ -22,12 +22,9 @@ variable {ψ : ℝ → ℝ} {t : ℕ → ℝ} {C M K : ℝ}
 def upsiInt (ψ : ℝ → ℝ) (z : ℂ) (s : ℝ) : ℝ :=
   (Real.log ‖1 - z / s‖ + (1 - (Icc (-1 : ℝ) 1).indicator 1 s) * (z / s).re) * deriv ψ s
 
-theorem RegData.continuous_deriv (h : RegData ψ t C M) : Continuous (deriv ψ) :=
-  (contDiff_one_iff_deriv.1 h.adm.1).2
-
 theorem RegData.deriv_eq_zero_of_nonpos (h : RegData ψ t C M) {s : ℝ} (hs : s ≤ 0) :
     deriv ψ s = 0 := by
-  have hcl : IsClosed {s : ℝ | deriv ψ s = 0} := isClosed_eq h.continuous_deriv continuous_const
+  have hcl : IsClosed {s : ℝ | deriv ψ s = 0} := isClosed_eq h.A_continuous_deriv continuous_const
   have hsub : Iio (0 : ℝ) ⊆ {s : ℝ | deriv ψ s = 0} := by
     intro s hs
     have : ψ =ᶠ[𝓝 s] fun _ => (0 : ℝ) := by
@@ -45,7 +42,7 @@ theorem RegData.exists_bound_deriv (h : RegData ψ t C M) :
     rw [abs_zero] at this
     exact this.eventually (gt_mem_nhds (by norm_num : (0:ℝ) < 1))
   obtain ⟨K, hK, hKs⟩ := Filter.mem_cocompact.1 hev
-  obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn h.continuous_deriv.continuousOn
+  obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn h.A_continuous_deriv.continuousOn
   refine ⟨max B 1, le_max_of_le_right zero_le_one, fun s => ?_⟩
   by_cases hs : s ∈ K
   · exact (by simpa using hB s hs : |deriv ψ s| ≤ B).trans (le_max_left _ _)
@@ -95,7 +92,7 @@ theorem log_one_sub_div_integrableOn (z : ℂ) {R : ℝ} (hR : 0 ≤ R) :
     Complex.norm_real, Real.norm_eq_abs, Real.log_abs]
 
 theorem measurable_upsiInt (h : RegData ψ t C M) (z : ℂ) : Measurable (upsiInt ψ z) := by
-  have := h.continuous_deriv.measurable
+  have := h.A_continuous_deriv.measurable
   have hm : MeasurableSet (Icc (-1 : ℝ) 1) := measurableSet_Icc
   unfold upsiInt
   fun_prop
@@ -106,7 +103,7 @@ theorem RegData.integrableOn_linPart (h : RegData ψ t C M) (z : ℂ) {R : ℝ} 
       (Ioc 0 R) := by
   obtain ⟨B, hB0, hB⟩ := h.exists_bound_deriv
   refine Measure.integrableOn_of_bounded (M := ‖z‖ * B) (by simp) ?_ ?_
-  · have := h.continuous_deriv.measurable
+  · have := h.A_continuous_deriv.measurable
     have hm : MeasurableSet (Icc (-1 : ℝ) 1) := measurableSet_Icc
     exact (by fun_prop : Measurable fun s : ℝ =>
       (1 - (Icc (-1 : ℝ) 1).indicator 1 s) * (z / s).re * deriv ψ s).aestronglyMeasurable
@@ -130,7 +127,7 @@ theorem RegData.integrableOn_upsiInt_Ioc (h : RegData ψ t C M) (z : ℂ) {R : �
     IntegrableOn (upsiInt ψ z) (Ioc 0 R) := by
   obtain ⟨B, _, hB⟩ := h.exists_bound_deriv
   have h1 : IntegrableOn (fun s : ℝ => Real.log ‖1 - z / (s : ℂ)‖ * deriv ψ s) (Ioc 0 R) :=
-    (log_one_sub_div_integrableOn z hR).mul_bdd h.continuous_deriv.aestronglyMeasurable
+    (log_one_sub_div_integrableOn z hR).mul_bdd h.A_continuous_deriv.aestronglyMeasurable
       (c := B) (Filter.Eventually.of_forall fun s => by simpa using hB s)
   have h2 := (h.integrableOn_linPart z (R := R))
   refine (h1.add h2).congr_fun (fun s _ => ?_) measurableSet_Ioc

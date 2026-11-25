@@ -28,13 +28,10 @@ theorem RegData.integrable_UPsi (h : RegData ψ t C M) {z : ℂ} (hz : 0 ≤ z.i
       (Real.log ‖1 - z / s‖ + (1 - (Icc (-1 : ℝ) 1).indicator 1 s) * (z / s).re) * deriv ψ s :=
   (fun _ => h.integrable_upsiInt z) hz
 
-theorem RegData.cell_succ (n : ℕ) : cell t (n + 1) = Ioc (t n) (t (n + 1)) := by
-  simp [cell]
-
 theorem RegData.iUnion_cell (h : RegData ψ t C M) : (⋃ n : ℕ, cell t (n + 1)) = Ioi 0 := by
   have ht := h.tendsto_t
   ext x
-  simp only [mem_iUnion, mem_Ioi, RegData.cell_succ, mem_Ioc]
+  simp only [mem_iUnion, mem_Ioi, A_cell_succ, mem_Ioc]
   constructor
   · rintro ⟨n, h1, _⟩
     have : t 0 ≤ t n := h.mono.monotone (Nat.zero_le n)
@@ -58,7 +55,7 @@ theorem RegData.pairwise_cell (h : RegData ψ t C M) :
   intro a b hab
   wlog hlt : a < b generalizing a b
   · exact (this hab.symm (lt_of_le_of_ne (not_lt.1 hlt) hab.symm)).symm
-  simp only [Function.onFun, RegData.cell_succ]
+  simp only [Function.onFun, A_cell_succ]
   rw [Set.disjoint_left]
   intro x hx hx'
   have : t (a + 1) ≤ t b := h.mono.monotone (by omega)
@@ -89,7 +86,7 @@ theorem RegData.cellTerm_eq (h : RegData ψ t C M) {z : ℂ} (n : ℕ) :
       (∫ s in cell t (n + 1), upsiInt ψ z s) -
         (Real.log ‖1 - z / zPt ψ t C (n + 1)‖ + z.re * convFac ψ t (n + 1)) := by
   have hsub : cell t (n + 1) ⊆ Ioc 0 (t (n + 1)) := by
-    rw [RegData.cell_succ]
+    rw [A_cell_succ]
     have : t 0 ≤ t n := h.mono.monotone (Nat.zero_le n)
     intro x hx
     exact ⟨by linarith [h.t0, hx.1], hx.2⟩
@@ -97,13 +94,13 @@ theorem RegData.cellTerm_eq (h : RegData ψ t C M) {z : ℂ} (n : ℕ) :
     have : t 0 ≤ t (n + 1) := h.mono.monotone (Nat.zero_le _)
     linarith [h.t0]
   have hD : IntegrableOn (deriv ψ) (cell t (n + 1)) :=
-    (h.continuous_deriv.continuousOn.integrableOn_Icc (a := 0) (b := t (n + 1))).mono_set
+    (h.A_continuous_deriv.continuousOn.integrableOn_Icc (a := 0) (b := t (n + 1))).mono_set
       (hsub.trans Ioc_subset_Icc_self)
   have hL : IntegrableOn (fun s : ℝ => Real.log ‖1 - z / (s : ℂ)‖ * deriv ψ s)
       (cell t (n + 1)) := by
     obtain ⟨B, _, hB⟩ := h.exists_bound_deriv
     exact (((log_one_sub_div_integrableOn z hR).mono_set hsub).mul_bdd
-      h.continuous_deriv.aestronglyMeasurable (c := B)
+      h.A_continuous_deriv.aestronglyMeasurable (c := B)
       (Filter.Eventually.of_forall fun s => by simpa using hB s))
   have hP := (h.integrableOn_linPart z (R := t (n + 1))).mono_set hsub
   have e1 : ∫ s in cell t (n + 1), upsiInt ψ z s =

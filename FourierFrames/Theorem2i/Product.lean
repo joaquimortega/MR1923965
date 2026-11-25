@@ -25,15 +25,10 @@ variable {ψ : ℝ → ℝ} {t : ℕ → ℝ} {C M K : ℝ}
 
 namespace B1
 
-theorem cellLen_pos (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) : 0 < cellLen t n := by
-  unfold cellLen
-  have := h.mono (Nat.sub_lt hn Nat.one_pos)
-  linarith
-
 theorem im_zPt_neg (h : RegData ψ t C M) {n : ℕ} (hn : 1 ≤ n) : (zPt ψ t C n).im < 0 := by
   have h1 := h.im_zPt_le hn
   have h2 := h.cAngle_pos
-  have h3 := cellLen_pos h hn
+  have h3 := h.A_cellLen_pos hn
   have : 0 < 2 / Real.pi * (cAngle ψ t C * cellLen t n) := by positivity
   linarith
 

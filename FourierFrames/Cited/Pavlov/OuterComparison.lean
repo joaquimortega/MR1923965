@@ -14,21 +14,10 @@ open scoped ENNReal NNReal ComplexConjugate
 noncomputable section
 namespace FF.Pavlov
 
-private def P (z : ℂ) (t : ℝ) : ℝ :=
-  z.im / (Real.pi * ((t-z.re)^2+z.im^2))
-
-private theorem P_nonneg {z : ℂ} (hz : 0 < z.im) (t : ℝ) : 0 ≤ P z t := by
-  dsimp [P]
-  positivity
-
 private theorem P_mass {z : ℂ} (hz : 0 < z.im) : (∫ t : ℝ, P z t) = 1 := by
   have h := schwarzIntegral_re_const 1 hz
   rw [schwarzIntegral_re (logIntegrable_const 1) hz] at h
   simpa only [P, mul_one] using h
-
-private theorem P_integrable {z : ℂ} (hz : 0 < z.im) : Integrable (P z) := by
-  change Integrable (fun t : ℝ ↦ z.im/(Real.pi*((t-z.re)^2+z.im^2)))
-  simpa only [mul_one] using poissonKernel_mul_integrable (logIntegrable_const 1) hz
 
 private theorem P_bound {z : ℂ} (hz : 0 < z.im) (t : ℝ) :
     ‖P z t‖ ≤ 1/(Real.pi*z.im) := by

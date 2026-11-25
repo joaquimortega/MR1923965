@@ -342,7 +342,7 @@ end B2
 
 variable {ψ : ℝ → ℝ} {t : ℕ → ℝ} {C M : ℝ}
 
-theorem cellLen_succ' (t : ℕ → ℝ) (n : ℕ) : cellLen t (n + 1) = t (n + 1) - t n := by
+theorem cellLen_succ (t : ℕ → ℝ) (n : ℕ) : cellLen t (n + 1) = t (n + 1) - t n := by
   simp [cellLen]
 
 /-- Constant of the comparison. -/
@@ -366,7 +366,7 @@ theorem RegData.term_le (h : RegData ψ t C M) (x : ℝ) (n : ℕ) :
     have := Real.pi_le_four
     linarith
   have hd : 0 < t (n + 1) - t n := sub_pos.2 (h.mono (Nat.lt_succ_self n))
-  have e := cellLen_succ' t n
+  have e := cellLen_succ t n
   have i1 := h.im_zPt_le hn
   have i2 := h.im_zPt_ge hn
   rw [e] at i1 i2
@@ -462,7 +462,7 @@ theorem RegData.tendsto_phaseDeriv_of_hasSum (h : RegData ψ t C M) {g : ℝ →
       intro n hn
       by_cases hNn : N ≤ n + 1
       · have := hN (n + 1) hNn
-        rwa [cellLen_succ'] at this
+        rwa [cellLen_succ] at this
       · exfalso
         have : t (n + 1) ≤ t N := hm (by omega)
         linarith

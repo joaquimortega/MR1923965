@@ -64,12 +64,6 @@ lemma integral_poissonWeightedMeasure_real (μ : Measure ℝ) (f : ℝ → ℝ) 
 
 namespace FPoisson
 
-lemma add_I_ne_zero {z : ℂ} (hz : 0 ≤ z.im) : z + I ≠ 0 := by
-  intro he
-  have := congrArg Complex.im he
-  simp only [Complex.add_im, Complex.I_im, Complex.zero_im] at this
-  linarith
-
 lemma real_sub_I_ne_zero (t : ℝ) : (t : ℂ) - I ≠ 0 := by
   exact Herglotz.real_sub_ne_zero (by simp) t
 
@@ -78,7 +72,7 @@ lemma cayley_kernel_eq {z : ℂ} (hz : 0 < z.im) (t : ℝ) :
     diskCauchyKernel (fun t : ℝ ↦ ((t : ℂ) - I) / ((t : ℂ) + I))
       ((z - I) / (z + I)) t = (z + I) * ((t : ℂ) - I) / (2 * I * ((t : ℂ) - z)) := by
   have ht := real_sub_I_ne_zero t
-  have hzI := add_I_ne_zero hz.le
+  have hzI := FMeasure.add_I_ne_zero hz.le
   have htz := Herglotz.real_sub_ne_zero hz t
   have hi : (I : ℂ) ≠ 0 := by simp
   unfold diskCauchyKernel

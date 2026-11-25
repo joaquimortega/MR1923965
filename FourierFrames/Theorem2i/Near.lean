@@ -55,7 +55,7 @@ private theorem RegData.cellTerm_eq_integral (h : RegData ψ t C M) {n : ℕ} (h
     cellTerm ψ t C n z = ∫ s in Ioc (t (n - 1)) (t n),
       (Real.log ‖(s : ℂ) - z‖ - Real.log ‖zPt ψ t C n - z‖) * deriv ψ s := by
   obtain ⟨hr1, -⟩ := h.rCentre_mem hn
-  have ht0 := D2.t_nonneg h (n - 1)
+  have ht0 := h.A_t_nonneg (n - 1)
   have hr0 : 0 < rCentre ψ t n := lt_of_le_of_lt ht0 hr1
   have hznorm : ‖zPt ψ t C n‖ = rCentre ψ t n := h.norm_zPt hn
   have hp : Continuous (deriv ψ) := h.adm.1.continuous_deriv le_rfl
@@ -101,7 +101,7 @@ private theorem RegData.cellTerm_eq_integral (h : RegData ψ t C M) {n : ℕ} (h
 /-- The constant `K` of a `DensBound` is nonnegative. -/
 private theorem RegData.K_nonneg (h : RegData ψ t C M) (hK : DensBound ψ t K) {n : ℕ}
     (hn : 1 ≤ n) : 0 ≤ K := by
-  have hd := D2.cellLen_pos h hn
+  have hd := h.A_cellLen_pos hn
   have hab : t (n - 1) < t n := h.mono (show n - 1 < n by omega)
   have h1 := hK n hn (t n) ⟨hab.le, le_rfl⟩
   have h2 : 0 ≤ deriv ψ (t n) := h.adm.2.1.deriv_nonneg
@@ -150,7 +150,7 @@ private theorem RegData.cellIntegral_ge (h : RegData ψ t C M) (hK : DensBound �
     (hhi : ‖zPt ψ t C n - z‖ ≤ (k + 1) * cellLen t n) :
     -(2 * K) - Real.log (k + 1) ≤ ∫ s in Ioc (t (n - 1)) (t n),
       (Real.log ‖(s : ℂ) - z‖ - Real.log ‖zPt ψ t C n - z‖) * deriv ψ s := by
-  have hd := D2.cellLen_pos h hn
+  have hd := h.A_cellLen_pos hn
   have hp : Continuous (deriv ψ) := h.adm.1.continuous_deriv le_rfl
   have hp0 : ∀ s, 0 ≤ deriv ψ s := fun s => h.adm.2.1.deriv_nonneg
   have hpK : ∀ s ∈ Ioc (t (n - 1)) (t n), deriv ψ s ≤ K / (t n - t (n - 1)) :=
@@ -210,9 +210,9 @@ theorem RegData.abs_cellTerm_near_gen (h : RegData ψ t C M) (hK : DensBound ψ 
     (hnear : ‖z - (rCentre ψ t n : ℂ)‖ < k * cellLen t n) :
     |cellTerm ψ t C n z| ≤ 2 * K + Real.log (k + 1) +
       Real.log (Real.pi / (2 * cAngle ψ t C)) := by
-  have hd := D2.cellLen_pos h hn
+  have hd := h.A_cellLen_pos hn
   obtain ⟨hr1, hr2⟩ := h.rCentre_mem hn
-  have ht0 := D2.t_nonneg h (n - 1)
+  have ht0 := h.A_t_nonneg (n - 1)
   have hr0 : 0 < rCentre ψ t n := lt_of_le_of_lt ht0 hr1
   have hc0 := h.cAngle_pos
   have hc1 := h.cAngle_lt

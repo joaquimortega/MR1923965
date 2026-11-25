@@ -116,7 +116,7 @@ theorem polyB_conj (hw : OCS.IsMultWeight m a b) {N R : ℕ} (hNR : N ≤ R) (z 
   simp [map_sub, map_div₀, Complex.conj_ofReal]
 
 /-- `A_R` and `B_R` have interlacing real zeros (`γ_j < β_j < γ_{j+1}`) and equal leading
-coefficients, so for every `λ > 0`, `A_R - i λ B_R ∈ \overline{HB}` (`im_prod_div_pos`). -/
+coefficients, so for every `λ > 0`, `A_R - i λ B_R ∈ \overline{HB}` (`im_prod_div_pos'`). -/
 theorem isHB_polyA_sub_polyB (hw : OCS.IsMultWeight m a b) {N : ℕ}
     (hN : ∀ j : ℤ, N ≤ |j| → 1 / 2 < OCS.multBary m (j + 1) - OCS.multBary m j) {R : ℕ}
     (hNR : N ≤ R) {lam : ℝ} (hlam : 0 < lam) :

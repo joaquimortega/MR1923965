@@ -95,7 +95,7 @@ theorem GeneratingData.kernel_eq_dslope (d : GeneratingData Γ) {γ : ℝ} (hγ 
   have hs : Differentiable ℂ (dslope d.G (γ : ℂ)) := by
     exact differentiableOn_univ.mp ((Complex.differentiableOn_dslope Filter.univ_mem).mpr
       d.entire.differentiableOn)
-  apply FF.Differentiable.eq_of_eqOn_upper
+  apply FF.eq_of_eqOn_upper
     (differentiable_deBrangesKernel d.strictHB.1.1 _) (hs.const_mul _)
   intro z hz
   have hne : z ≠ (γ : ℂ) := by

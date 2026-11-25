@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 import FourierFrames.HB.DeBranges
+import FourierFrames.Cited.DeBrangesFC.Analytic
 import FourierFrames.PW.Complete
 import OrtegaCerdaSeip.Products.Canonical
 import FourierFrames.Theorem1.Necessity.Sep
@@ -78,17 +79,6 @@ theorem differentiableOn_tsum_of_cofinite_bound {ι : Type*} {F : ι → ℂ →
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   have : i ∈ s := by simpa using hi
   simp [G, this]
-
-/-- Two entire functions that agree on the open upper half-plane are equal. -/
-theorem Differentiable.eq_of_eqOn_upper {f g : ℂ → ℂ} (hf : Differentiable ℂ f)
-    (hg : Differentiable ℂ g) (h : ∀ z : ℂ, 0 < z.im → f z = g z) : f = g := by
-  have hU : IsOpen {z : ℂ | 0 < z.im} := isOpen_lt continuous_const Complex.continuous_im
-  have hev : f =ᶠ[𝓝 I] g :=
-    Filter.eventuallyEq_of_mem (hU.mem_nhds (by simp)) (fun z hz ↦ h z hz)
-  funext z
-  exact AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq (𝕜 := ℂ)
-    (fun w _ ↦ hf.analyticAt w) (fun w _ ↦ hg.analyticAt w) isPreconnected_univ (mem_univ I) hev
-    (mem_univ z)
 
 /-- A holomorphic function on the upper half-plane with vanishing real part is a constant
 imaginary number. -/
@@ -733,7 +723,7 @@ theorem fstar_entSum {Λ : Set ℝ} (hΛ : IsSeparated Λ) {c : ℝ → ℝ}
     (hcs : Summable fun x : Λ ↦ |c x| / (1 + (x : ℝ) ^ 2)) {G : ℂ → ℂ}
     (hGd : Differentiable ℂ G) (hG0 : ∀ x ∈ Λ, G (x : ℂ) = 0) (hGs : fstar G = G) :
     fstar (entSum Λ c G) = entSum Λ c G := by
-  refine Differentiable.eq_of_eqOn_upper
+  refine eq_of_eqOn_upper
       (Differentiable.fstar (differentiable_entSum hΛ hcs hGd hG0))
     (differentiable_entSum hΛ hcs hGd hG0) fun z hz ↦ ?_
   have hz' : (conj z).im ≠ 0 := by simp only [conj_im, ne_eq, neg_eq_zero]; exact hz.ne'

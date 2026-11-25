@@ -53,14 +53,6 @@ theorem exists_E_logExample (hPW : PaleyWienerThm) :
 
 /-! ## §6  Theorem E at the phase level `π/2` -/
 
-theorem re_eq_norm_mul_cos {E : ℂ → ℂ} {φ : ℝ → ℝ} (hφ : IsPhaseFunction E φ) (x : ℝ) :
-    (E x).re = ‖E x‖ * Real.cos (φ x) := by
-  have h := hφ.2 x
-  conv_lhs => rw [h]
-  have : Complex.exp (-(I * (φ x : ℂ))) = Complex.exp (((-φ x : ℝ) : ℂ) * I) := by
-    congr 1; push_cast; ring
-  rw [Complex.re_ofReal_mul, this, Complex.exp_ofReal_mul_I_re, Real.cos_neg]
-
 theorem phaseLevel_eq_of_zero_set {E : ℂ → ℂ} {φ : ℝ → ℝ} {Γ : Set ℝ}
     (h0 : ∀ x : ℝ, E x ≠ 0) (hφ : IsPhaseFunction E φ)
     (hΓ : ∀ z : ℂ, E z + fstar E z = 0 ↔ ∃ γ ∈ Γ, z = (γ : ℂ)) :
@@ -76,7 +68,7 @@ theorem phaseLevel_eq_of_zero_set {E : ℂ → ℂ} {φ : ℝ → ℝ} {Γ : Set
   rw [h1, fstar_ofReal]
   have h2 : E x + conj (E x) = ((2 * (E x).re : ℝ) : ℂ) := by
     rw [Complex.add_conj]
-  rw [h2, Complex.ofReal_eq_zero, re_eq_norm_mul_cos hφ x]
+  rw [h2, Complex.ofReal_eq_zero, hφ.re_eq x]
   have hn : ‖E x‖ ≠ 0 := norm_ne_zero_iff.2 (h0 x)
   simp only [phaseLevel, Set.mem_ofPred_eq]
   rw [show 2 * (‖E x‖ * Real.cos (φ x)) = 0 ↔ Real.cos (φ x) = 0 by
@@ -168,7 +160,7 @@ theorem not_memHE_sAlpha (hPW : PaleyWienerThm) (hE : TheoremE) {E : ℂ → ℂ
           rw [enorm_sq_eq_ofReal]
           apply ENNReal.ofReal_le_ofReal
           have hn := norm_sAlpha_eq E x
-          have hre : (E x).re = ‖E x‖ * Real.cos (φ x) := re_eq_norm_mul_cos hφ x
+          have hre : (E x).re = ‖E x‖ * Real.cos (φ x) := hφ.re_eq x
           have : ‖S x‖ = 2 * (‖E x‖ * |Real.cos (φ x)|) := by
             rw [hSdef]; simp only []; rw [hn, hre, abs_mul, abs_of_nonneg (norm_nonneg _)]
           rw [this]
@@ -200,32 +192,6 @@ theorem not_memHE_sAlpha (hPW : PaleyWienerThm) (hE : TheoremE) {E : ℂ → ℂ
   rw [hval] at hlow'
   have := (ENNReal.lt_ofReal_iff_toReal_lt hfin).2 hgt
   exact absurd hlow' (not_le.2 this)
-
-theorem eq_zero_of_pwNormSq_eq_zero {f : ℂ → ℂ} (hf : MemPW f) (h : pwNormSq f = 0) :
-    ∀ z, f z = 0 := by
-  have hcont : Continuous (fun x : ℝ ↦ f x) := hf.1.continuous.comp Complex.continuous_ofReal
-  have hmeas : Measurable (fun x : ℝ ↦ ‖f x‖ₑ ^ 2) := by
-    exact hcont.measurable.eNorm.pow_const 2
-  have h1 := (lintegral_eq_zero_iff hmeas).1 h
-  have h2 : (fun x : ℝ ↦ f x) =ᵐ[volume] (fun _ ↦ (0 : ℂ)) := by
-    filter_upwards [h1] with x hx
-    simpa using hx
-  have h3 : (fun x : ℝ ↦ f x) = fun _ ↦ (0 : ℂ) :=
-    (Continuous.ae_eq_iff_eq volume hcont continuous_const).1 h2
-  have h4 : ∃ᶠ z in 𝓝[≠] (0 : ℂ), f z = 0 := by
-    have ht : Tendsto (fun x : ℝ ↦ (x : ℂ)) (𝓝[≠] 0) (𝓝[≠] 0) := by
-      refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
-      · exact (Complex.continuous_ofReal.tendsto' 0 0 (by simp)).mono_left nhdsWithin_le_nhds
-      · filter_upwards [self_mem_nhdsWithin] with x hx
-        simpa using hx
-    refine ht.frequently ?_
-    exact Filter.Eventually.frequently (Filter.Eventually.of_forall fun x ↦ congrFun h3 x)
-  have h5 : Set.EqOn f 0 Set.univ :=
-    ((hf.1.differentiableOn (s := Set.univ)).analyticOnNhd
-      isOpen_univ).eqOn_zero_of_preconnected_of_frequently_eq_zero
-      isPreconnected_univ (Set.mem_univ 0) h4
-  intro z
-  exact h5 (Set.mem_univ z)
 
 theorem orthWeight_bounds (hPW : PaleyWienerThm) (hE : TheoremE) {E : ℂ → ℂ}
     (hHB : IsHB E) (hEPW : HEEqPW E) :
@@ -311,7 +277,7 @@ theorem sampling_cis_of_zero_set (hPW : PaleyWienerThm) (hE : TheoremE) {E : ℂ
     have h4 : (c1 : ℝ≥0∞) * pwNormSq (f - g) = 0 := le_antisymm (h3.trans h1) bot_le
     have h5 : pwNormSq (f - g) = 0 := (mul_eq_zero.1 h4).resolve_left hc10
     funext z
-    have := eq_zero_of_pwNormSq_eq_zero hd h5 z
+    have := congrFun (hd.eq_zero_of_pwNormSq_eq_zero h5) z
     have h6 : f z = g z := by simpa [sub_eq_zero] using this
     exact h6.symm
 

@@ -3,7 +3,7 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import FourierFrames.Cited.DeBrangesDE.EAux.KernelSymm
+import FourierFrames.Cited.DeBrangesDE.Space
 
 /-!
 # P3 — Theorem E, part 1: the orthogonal system `{K(γ, ·)}_{γ ∈ Γ}` and the function `h = D/S`
@@ -461,7 +461,7 @@ theorem summable_cLev_dslope_sq (D : DBData E φ) (z : ℂ) :
   have heq : (fun γ : phaseLevel φ α ↦ wt E γ * ‖deBrangesKernel E z γ‖ ^ 2) =
       fun γ : phaseLevel φ α ↦ cLev E γ * ‖dslope (sFun E α) (γ : ℂ) z‖ ^ 2 := by
     funext γ
-    rw [← deBrangesKernel_conj_symm E (γ : ℂ) z, Complex.norm_conj,
+    rw [← conj_deBrangesKernel E (γ : ℂ) z, Complex.norm_conj,
       wt_mul_norm_kernel_level_sq D γ.2]
   rw [heq, heNormSq_kernel hE h0] at hb
   exact hb
@@ -765,7 +765,7 @@ theorem exists_hFun (D : DBData E φ) (α : ℝ) :
 theorem defect_term_eq (D : DBData E φ) {γ : ℝ} (hγ : γ ∈ phaseLevel φ α) (w z : ℂ) :
     deBrangesKernel E w γ * deBrangesKernel E (γ : ℂ) z * (wt E γ : ℂ) =
       (cLev E γ : ℂ) * conj (dslope (sFun E α) (γ : ℂ) w) * dslope (sFun E α) (γ : ℂ) z := by
-  rw [← deBrangesKernel_conj_symm E (γ : ℂ) w, kernel_level_eq_dslope D hγ w,
+  rw [← conj_deBrangesKernel E (γ : ℂ) w, kernel_level_eq_dslope D hγ w,
     kernel_level_eq_dslope D hγ z, map_mul, map_neg, map_div₀, conj_cFun_level D hγ,
     Complex.conj_ofReal, cFun_level_real D hγ]
   have hc : (cFun E α γ).re ≠ 0 := by
@@ -855,7 +855,7 @@ theorem defectKer_diag (w : ℂ) :
       deBrangesKernel E w γ * deBrangesKernel E (γ : ℂ) w * ((wt E γ : ℝ) : ℂ) =
         ((wt E γ * ‖deBrangesKernel E w γ‖ ^ 2 : ℝ) : ℂ) := by
     intro γ
-    rw [← deBrangesKernel_conj_symm E w (γ : ℂ), Complex.mul_conj, Complex.normSq_eq_norm_sq]
+    rw [← conj_deBrangesKernel E w (γ : ℂ), Complex.mul_conj, Complex.normSq_eq_norm_sq]
     push_cast
     ring
   rw [tsum_congr hterm, ← Complex.ofReal_tsum, Complex.sub_re, Complex.ofReal_re]
