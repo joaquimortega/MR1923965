@@ -31,9 +31,9 @@ project:
     route in blueprint/P4F_Elementary.md (reviews/R11_TheoremF.md), with p = 0 in the unchanged statement.
     PavlovBMO follows a modular cardinal/A₂, logarithmic dispersion and conjugate-Poisson BMO
     proof (blueprint/P5_Pavlov.md, reviews/R13–R15), using selected Tau Ceti analytic tools.
-    The project vendors 41 unchanged Tau Ceti modules pinned at v4.35.0. The comparator target contains 46 theorems: 15 original, eight cited,
+    The project vendors 142 unchanged Tau Ceti modules pinned at v4.36.0 (Lean/Mathlib v4.36.0). The comparator target contains 46 theorems: 15 original, eight cited,
     and 23 discharged or historical versions; all 46 were accepted by the Lean kernel
-    through comparator on 2026-11-07. The full Pavlov iff criterion is outside scope.
+    through comparator on 2026-11-07, and again on 2026-11-25 with Lean/Mathlib v4.36.0. The full Pavlov iff criterion is outside scope.
 
     Two of the paper's proofs are replaced: the appeal to Meĭman's theorem (false as quoted) by a
     direct argument, and the proof of Theorem 2 (ii), which does not work as printed, by a new
@@ -64,7 +64,7 @@ sources:
       independent referee agents against the printed pages, N-39–N-42 found during the
       implementation, N-43–N-45 found in the blueprint of de Branges' Theorems D and E and
       confirmed by referee R9). A corrected version of the paper incorporating these
-      corrections is uploaded to arXiv. The Proposition of p. 798 (quoted from [Or98]) and the
+      corrections is uploaded to arXiv and is in fixed/FourierFrames_fixed.pdf. The Proposition of p. 798 (quoted from [Or98]) and the
       remarks quoting [Se95] are not formalized.
     author_endorsement: "participated"
   - title: "Fourier transforms in the complex domain"
@@ -172,8 +172,8 @@ related_formalizations:
     url: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
     note: >-
-      Selected unchanged v4.35.0 modules, commit 1f9b4414105d86e487a4ac4c3d3397076a44d0d2:
-      41 modules and 8882 lines, Apache-2.0. Import closures cover the L² Fourier multiplier,
+      Unchanged v4.36.0 modules, commit d91980bdc255e6e50506be147ad9bcb88eb9fcc0:
+      142 modules and 41,009 lines (the import closure of six modules), Apache-2.0. Import closures cover the L² Fourier multiplier,
       Calderón–Zygmund BMO endpoint, Harnack, disk Dirichlet problem, Laplacian comparison,
       and analytic logarithm branch. The project proves the specialized kernel realization,
       weighted tests and extension to general BMO data; the endpoint theorem alone is not a

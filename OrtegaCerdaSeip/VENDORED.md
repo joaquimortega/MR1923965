@@ -22,3 +22,10 @@ All of them are free of `sorry`. Do not edit them; put adaptations in `FourierFr
 | `Lemma3/Potential.lean` | 930 |
 | `Lemma3/Main.lean` | 576 |
 | `Products/Canonical.lean` | 488 |
+
+## Compatibility update for Lean/Mathlib v4.36.0 (2026-11-25)
+
+The files were brought to Lean/Mathlib v4.36.0 by copying their ported versions from the upstream
+project (MR1682065, commit `9b7af15`, the port commit, before that project's final quality pass);
+all vendored files were identical to `05e3ac2` before. The changes are mechanical (deprecation
+renames, elaboration-order and timeout fixes); no statement changed.

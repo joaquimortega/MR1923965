@@ -117,5 +117,6 @@ Your solution is okay!
 
 The current target comprises 46 theorems (15 original statements, eight proved cited results,
 and 23 discharged versions including historical versions). See `last_run.log` for the latest
-accepted verification on 2026-11-07. The challenge build reports one `declaration uses 'sorry'` warning per theorem
+accepted verification (first on 2026-11-07; the current log is from 2026-11-25, Lean/Mathlib
+v4.36.0, after the final quality pass). The challenge build reports one `declaration uses 'sorry'` warning per theorem
 (46), as expected; the implementation and solution contain no `sorry`.

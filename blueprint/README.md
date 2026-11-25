@@ -10,11 +10,13 @@
   the page images.
 - Page references `[p. 795]` are to the journal pagination.
 
-**Lean project.** Library `FourierFrames`, namespace `FF`, Lean/Mathlib `v4.35.0`. Vendored:
+**Lean project.** Library `FourierFrames`, namespace `FF`, Lean/Mathlib `v4.36.0` (the blueprint was
+written for `v4.35.0`; the final quality pass split long proofs and merged duplicated auxiliary
+lemmas, so some quoted auxiliary statements are out of date; the code is authoritative). Vendored:
 `OrtegaCerdaSeip/` (subset of MR1682065, [OS99] Lemma 3 and Bernstein-space tools; namespace
-`OCS`; do not edit). Selected unchanged Tau Ceti v4.35.0 modules supply
-analytic infrastructure for P5 (`TauCeti/VENDORED.md`: 41 modules, 8882 lines,
-commit `1f9b4414105d86e487a4ac4c3d3397076a44d0d2`).
+`OCS`; do not edit). Unchanged Tau Ceti modules supply analytic infrastructure for P5 (first
+v4.35.0, 41 modules; now the v4.36.0 import closure, `TauCeti/VENDORED.md`: 142 modules,
+41,009 lines, commit `d91980bdc255e6e50506be147ad9bcb88eb9fcc0`).
 
 ## Status (2026-11-07)
 

@@ -40,7 +40,8 @@ hypotheses (below), and depend only on `propext`, `Classical.choice` and `Quot.s
 lists the eight cited results proved in phase 2 and the twenty-three versions of the main statements in
 which they are discharged, including historical conditional versions. The current
 [comparator](https://github.com/leanprover/comparator) accepts all 46 theorems against the
-self-contained `FFChallenge.lean` (2026-11-07, `comparator/last_run.log`).
+self-contained `FFChallenge.lean` (2026-11-07; re-run on 2026-11-25 with Lean/Mathlib v4.36.0,
+`comparator/last_run.log`).
 
 | Paper | Lean (namespace `FF`) | Cited hypotheses |
 |---|---|---|
@@ -89,8 +90,9 @@ A₂ and boundary logarithmic BMO. A regularized Schwarz integral, cancellation 
 zeros, harmonic reflection and a PW uniqueness argument give exact logarithmic dispersion.
 Uniform conjugate-Poisson BMO bounds and a boundary staircase limit then give
 `countFn Γ x-x ∈ BMO` by Fatou. This proves precisely `PavlovBMO`, not the full Pavlov iff
-criterion. See `blueprint/P5_Pavlov.md` and reviews R13–R15. The project vendors 41 unchanged
-Tau Ceti v4.35.0 modules (8882 lines), pinned and documented in `TauCeti/VENDORED.md`.
+criterion. See `blueprint/P5_Pavlov.md` and reviews R13–R15. The project vendors 142 unchanged
+Tau Ceti v4.36.0 modules (41,009 lines: the import closure of the six modules used; the upstream
+release moved many prerequisites into Tau Ceti), pinned and documented in `TauCeti/VENDORED.md`.
 The proof uses selected multiplier, harmonic and analytic-logarithm tools; the project
 supplies the specialized kernel, weighted, and BMO bridges.
 
@@ -127,15 +129,16 @@ printed hypothesis `ψ'(x) = 1/O(x)`, which the proof does not use. Theorem F as
 (for the closed Hermite–Biehler class) is false. All errata, gaps and simplifications are in
 `NOTEBOOK.md` (45 entries: N-01–N-38 confirmed by independent referee agents against the printed
 pages, N-39–N-42 found during the implementation, N-43–N-45 found in the blueprint of de Branges'
-Theorems D and E and confirmed by referee R9). The
-corrected paper is uploaded to arxiv.
+Theorems D and E and confirmed by referee R9). A
+corrected version of the paper is in [`fixed/FourierFrames_fixed.pdf`](fixed/FourierFrames_fixed.pdf);
+it is also uploaded to arXiv.
 
 ## Layout
 
 | Path | Content |
 |---|---|
 | `FourierFrames/Defs.lean` | statement-level definitions and the cited results as `Prop`s (imports only Mathlib) |
-| `FourierFrames/**` | the formalization (namespace `FF`; 41,257 lines in 151 files), one or more files per blueprint module |
+| `FourierFrames/**` | the formalization (namespace `FF`; 42,491 lines in 154 files), one or more files per blueprint module |
 | `FourierFrames/Cited/` | phase 2: proofs of the cited results |
 | `FourierFrames/Unconditional.lean` | the main results with the proved cited results discharged |
 | `FourierFramesScaffold.lean` | compatibility import of the proved Theorem F via `Cited/DeBrangesFC/PartF.lean` |
@@ -145,12 +148,13 @@ corrected paper is uploaded to arxiv.
 | `reviews/` | the independent referee reports (`R1`–`R5` on the phase-1 blueprint, `R6`–`R15` on phase 2 and on the final code) |
 | `comparator/` | the main statements, the comparator configuration and the log of the accepted run |
 | `NOTEBOOK.md` | errata (N-xx) and implementation notes (I-xx) |
+| `fixed/FourierFrames_fixed.pdf` | the corrected paper (its sources and the version with the changes marked are kept locally) |
 | `formalization.yaml` | metadata in the [formalization.yaml](https://github.com/mathlib-initiative/formalization.yaml) v0.4 format |
 | `scripts/` | `make_challenge.py`, `check_statements.py` (statement freeze-check), `check_main_statements.py`, `make_imports.py`, `new_worktree.sh`, `bwrap-pkgs` |
 
 ## Building
 
-Lean `v4.35.0`, Mathlib `v4.35.0`:
+Lean `v4.36.0`, Mathlib `v4.36.0`:
 
 ```sh
 lake exe cache get
@@ -158,6 +162,53 @@ lake build                       # FourierFrames (builds the needed part of Orte
 lake build FourierFramesScaffold # optional: compatibility import of the proved Theorem F
 lake build FFChallenge FFSolution
 COMPARATOR_BWRAP=$PWD/scripts/bwrap-pkgs lake comparator --config comparator/config.json
+```
+
+## Quality pass (Tau Ceti filters)
+
+Final pass (November 2026, after the port to Lean/Mathlib v4.36.0) on the project's own library
+`FourierFrames` (and `FourierFramesScaffold`); the vendored `TauCeti/` (unchanged upstream) and
+`OrtegaCerdaSeip/` (port-only copy) were outside it. Mechanical filters, all passing on the final
+tree:
+
+- no `sorry`, `admit`, `axiom`, `native_decide`, `set_option`, `nolint` or `have _ := h` workarounds
+  anywhere in `FourierFrames/` (`grep`, comments included); axioms of all 46 main results of
+  `comparator/config.json`: `propext`, `Classical.choice`, `Quot.sound`;
+- `lake build` of all libraries with the Mathlib standard linter set on `FourierFrames`
+  (`weak.linter.mathlibStandardSet`, `unusedVariables.analyzeTactics`, `longFile = 1500`):
+  **0 errors, 0 warnings, 0 infos** (only the `sorry` warnings of `FFChallenge.lean`); every file
+  has the copyright header and a module docstring; longest file 1243 lines (the two files over
+  1500 lines, `Construction` and `LogExample`, were split);
+- Mathlib environment linters (`#lint in FourierFrames`, 15 linters incl. `docBlame`,
+  `unusedArguments`): **0 errors in 2443 declarations**;
+- no declaration is longer than 100 lines (123 of 51–100 lines remain);
+- `scripts/check_main_statements.py`: all 46 main statements verbatim.
+
+Not applied (or only partly):
+
+- Tau Ceti requires every file to be a `module`; here only `Defs.lean` is.
+- No hypothesis of a main theorem was dropped (the frozen statements are kept for fidelity).
+- Q1 was a name-based and short-lemma sweep, not a statement-by-statement audit of the ~890
+  lemmas of `Cited/`; some public `foo`/`foo_aux` wrapper pairs (statements re-exported from
+  sub-files) are kept.
+
+```
+Quality pass:
+- Q1 Mathlib duplicates: checked — no same-statement duplicate of Mathlib, TauCeti or
+  OrtegaCerdaSeip found; `integrable_inv_sq_add_sq`/`integral_inv_sq_add_sq` (real variables)
+  resemble the complex-variable versions of OrtegaCerdaSeip but state something different.
+- Q2 project duplicates: changed — unused copies of `Gaps` lemmas and `im_prod_div_pos` removed
+  from `Construction/Companion`; wrappers in `Theorem2ii` removed; the Poisson kernel helpers of
+  the Pavlov files merged into `Pavlov/Schwarz`; `KernelSymm.lean` deleted (use
+  `conj_deBrangesKernel`); about ten mirror lemmas of `Theorem2i/*` merged into
+  `Theorem2i/Basic`.
+- Q3 hypotheses: changed — unused hypotheses dropped from non-main lemmas
+  (`isSampling_replace_point`, `re_neg_I_mul_hk`, `re_herglotzSum`, `RegData.abs_cellTerm_far`,
+  `sampleSum_testFn_le`, `integral_log_ball`, `log_abs_ge_deficit`, `[T2Space]` of
+  `tendsto_sum_exhaustion`); hypotheses of the main theorems are frozen.
+- Q4 section variables: checked — no declaration picks up an unused `variable`.
+- Q5 proofs: changed — the 23 declarations over 100 lines (up to 205) were split into helper
+  lemmas (for the main theorem `corollary2`, only its proof); no declaration now exceeds 100 lines.
 ```
 
 Initial formalization with Claude (Anthropic) in Claude Code; Theorem F and Pavlov's
