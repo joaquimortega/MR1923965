@@ -37,7 +37,7 @@ theorem enorm_sq_mul_exp (g : ℝ → ℂ) (y t : ℝ) :
   have he : ‖((Real.exp (-(y * t)) : ℝ) : ℂ)‖ₑ = ENNReal.ofReal (Real.exp (-(y * t))) := by
     rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
   rw [eNorm_mul, mul_pow, mul_comm, he,
-    ← ENNReal.ofReal_pow (Real.exp_pos _).le, ← Real.exp_nat_mul]
+    ← ENNReal.ofReal_pow (Real.exp_pos _).le, ← Real.exp_natCast_mul]
   congr 3
   push_cast; ring
 
@@ -113,7 +113,7 @@ theorem pw_norm_sq_le (hPW : PaleyWienerThm) {f : ℂ → ℂ} (hf : MemPW f) (z
   calc ‖pwFT g z‖ ^ 2 ≤ (Real.exp (Real.pi * |z.im|) *
         Real.sqrt (2 * Real.pi * (l2piSq g).toReal)) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
     _ = Real.exp (2 * Real.pi * |z.im|) * (2 * Real.pi * (l2piSq g).toReal) := by
-        rw [mul_pow, Real.sq_sqrt hS, ← Real.exp_nat_mul]
+        rw [mul_pow, Real.sq_sqrt hS, ← Real.exp_natCast_mul]
         congr 2
         push_cast; ring
 
@@ -154,7 +154,7 @@ theorem enorm_sq_mul_exp_I_pi (w : ℂ) (u : ℂ) :
     congr 2
     simp
   rw [eNorm_mul, mul_pow, mul_comm, he, ← ENNReal.ofReal_pow (Real.exp_pos _).le,
-    ← Real.exp_nat_mul]
+    ← Real.exp_natCast_mul]
   congr 3
   push_cast; ring
 
@@ -214,7 +214,7 @@ theorem pw_deriv_bound (hPW : PaleyWienerThm) {f : ℂ → ℂ} (hf : MemPW f) (
       calc 2 * Real.pi * |w.im| ≤ 2 * Real.pi * (1 / Real.pi) := by gcongr
         _ = 2 := by field_simp
     have h5 : (Real.exp 1 * Real.sqrt N) ^ 2 = Real.exp 2 * N := by
-      rw [mul_pow, Real.sq_sqrt hN0, ← Real.exp_nat_mul]; norm_num
+      rw [mul_pow, Real.sq_sqrt hN0, ← Real.exp_natCast_mul]; norm_num
     have h6 : ‖f w‖ ^ 2 ≤ (Real.exp 1 * Real.sqrt N) ^ 2 := by
       rw [h5]
       exact h3.trans (mul_le_mul_of_nonneg_right h4 hN0)
@@ -294,7 +294,7 @@ theorem memPW_pwBump : MemPW pwBump := by
       rw [norm_pow]
       calc ‖OCS.csinc (((Real.pi / 2 : ℝ) : ℂ) * z)‖ ^ 2 ≤ (Real.exp (Real.pi / 2 * |z.im|)) ^ 2 :=
             pow_le_pow_left₀ (norm_nonneg _) h 2
-        _ = _ := by rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
+        _ = _ := by rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring
     calc ‖pwBump z‖ ≤ Real.exp (Real.pi * |z.im|) := h1
       _ ≤ 1 * Real.exp ((Real.pi + ε) * ‖z‖) := by
         rw [one_mul]

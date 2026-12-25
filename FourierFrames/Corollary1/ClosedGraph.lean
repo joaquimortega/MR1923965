@@ -41,7 +41,7 @@ theorem norm_pwLp_sq {f : ℂ → ℂ} (hf : MemPW f) : ‖pwLp hf‖ ^ 2 = (pwN
 theorem ell2_enorm {Λ : Set ℝ} (a : lp (fun _ : Λ ↦ ℂ) 2) :
     ∑' i : Λ, ‖a i‖ₑ ^ 2 = ENNReal.ofReal (‖a‖ ^ 2) := by
   have hp : 0 < (2 : ℝ≥0∞).toReal := by norm_num
-  have hs := (memℓp_gen_iff hp).mp a.2
+  have hs := (memℓp_gen_iff hp).mp a.property
   have h := lp.norm_rpow_eq_tsum hp a
   simp only [ENNReal.toReal_ofNat, Real.rpow_two] at hs h
   rw [h, ENNReal.ofReal_tsum_of_nonneg (fun i ↦ by positivity) hs]

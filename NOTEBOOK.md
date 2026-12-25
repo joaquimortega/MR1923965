@@ -794,3 +794,10 @@ what makes the translates `E_κ(z + s_k)` converge to `i c e^{-iπ(z - θ)}` (`i
   converted to the schema's statement/source objects, and the source
   relationship for the adapted multiplier lemma uses the allowed `adapts`
   value. These are metadata corrections, not mathematical statement changes.
+
+### I-14 — Port to Lean v4.37.0-rc2 (25 December 2026)
+- The project was moved from Lean / Mathlib v4.36.0 to Lean v4.37.0-rc2 and Mathlib `a7bad5a`. No statement of a main theorem and no
+  definition changed: `FFChallenge.lean` is the same file.
+- The copy of 142 modules of Tau Ceti (folder `TauCeti/`) is replaced by the package, pinned at commit `b1f6289`. One import changed:
+  `TauCeti.Analysis.Fourier.L2Multiplier` is now `TauCeti.Analysis.Fourier.L2Multiplier.Basic`.
+- Mathlib changed `MemLp` for `p = 0`. The statements use it only with `p = 2`, where it is still equivalent to `eLpNorm f 2 μ < ∞`.

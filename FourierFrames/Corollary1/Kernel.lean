@@ -61,7 +61,7 @@ private theorem exists_unit_interpolant {Λ : Set ℝ} (hcis : IsCompleteInterpo
   unfold sampleSum
   rw [tsum_eq_single (⟨a, ha⟩ : Λ)]
   · simp [hea]
-  · intro x hx; rw [hed x x.2]; simp [d, hdne x hx]
+  · intro x hx; rw [hed x x.property]; simp [d, hdne x hx]
 
 /-- If `⟨e, K⟩_E = 1` and `‖e‖_E = 1` then `‖K‖_E² ≥ 1` (Cauchy–Schwarz). -/
 private theorem one_le_toReal_heNormSq {E e K : ℂ → ℂ} (hE0 : ∀ x : ℝ, E x ≠ 0)

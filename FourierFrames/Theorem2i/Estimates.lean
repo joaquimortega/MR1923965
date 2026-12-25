@@ -85,7 +85,7 @@ theorem RegData.sum_far_le (h : RegData ψ t C M) {z : ℂ} (hz0 : z ≠ 0) :
   have := h.finset_sum_far_le hz0 hK0 (u.map (Function.Embedding.subtype _))
     (fun n hn => by
       obtain ⟨m, _, rfl⟩ := Finset.mem_map.mp hn
-      exact m.2)
+      exact m.property)
   rw [Finset.sum_map] at this; exact this
 
 /-- The Riemann-sum bound `∑_n d_n y / |z - r_n|² ≤ (9/4) π` over far `n`. -/
@@ -100,14 +100,14 @@ theorem RegData.sum_far_im_le (h : RegData ψ t C M) {z : ℂ} :
     have := h.finset_sum_far_im_le hK8 (u.map (Function.Embedding.subtype _))
       (fun n hn => by
         obtain ⟨m, _, rfl⟩ := Finset.mem_map.mp hn
-        exact m.2)
+        exact m.property)
     rw [Finset.sum_map] at this; exact this
   rcases le_or_gt 0 z.im with hy | hy
   · exact Real.tsum_le_of_sum_le (fun n => by
-      have := h.A_cellLen_pos n.2.1
+      have := h.A_cellLen_pos n.property.1
       positivity) key
   · refine le_trans (tsum_nonpos fun n => ?_) (by positivity)
-    have := h.A_cellLen_pos n.2.1
+    have := h.A_cellLen_pos n.property.1
     exact div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos this.le hy.le)
       (by positivity)
 

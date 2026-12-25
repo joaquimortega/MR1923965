@@ -147,14 +147,14 @@ theorem summable_logDeriv (h : RegData ψ t C M) (x : ℝ) :
     (hZ.summable_inv_sq.mul_left _).add hZ.summable_sub_inv
   refine hS.of_norm_bounded_eventually ?_
   filter_upwards [hZ.eventually_small (2 * |x|)] with a ⟨ha1, _⟩
-  have ha0 : (a : ℂ) ≠ 0 := hZ.ne_zero a.2
+  have ha0 : (a : ℂ) ≠ 0 := hZ.ne_zero a.property
   have hapos : 0 < ‖(a : ℂ)‖ := norm_pos_iff.mpr ha0
   have h2x : 2 * |x| ≤ ‖(a : ℂ)‖ := by
     rwa [mul_inv_le_iff₀ hapos, one_mul] at ha1
   have hxa : (x : ℂ) ≠ a := by
     intro e
     have := B1.notMem_zSet_of_im_nonneg h (z := (x : ℂ)) (by simp)
-    exact this (e ▸ a.2)
+    exact this (e ▸ a.property)
   rw [logDeriv_factor ha0 hxa]
   have hid : 1 / ((x : ℂ) - a) + convFun ψ t C a =
       (x : ℂ) / (a * (x - a)) + (convFun ψ t C a - (a : ℂ)⁻¹) := by
@@ -189,11 +189,11 @@ theorem RegData.hasSum_phaseDeriv_fProd (h : RegData ψ t C M) (x : ℝ) :
       (phaseDeriv (fProd ψ t C) x) := by
   have hZ := h.isGenusOneData
   have hxZ : (x : ℂ) ∉ zSet ψ t C := B1.notMem_zSet_of_im_nonneg h (by simp)
-  have hxa : ∀ a : zSet ψ t C, (x : ℂ) ≠ a := fun a e => hxZ (e ▸ a.2)
+  have hxa : ∀ a : zSet ψ t C, (x : ℂ) ≠ a := fun a e => hxZ (e ▸ a.property)
   have hL := logDeriv_tprod_eq_tsum (s := Set.univ) isOpen_univ (Set.mem_univ (x : ℂ))
     (f := fun (a : zSet ψ t C) z => OCS.genusOneFactor a (convFun ψ t C a) z)
     (fun a => by
-      rw [Ne, OCS.genusOneFactor_eq_zero_iff (hZ.ne_zero a.2)]; exact hxa a)
+      rw [Ne, OCS.genusOneFactor_eq_zero_iff (hZ.ne_zero a.property)]; exact hxa a)
     (fun a => ((OCS.differentiable_genusOneFactor _ _).differentiableOn))
     (B1.summable_logDeriv h x)
     ⟨_, OCS.hasProdLocallyUniformlyOn_canonicalProd hZ⟩
@@ -213,7 +213,7 @@ theorem RegData.hasSum_phaseDeriv_fProd (h : RegData ψ t C M) (x : ℝ) :
   funext n
   simp only [Function.comp_apply, B1.zEquiv_apply]
   have hn : 1 ≤ n + 1 := by omega
-  have ha0 : zPt ψ t C (n + 1) ≠ 0 := hZ.ne_zero (B1.zEquiv h n).2
+  have ha0 : zPt ψ t C (n + 1) ≠ 0 := hZ.ne_zero (B1.zEquiv h n).property
   rw [B1.logDeriv_factor ha0 (hxa (B1.zEquiv h n)), show convFun ψ t C (zPt ψ t C (n + 1)) =
     (convFac ψ t (n + 1) : ℂ) from h.convFun_zPt hn]
   rw [Complex.add_im, Complex.ofReal_im, add_zero, one_div, Complex.inv_im, Complex.sub_im,

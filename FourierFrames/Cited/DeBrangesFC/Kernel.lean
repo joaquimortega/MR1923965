@@ -193,7 +193,7 @@ theorem exists_mulMap (hax : DBAxioms ι) {ζ : ℂ} (hζ : ζ.im ≠ 0) :
   have hmem : ∀ f, f ∈ Hζ ↔ ι f ζ = 0 := fun f ↦ by simp [Hζ]
   have hT : ∀ f : Hζ, ‖T f‖ = ‖(f : H)‖ ∧
       ∀ z, z ≠ ζ → ι (T f) z = ι f z * (z - conj ζ) / (z - ζ) := fun f ↦
-    hTf f ((hmem f).mp f.2)
+    hTf f ((hmem f).mp f.property)
   let Tl : Hζ →ₗᵢ[ℂ] H :=
     { toFun := fun f ↦ T f
       map_add' := fun f f' ↦ hax.eq_of_eq_off_finite (Set.finite_singleton ζ) fun z hz ↦ by

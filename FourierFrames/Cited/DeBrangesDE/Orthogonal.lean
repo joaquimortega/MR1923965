@@ -384,7 +384,7 @@ theorem partialSum_level (D : DBData E φ) (a : ℝ → ℂ) {F : Finset (phaseL
   rw [Finset.sum_eq_single γ]
   · rw [mul_assoc, mul_comm (wt E γ : ℂ), kernel_diag_mul_wt D γ, mul_one]
   · intro γ' _ hne
-    rw [kernel_level_orth D γ'.2 γ.2 (fun h ↦ hne (Subtype.ext h)), mul_zero]
+    rw [kernel_level_orth D γ'.property γ.property (fun h ↦ hne (Subtype.ext h)), mul_zero]
   · intro h; exact absurd hγ h
 
 /-- `⟨f, s_F⟩ = Σ_{γ ∈ F} conj(a_γ) wt(γ) f(γ)`. -/
@@ -462,7 +462,7 @@ theorem summable_cLev_dslope_sq (D : DBData E φ) (z : ℂ) :
       fun γ : phaseLevel φ α ↦ cLev E γ * ‖dslope (sFun E α) (γ : ℂ) z‖ ^ 2 := by
     funext γ
     rw [← conj_deBrangesKernel E (γ : ℂ) z, Complex.norm_conj,
-      wt_mul_norm_kernel_level_sq D γ.2]
+      wt_mul_norm_kernel_level_sq D γ.property]
   rw [heq, heNormSq_kernel hE h0] at hb
   exact hb
 
@@ -474,7 +474,7 @@ theorem summable_cLev_div (D : DBData E φ) {w : ℂ} (hw : w.im ≠ 0) :
   refine ((summable_cLev_dslope_sq D w).1.mul_left ((‖sFun E α w‖ ^ 2)⁻¹)).congr fun γ ↦ ?_
   have hne : w ≠ (γ : ℂ) := by intro h; apply hw; rw [h]; simp
   have hne' : ‖w - (γ : ℂ)‖ ≠ 0 := norm_ne_zero_iff.mpr (sub_ne_zero.mpr hne)
-  rw [dslope_of_ne _ hne, slope_def_field, sFun_level D γ.2, sub_zero, norm_div]
+  rw [dslope_of_ne _ hne, slope_def_field, sFun_level D γ.property, sub_zero, norm_div]
   field_simp
 
 /-- `Σ_γ c_γ / (1 + γ²) < ∞` (`w = i`). -/
@@ -495,7 +495,7 @@ theorem finite_level_abs_lt (D : DBData E φ) (α r : ℝ) :
     Subtype.val_injective.injOn).subset ?_
   intro γ hγ
   have h : |(γ : ℝ)| < r := hγ
-  exact ⟨γ.2, (abs_lt.mp h).1.le, (abs_lt.mp h).2.le⟩
+  exact ⟨γ.property, (abs_lt.mp h).1.le, (abs_lt.mp h).2.le⟩
 
 /-- M-test bound: for `‖z‖ ≤ ρ` and `|γ| ≥ 2ρ + 1`,
 `‖rTerm γ z‖ ≤ 2 M (1 + ρ) c_γ / (1 + γ²)` where `‖S‖ ≤ M` on `‖z‖ ≤ ρ`. -/
@@ -546,7 +546,7 @@ theorem summable_rTerm (D : DBData E φ) (α : ℝ) (z : ℂ) :
   rw [Filter.eventually_cofinite]
   refine (finite_level_abs_lt D α (2 * ‖z‖ + 1)).subset fun γ hγ ↦ ?_
   by_contra hlt
-  exact hγ (norm_rTerm_le D γ.2 hM' (not_lt.mp hlt) le_rfl)
+  exact hγ (norm_rTerm_le D γ.property hM' (not_lt.mp hlt) le_rfl)
 
 theorem differentiable_dslope_sFun (hE : Differentiable ℂ E) (α : ℝ) (c : ℂ) :
     Differentiable ℂ (dslope (sFun E α) c) :=
@@ -599,7 +599,7 @@ theorem differentiable_rFun (D : DBData E φ) (α : ℝ) : Differentiable ℂ (r
       change ‖rTerm E α γ w‖ ≤ (if |(γ : ℝ)| < 2 * ρ + 1 then B γ else g γ)
       split_ifs with h
       · exact hB γ w (Metric.ball_subset_closedBall hw)
-      · exact norm_rTerm_le D γ.2 hM' (not_lt.mp h) hw'
+      · exact norm_rTerm_le D γ.property hM' (not_lt.mp h) hw'
     exact differentiableOn_tsum_of_summable_norm hu
       (fun γ ↦ (differentiable_rTerm hE α γ).differentiableOn) Metric.isOpen_ball hbd
   intro z
@@ -666,7 +666,7 @@ theorem rTerm_level_self (D : DBData E φ) {γ : ℝ} (hγ : γ ∈ phaseLevel �
 theorem dFun_level (D : DBData E φ) {γ : ℝ} (hγ : γ ∈ phaseLevel φ α) :
     dFun E φ α γ = 0 := by
   unfold dFun rFun
-  rw [tsum_eq_single ⟨γ, hγ⟩ (fun γ' hne ↦ rTerm_level_ne D hγ γ'.2
+  rw [tsum_eq_single ⟨γ, hγ⟩ (fun γ' hne ↦ rTerm_level_ne D hγ γ'.property
     (fun h ↦ hne (Subtype.ext h))), rTerm_level_self D hγ]
   have hπ : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   field_simp
@@ -788,7 +788,7 @@ theorem summable_defect (D : DBData E φ) (w z : ℂ) :
   have hz := (summable_cLev_dslope_sq (α := α) D z).1
   refine Summable.of_norm_bounded ((hw.add hz).div_const 2) fun γ ↦ ?_
   have hc := cLev_pos D γ
-  rw [defect_term_eq D γ.2, norm_mul, norm_mul, Complex.norm_conj, Complex.norm_real,
+  rw [defect_term_eq D γ.property, norm_mul, norm_mul, Complex.norm_conj, Complex.norm_real,
     Real.norm_eq_abs, abs_of_pos hc]
   nlinarith [mul_nonneg hc.le (sq_nonneg (‖dslope (sFun E α) (γ : ℂ) w‖ -
     ‖dslope (sFun E α) (γ : ℂ) z‖))]
@@ -820,7 +820,7 @@ theorem defectKer_mul (D : DBData E φ) {h : ℂ → ℂ}
   have hsum : (z - conj w) * ∑' γ : phaseLevel φ α,
       deBrangesKernel E w γ * deBrangesKernel E (γ : ℂ) z * ((wt E γ : ℝ) : ℂ) =
       sFun E α z * conj (rFun E φ α w) - conj (sFun E α w) * rFun E φ α z := by
-    rw [← tsum_mul_left, tsum_congr (fun γ : phaseLevel φ α ↦ term_identity D γ.2 w z),
+    rw [← tsum_mul_left, tsum_congr (fun γ : phaseLevel φ α ↦ term_identity D γ.property w z),
       Summable.tsum_sub ((Complex.summable_conj.mpr (summable_rTerm D α w)).mul_left _)
         ((summable_rTerm D α z).mul_left _), tsum_mul_left, tsum_mul_left, ← Complex.conj_tsum]
     rfl

@@ -31,9 +31,9 @@ project:
     route in blueprint/P4F_Elementary.md (reviews/R11_TheoremF.md), with p = 0 in the unchanged statement.
     PavlovBMO follows a modular cardinal/A₂, logarithmic dispersion and conjugate-Poisson BMO
     proof (blueprint/P5_Pavlov.md, reviews/R13–R15), using selected Tau Ceti analytic tools.
-    The project vendors 142 unchanged Tau Ceti modules pinned at v4.36.0 (Lean/Mathlib v4.36.0). The comparator target contains 46 theorems: 15 original, eight cited,
+    The project depends on the Tau Ceti package, pinned at commit b1f6289 (Lean v4.37.0-rc2, Mathlib a7bad5a). The comparator target contains 46 theorems: 15 original, eight cited,
     and 23 discharged or historical versions; all 46 were accepted by the Lean kernel
-    through comparator on 2026-11-07, and again on 2026-11-25 with Lean/Mathlib v4.36.0. The full Pavlov iff criterion is outside scope.
+    through comparator on 2026-11-07, and again on 2026-12-26 with Lean v4.37.0-rc2. The full Pavlov iff criterion is outside scope.
 
     Two of the paper's proofs are replaced: the appeal to Meĭman's theorem (false as quoted) by a
     direct argument, and the proof of Theorem 2 (ii), which does not work as printed, by a new
@@ -151,7 +151,7 @@ sources:
     note: >-
       Not assumed: the sorry-free part of the companion formalization
       https://github.com/joaquimortega/MR1682065 that proves Lemma 3 (OCS.lemma3, 10 files, commit
-      05e3ac2ca83f8862636e1dd002467ad9add83396) is vendored in OrtegaCerdaSeip/. A version uniform
+      05e3ac2ca83f8862636e1dd002467ad9add83396, ported to Lean v4.37.0-rc2) is vendored in OrtegaCerdaSeip/. A version uniform
       in the density is re-proved in FourierFrames/Lemma3Uniform.lean.
     author_endorsement: "participated"
 
@@ -172,13 +172,12 @@ related_formalizations:
     url: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
     note: >-
-      Unchanged v4.36.0 modules, commit d91980bdc255e6e50506be147ad9bcb88eb9fcc0:
-      142 modules and 41,009 lines (the import closure of six modules), Apache-2.0. Import closures cover the L² Fourier multiplier,
+      Lake dependency, commit b1f62893dc0edf54f08fcd82ee0a71ad9ed3fd70, Apache-2.0 (before the port to
+      Lean v4.37.0-rc2, an unchanged copy of 142 modules of its release v4.36.0). It is used for the L² Fourier multiplier,
       Calderón–Zygmund BMO endpoint, Harnack, disk Dirichlet problem, Laplacian comparison,
       and analytic logarithm branch. The project proves the specialized kernel realization,
       weighted tests and extension to general BMO data; the endpoint theorem alone is not a
-      general BMO extension. Provenance and full inventory: TauCeti/VENDORED.md. Original
-      autoImplicit and relaxedAutoImplicit options are scoped to the TauCeti Lake library.
+      general BMO extension.
 
 classification:
   arxiv: ["math.CA", "math.CV"]

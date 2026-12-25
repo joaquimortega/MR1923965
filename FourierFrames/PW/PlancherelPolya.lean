@@ -278,7 +278,7 @@ theorem sampleSum_le_lintegral {δ : ℝ} (hδ : 0 < δ) {Λ : Set ℝ} (hΛ : I
     apply Metric.ball_disjoint_ball
     rw [Complex.dist_eq]
     have : (x : ℝ) ≠ (y : ℝ) := fun h ↦ hxy (Subtype.ext h)
-    have h1 := hΛ x x.2 y y.2 this
+    have h1 := hΛ x x.property y y.property this
     have h2 : ‖((x : ℝ) : ℂ) - ((y : ℝ) : ℂ)‖ = |(x : ℝ) - (y : ℝ)| := by
       rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
     rw [h2]; linarith
@@ -291,7 +291,7 @@ theorem sampleSum_le_lintegral {δ : ℝ} (hδ : 0 < δ) {Λ : Set ℝ} (hΛ : I
         rw [← Finset.mul_sum, lintegral_biUnion_finset hdisj (fun _ _ ↦ measurableSet_ball)]
     _ ≤ _ := by
         refine mul_le_mul' le_rfl (lintegral_mono_set ?_)
-        exact Set.iUnion₂_subset fun x _ ↦ hT x x.2
+        exact Set.iUnion₂_subset fun x _ ↦ hT x x.property
 
 /-- **Plancherel–Pólya**, explicit constant. -/
 theorem plancherelPolya_explicit (hPW : PaleyWienerThm) {δ : ℝ} (hδ : 0 < δ) {Λ : Set ℝ}

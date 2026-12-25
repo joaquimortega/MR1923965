@@ -64,7 +64,8 @@ theorem lintegral_enorm_sq_lt_top_of_memLp {α : Type*} {m : MeasurableSpace α}
 
 theorem memLp_two_of_lintegral {α : Type*} {m : MeasurableSpace α} {μ : Measure α}
     {f : α → ℂ} (hm : AEStronglyMeasurable f μ) (h : ∫⁻ x, ‖f x‖ₑ ^ 2 ∂μ < ∞) : MemLp f 2 μ := by
-  rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num) hm]
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
+    eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num) hm]
   simpa using h
 
 theorem l2piSq_ne_top {g : ℝ → ℂ} (hg : MemL2pi g) : l2piSq g ≠ ⊤ :=
@@ -167,16 +168,17 @@ theorem norm_pwFT_le {g : ℝ → ℂ} (hg : MemL2pi g) (z : ℂ) :
   exact mul_le_mul_of_nonneg_left (lintegral_enorm_le_sqrt hg) (Real.exp_pos _).le
 
 theorem fourierCoeffOn_pwFT (g : ℝ → ℂ) (n : ℤ) :
-    fourierCoeffOn (by linarith [Real.pi_pos] : -Real.pi < Real.pi) g n =
+    AddCircle.fourierCoeffOn (by linarith [Real.pi_pos] : -Real.pi < Real.pi) g n =
       ((2 * Real.pi : ℝ) : ℂ)⁻¹ * pwFT g (-(n : ℂ)) := by
-  rw [fourierCoeffOn_eq_integral (E := ℂ)]
+  rw [AddCircle.fourierCoeffOn_eq_integral (E := ℂ)]
   unfold pwFT
   have h2 : (Real.pi - -Real.pi) = 2 * Real.pi := by ring
-  have key : ∫ x in (-Real.pi)..Real.pi, (fourier (-n) (x : AddCircle (Real.pi - -Real.pi))) • g x =
+  have key : ∫ x in (-Real.pi)..Real.pi,
+      (AddCircle.fourier (-n) (x : AddCircle (Real.pi - -Real.pi))) • g x =
       ∫ t in (-Real.pi)..Real.pi, g t * Complex.exp (I * (-(n : ℂ)) * t) := by
     refine intervalIntegral.integral_congr fun t _ ↦ ?_
     simp only [smul_eq_mul]
-    rw [fourier_coe_apply, h2, mul_comm]
+    rw [AddCircle.fourier_coe_apply, h2, mul_comm]
     congr 2
     push_cast
     have : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
@@ -197,7 +199,7 @@ theorem l2piSq_eq_ofReal_integral {g : ℝ → ℂ} (hg : MemL2pi g) :
 theorem tsum_enorm_sq_pwFT_int {g : ℝ → ℂ} (hg : MemL2pi g) :
     ∑' k : ℤ, ‖pwFT g (k : ℂ)‖ₑ ^ 2 = ENNReal.ofReal (2 * Real.pi) * l2piSq g := by
   have hab : -Real.pi < Real.pi := by linarith [Real.pi_pos]
-  have hP := hasSum_sq_fourierCoeffOn hab hg
+  have hP := AddCircle.hasSum_sq_fourierCoeffOn hab hg
   have h2 : (Real.pi - -Real.pi) = 2 * Real.pi := by ring
   have hpi : 0 < 2 * Real.pi := by positivity
   have hS : HasSum (fun n : ℤ ↦ ‖pwFT g (-(n : ℂ))‖ ^ 2)

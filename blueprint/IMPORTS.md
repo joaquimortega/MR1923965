@@ -66,23 +66,23 @@ outside comments. `vendored/Mathlib` lists the non-project imports.
 | M01 | `PW/Complete.lean` | 3 | 0 | `PW/Bounds` | `OrtegaCerdaSeip.Bernstein.NormalFamily` |
 | M01 | `PW/PlancherelPolya.lean` | 18 | 0 | `PW/Bounds` | — |
 | M02 | `HB/Basic.lean` | 20 | 0 | `Defs` | — |
-| M02 | `HB/Comparable.lean` | 12 | 0 | `HB/DeBranges`, `HB/MeanValue` | — |
+| M02 | `HB/Comparable.lean` | 13 | 0 | `HB/DeBranges`, `HB/MeanValue` | — |
 | M02 | `HB/DeBranges.lean` | 10 | 0 | `HB/Phase`, `HB/H2`, `PW/Complete` | — |
 | M02 | `HB/H2.lean` | 14 | 0 | `Defs`, `HB/MeanValue` | — |
 | M02 | `HB/Hopf.lean` | 2 | 0 | `Defs` | — |
 | M02 | `HB/MeanValue.lean` | 8 | 0 | `Defs` | — |
 | M02 | `HB/Phase.lean` | 18 | 0 | `HB/Basic`, `HB/Hopf` | — |
-| M03 | `Theorem1/Necessity.lean` | 69 | 0 | `HB/DeBranges`, `PW/Complete`, `Theorem1/Necessity/Sep` | `OrtegaCerdaSeip.Products.Canonical` |
+| M03 | `Theorem1/Necessity.lean` | 68 | 0 | `HB/DeBranges`, `Cited/DeBrangesFC/Analytic`, `PW/Complete`, `Theorem1/Necessity/Sep` | `OrtegaCerdaSeip.Products.Canonical` |
 | M03 | `Theorem1/Necessity/Sep.lean` | 4 | 0 | `PW/Basic` | — |
 | M04 | `Corollary1.lean` | 11 | 0 | `Theorem1/Necessity`, `Theorem1/Sufficiency`, `Corollary1/Rotate`, `Corollary1/Kernel`, `Corollary1/ClosedGraph` | — |
 | M04 | `Corollary1/ClosedGraph.lean` | 21 | 0 | `PW/Complete`, `PW/PlancherelPolya` | — |
-| M04 | `Corollary1/Kernel.lean` | 3 | 0 | `Theorem1/Sufficiency`, `Corollary1/Rotate` | — |
+| M04 | `Corollary1/Kernel.lean` | 6 | 0 | `Theorem1/Sufficiency`, `Corollary1/Rotate` | — |
 | M04 | `Corollary1/Rotate.lean` | 5 | 0 | `HB/DeBranges` | — |
 | M04 | `Theorem1/Main.lean` | 1 | 0 | `Theorem1/Necessity`, `Theorem1/Sufficiency` | — |
 | M04 | `Theorem1/Sufficiency.lean` | 16 | 0 | `HB/DeBranges`, `PW/PlancherelPolya`, `Theorem1/Sufficiency/Interlace`, `Theorem1/Sufficiency/Limit`, `Theorem1/Sufficiency/LevelSet`, `Theorem1/Sufficiency/Phase`, `Theorem1/Sufficiency/RealFactor/Main` | — |
 | M04 | `Theorem1/Sufficiency/Interlace.lean` | 2 | 0 | `PW/PlancherelPolya` | — |
 | M04 | `Theorem1/Sufficiency/LevelSet.lean` | 6 | 0 | `HB/DeBranges`, `PW/PlancherelPolya` | — |
-| M04 | `Theorem1/Sufficiency/Limit.lean` | 6 | 0 | `PW/PlancherelPolya`, `Theorem1/Sufficiency/Interlace` | — |
+| M04 | `Theorem1/Sufficiency/Limit.lean` | 7 | 0 | `PW/PlancherelPolya`, `Theorem1/Sufficiency/Interlace` | — |
 | M04 | `Theorem1/Sufficiency/Phase.lean` | 8 | 0 | `HB/DeBranges`, `PW/PlancherelPolya`, `Theorem1/Sufficiency/LevelSet` | — |
 | M04 | `Theorem1/Sufficiency/RealFactor/Elem.lean` | 6 | 0 | `Defs` | — |
 | M04 | `Theorem1/Sufficiency/RealFactor/LUProd.lean` | 9 | 0 | `Defs` | — |
@@ -90,50 +90,54 @@ outside comments. `vendored/Mathlib` lists the non-project imports.
 | M04 | `Theorem1/Sufficiency/RealFactor/Product.lean` | 26 | 0 | `Theorem1/Sufficiency/RealFactor/Elem`, `Theorem1/Sufficiency/RealFactor/Zeros`, `Theorem1/Sufficiency/RealFactor/LUProd` | — |
 | M04 | `Theorem1/Sufficiency/RealFactor/Zeros.lean` | 4 | 0 | `Defs` | — |
 | M05 | `Landau.lean` | 8 | 0 | `Corollary1` | — |
-| M06 | `LogExample.lean` | 131 | 0 | `Construction`, `LogExample/Basic`, `LogExample/Phase`, `LogExample/Potential`, `HB/Comparable`, `Theorem1/Sufficiency` | — |
+| M06 | `LogExample.lean` | 11 | 0 | `Construction`, `LogExample/Basic`, `LogExample/Phase`, `LogExample/Potential`, `LogExample/Estimate`, `HB/Comparable`, `Theorem1/Sufficiency` | — |
 | M06 | `LogExample/Basic.lean` | 3 | 0 | `Defs` | — |
+| M06 | `LogExample/Estimate.lean` | 48 | 0 | `LogExample/Points` | — |
 | M06 | `LogExample/Phase.lean` | 1 | 0 | `Defs` | — |
+| M06 | `LogExample/Points.lean` | 74 | 0 | `Construction`, `LogExample/Basic`, `LogExample/Phase`, `LogExample/Potential`, `HB/Comparable`, `Theorem1/Sufficiency` | — |
 | M06 | `LogExample/Potential.lean` | 46 | 0 | `Defs` | `OrtegaCerdaSeip.Lemma3.Potential` |
-| M07 | `Construction.lean` | 99 | 0 | `HB/Phase`, `Construction/Gaps`, `Construction/Comparable`, `Construction/PolyHB`, `Construction/Limits`, `Construction/Rigidity`, `Construction/Translate` | `OrtegaCerdaSeip.Lemma3.Main` |
+| M07 | `Construction.lean` | 25 | 0 | `Construction/Density`, `Construction/Translate` | — |
+| M07 | `Construction/Companion.lean` | 37 | 0 | `HB/Phase`, `Construction/Gaps`, `Construction/Comparable`, `Construction/PolyHB`, `Construction/Limits`, `Construction/Rigidity` | `OrtegaCerdaSeip.Lemma3.Main` |
 | M07 | `Construction/Comparable.lean` | 12 | 0 | — | `OrtegaCerdaSeip.Lemma3.Main` |
+| M07 | `Construction/Density.lean` | 35 | 0 | `Construction/Companion` | — |
 | M07 | `Construction/Gaps.lean` | 15 | 0 | — | `OrtegaCerdaSeip.Lemma3.Main` |
 | M07 | `Construction/Limits.lean` | 7 | 0 | — | `OrtegaCerdaSeip.Lemma3.Main` |
 | M07 | `Construction/PolyHB.lean` | 7 | 0 | `Defs` | — |
-| M07 | `Construction/Rigidity.lean` | 4 | 0 | `Defs` | — |
+| M07 | `Construction/Rigidity.lean` | 6 | 0 | `Defs` | — |
 | M07 | `Construction/Translate.lean` | 23 | 0 | `Construction/Gaps`, `Construction/Comparable`, `Construction/Limits` | `OrtegaCerdaSeip.Bernstein.NormalFamily` |
-| M07 | `Corollary2.lean` | 25 | 0 | `Construction`, `Perturbation`, `Theorem1/Sufficiency`, `HB/Comparable`, `Corollary2/Affine`, `Corollary2/Kernel`, `Corollary2/Density`, `Corollary2/LogInt`, `Corollary2/Reflection`, `Corollary2/PotC`, `Corollary2/PotCDiff`, `Corollary2/LogNorm` | — |
+| M07 | `Corollary2.lean` | 33 | 0 | `Construction`, `Perturbation`, `Theorem1/Sufficiency`, `HB/Comparable`, `Corollary2/Affine`, `Corollary2/Kernel`, `Corollary2/Density`, `Corollary2/LogInt`, `Corollary2/Reflection`, `Corollary2/PotC`, `Corollary2/PotCDiff`, `Corollary2/LogNorm` | — |
 | M07 | `Corollary2/Affine.lean` | 2 | 0 | `Defs` | — |
 | M07 | `Corollary2/Density.lean` | 30 | 0 | `Defs` | — |
 | M07 | `Corollary2/Kernel.lean` | 7 | 0 | `Defs` | `OrtegaCerdaSeip.Lemma3.Potential` |
-| M07 | `Corollary2/LogInt.lean` | 24 | 0 | `Corollary2/Kernel`, `Corollary2/Density` | — |
-| M07 | `Corollary2/LogNorm.lean` | 7 | 0 | `Corollary2/PotCCont`, `Corollary2/PotCDiff`, `Corollary2/Reflection`, `Corollary2/Affine`, `Corollary2/LogInt` | — |
+| M07 | `Corollary2/LogInt.lean` | 26 | 0 | `Corollary2/Kernel`, `Corollary2/Density` | — |
+| M07 | `Corollary2/LogNorm.lean` | 10 | 0 | `Corollary2/PotCCont`, `Corollary2/PotCDiff`, `Corollary2/Reflection`, `Corollary2/Affine`, `Corollary2/LogInt` | — |
 | M07 | `Corollary2/PotC.lean` | 17 | 0 | `Corollary2/LogInt` | — |
 | M07 | `Corollary2/PotCCont.lean` | 7 | 0 | `Corollary2/PotC`, `Corollary2/UCont` | — |
 | M07 | `Corollary2/PotCDiff.lean` | 10 | 0 | `Corollary2/PotC` | — |
-| M07 | `Corollary2/Reflection.lean` | 7 | 0 | `Defs` | — |
+| M07 | `Corollary2/Reflection.lean` | 9 | 0 | `Defs` | — |
 | M07 | `Corollary2/UCont.lean` | 37 | 0 | `Corollary2/LogInt` | — |
-| M07 | `Perturbation.lean` | 13 | 0 | `PW/PlancherelPolya`, `PW/Complete` | — |
+| M07 | `Perturbation.lean` | 15 | 0 | `PW/PlancherelPolya`, `PW/Complete` | — |
 | M08 | `Theorem2i.lean` | 5 | 0 | `Theorem2i/Assembly` | — |
-| M08 | `Theorem2i/Assembly.lean` | 51 | 0 | `Theorem2i/Estimates` | — |
+| M08 | `Theorem2i/Assembly.lean` | 49 | 0 | `Theorem2i/Estimates` | — |
 | M08 | `Theorem2i/Basic.lean` | 63 | 0 | `Corollary2` | `OrtegaCerdaSeip.Products.Canonical` |
-| M08 | `Theorem2i/BelowAbove.lean` | 11 | 0 | `Theorem2i/CellAux` | — |
-| M08 | `Theorem2i/CellAux.lean` | 14 | 0 | `Theorem2i/Taylor` | — |
-| M08 | `Theorem2i/Cells.lean` | 7 | 0 | `Theorem2i/Product`, `Theorem2i/CellsAux` | — |
-| M08 | `Theorem2i/CellsAux.lean` | 11 | 0 | `Theorem2i/Basic` | — |
-| M08 | `Theorem2i/Counting.lean` | 8 | 0 | `Theorem2i/Basic` | — |
+| M08 | `Theorem2i/BelowAbove.lean` | 12 | 0 | `Theorem2i/CellAux` | — |
+| M08 | `Theorem2i/CellAux.lean` | 10 | 0 | `Theorem2i/Taylor` | — |
+| M08 | `Theorem2i/Cells.lean` | 6 | 0 | `Theorem2i/Product`, `Theorem2i/CellsAux` | — |
+| M08 | `Theorem2i/CellsAux.lean` | 10 | 0 | `Theorem2i/Basic` | — |
+| M08 | `Theorem2i/Counting.lean` | 6 | 0 | `Theorem2i/Basic` | — |
 | M08 | `Theorem2i/Estimates.lean` | 9 | 0 | `Theorem2i/Cells`, `Theorem2i/Near`, `Theorem2i/FarAux` | — |
-| M08 | `Theorem2i/FarAux.lean` | 7 | 0 | `Theorem2i/BelowAbove` | — |
-| M08 | `Theorem2i/Near.lean` | 4 | 0 | `Theorem2i/Riemann`, `Theorem2i/NearAux` | — |
+| M08 | `Theorem2i/FarAux.lean` | 8 | 0 | `Theorem2i/BelowAbove` | — |
+| M08 | `Theorem2i/Near.lean` | 8 | 0 | `Theorem2i/Riemann`, `Theorem2i/NearAux` | — |
 | M08 | `Theorem2i/NearAux.lean` | 9 | 0 | `Defs` | — |
 | M08 | `Theorem2i/PhaseDecay.lean` | 17 | 0 | `Theorem2i/Basic` | — |
-| M08 | `Theorem2i/Product.lean` | 14 | 0 | `Theorem2i/Basic`, `Theorem2i/PhaseDecay` | — |
+| M08 | `Theorem2i/Product.lean` | 13 | 0 | `Theorem2i/Basic`, `Theorem2i/PhaseDecay` | — |
 | M08 | `Theorem2i/Riemann.lean` | 6 | 0 | `Theorem2i/Counting` | — |
 | M08 | `Theorem2i/Taylor.lean` | 15 | 0 | `Theorem2i/Basic` | — |
-| M09 | `Lemma3Uniform.lean` | 2 | 0 | — | `OrtegaCerdaSeip.Lemma3.Main` |
-| M09 | `Theorem2ii.lean` | 61 | 0 | `Defs`, `Lemma3Uniform`, `Theorem2ii/Window`, `Theorem2ii/UOne`, `Theorem2ii/Ramp`, `Theorem2ii/Mass`, `Theorem2ii/Cells` | — |
+| M09 | `Lemma3Uniform.lean` | 3 | 0 | — | `OrtegaCerdaSeip.Lemma3.Main` |
+| M09 | `Theorem2ii.lean` | 65 | 0 | `Defs`, `HB/MeanValue`, `Lemma3Uniform`, `Theorem2ii/Window`, `Theorem2ii/UOne`, `Theorem2ii/Ramp`, `Theorem2ii/Mass`, `Theorem2ii/Cells` | — |
 | M09 | `Theorem2ii/Cells.lean` | 10 | 0 | `Defs` | — |
 | M09 | `Theorem2ii/Mass.lean` | 9 | 0 | `Defs` | — |
-| M09 | `Theorem2ii/Ramp.lean` | 21 | 0 | `Defs` | `OrtegaCerdaSeip.Lemma3.Main` |
+| M09 | `Theorem2ii/Ramp.lean` | 20 | 0 | `Defs`, `Cited/Pavlov/LogSingularity` | `OrtegaCerdaSeip.Lemma3.Main` |
 | M09 | `Theorem2ii/UOne.lean` | 21 | 0 | `Defs` | `OrtegaCerdaSeip.Lemma3.Main` |
 | M09 | `Theorem2ii/Window.lean` | 3 | 0 | `Defs` | — |
 | M10 | `Frames.lean` | 4 | 0 | `PW/Basic` | — |
@@ -149,10 +153,9 @@ outside comments. `vendored/Mathlib` lists the non-project imports.
 | P3 | `Cited/DeBrangesDE/Cauchy.lean` | 41 | 0 | `HB/Comparable`, `Cited/DeBrangesDE/CauchyAux/Basic` | — |
 | P3 | `Cited/DeBrangesDE/CauchyAux/Basic.lean` | 7 | 0 | `HB/MeanValue` | — |
 | P3 | `Cited/DeBrangesDE/Complete.lean` | 18 | 0 | `Cited/DeBrangesDE/Orthogonal`, `Cited/DeBrangesDE/EntireHerglotz` | — |
-| P3 | `Cited/DeBrangesDE/EAux/KernelSymm.lean` | 1 | 0 | `Cited/DeBrangesDE/Space` | — |
 | P3 | `Cited/DeBrangesDE/EntireHerglotz.lean` | 13 | 0 | `Defs` | — |
 | P3 | `Cited/DeBrangesDE/Kernel.lean` | 31 | 0 | `Cited/DeBrangesDE/Cauchy`, `HB/Phase` | — |
-| P3 | `Cited/DeBrangesDE/Orthogonal.lean` | 76 | 0 | `Cited/DeBrangesDE/EAux/KernelSymm` | — |
+| P3 | `Cited/DeBrangesDE/Orthogonal.lean` | 76 | 0 | `Cited/DeBrangesDE/Space` | — |
 | P3 | `Cited/DeBrangesDE/Space.lean` | 30 | 0 | `Cited/DeBrangesDE/Kernel` | — |
 | P4 | `Cited/DeBrangesF.lean` | 2 | 0 | `Cited/DeBrangesF/Contractive`, `Cited/DeBrangesF/Poisson` | — |
 | P4 | `Cited/DeBrangesF/Algebra.lean` | 14 | 0 | `Defs` | — |
@@ -166,7 +169,7 @@ outside comments. `vendored/Mathlib` lists the non-project imports.
 | P4 | `Cited/DeBrangesF/KernelIdentities.lean` | 13 | 0 | `Cited/DeBrangesF/Transforms` | — |
 | P4 | `Cited/DeBrangesF/Moment.lean` | 2 | 0 | `Cited/DeBrangesF/Basic` | — |
 | P4 | `Cited/DeBrangesF/Normalization.lean` | 17 | 0 | `Cited/DeBrangesF/Moment`, `Cited/DeBrangesF/Isometry` | — |
-| P4 | `Cited/DeBrangesF/Poisson.lean` | 19 | 0 | `Cited/DeBrangesF/Herglotz`, `Cited/DeBrangesF/Cauchy`, `Cited/DeBrangesF/Transforms` | — |
+| P4 | `Cited/DeBrangesF/Poisson.lean` | 18 | 0 | `Cited/DeBrangesF/Herglotz`, `Cited/DeBrangesF/Cauchy`, `Cited/DeBrangesF/Transforms` | — |
 | P4 | `Cited/DeBrangesF/Schur.lean` | 8 | 0 | `Cited/DeBrangesF/Isometry`, `Cited/DeBrangesF/Cauchy` | — |
 | P4 | `Cited/DeBrangesF/Transforms.lean` | 17 | 0 | `Cited/DeBrangesF/Kernel`, `Cited/DeBrangesF/Normalization`, `Cited/DeBrangesF/Cauchy` | — |
 | P4 | `Cited/DeBrangesFC.lean` | 13 | 0 | `Cited/DeBrangesFC/Kernel` | — |
@@ -186,7 +189,7 @@ outside comments. `vendored/Mathlib` lists the non-project imports.
 | P5 | `Cited/Pavlov/Cardinal.lean` | 38 | 0 | `Corollary1`, `Cited/PaleyWiener`, `Cited/DeBrangesFC`, `Cited/DeBrangesDE` | — |
 | P5 | `Cited/Pavlov/CardinalLog.lean` | 22 | 0 | `Cited/Pavlov/BoundaryWeight`, `Cited/Pavlov/BMOLogIntegrable`, `Cited/Pavlov/LogPoissonKernel` | — |
 | P5 | `Cited/Pavlov/CellBounds.lean` | 5 | 0 | `Cited/Pavlov/Cardinal`, `Cited/Pavlov/Harnack` | — |
-| P5 | `Cited/Pavlov/ConjugatePoisson.lean` | 21 | 0 | `Cited/PaleyWiener/L2Fourier` | `TauCeti.Analysis.Fourier.L2Multiplier` |
+| P5 | `Cited/Pavlov/ConjugatePoisson.lean` | 21 | 0 | `Cited/PaleyWiener/L2Fourier` | `TauCeti.Analysis.Fourier.L2Multiplier.Basic` |
 | P5 | `Cited/Pavlov/CountingBMO.lean` | 4 | 0 | `Landau`, `Cited/Pavlov/PoissonBMO` | — |
 | P5 | `Cited/Pavlov/Fatou.lean` | 1 | 0 | `Defs` | — |
 | P5 | `Cited/Pavlov/GeneratingDispersion.lean` | 2 | 0 | `Cited/Pavlov/CardinalLog`, `Cited/Pavlov/LogPoisson`, `Cited/Pavlov/OuterComparison`, `Cited/Pavlov/NoExponentialDefect` | — |
@@ -202,13 +205,13 @@ outside comments. `vendored/Mathlib` lists the non-project imports.
 | P5 | `Cited/Pavlov/LogPoissonKernel.lean` | 19 | 0 | `Cited/Pavlov/Schwarz` | — |
 | P5 | `Cited/Pavlov/LogSingularity.lean` | 6 | 0 | `Cited/Pavlov/BMO` | — |
 | P5 | `Cited/Pavlov/NoExponentialDefect.lean` | 3 | 0 | `Cited/Pavlov/Cardinal`, `HB/Comparable`, `HB/H2` | — |
-| P5 | `Cited/Pavlov/OuterComparison.lean` | 11 | 0 | `Cited/Pavlov/Schwarz`, `HB/H2` | — |
+| P5 | `Cited/Pavlov/OuterComparison.lean` | 8 | 0 | `Cited/Pavlov/Schwarz`, `HB/H2` | — |
 | P5 | `Cited/Pavlov/PoissonBMO.lean` | 9 | 0 | `Cited/Pavlov/BMO`, `Cited/Pavlov/BMOLogIntegrable`, `Cited/Pavlov/PoissonBMOFar`, `Cited/Pavlov/Schwarz`, `Cited/Pavlov/PoissonBMONear` | — |
 | P5 | `Cited/Pavlov/PoissonBMOFar.lean` | 11 | 0 | `Cited/Pavlov/BMOIntervalGrowth`, `Cited/Pavlov/PoissonBMOKernel` | — |
 | P5 | `Cited/Pavlov/PoissonBMOKernel.lean` | 5 | 0 | `Cited/Pavlov/Basic` | — |
 | P5 | `Cited/Pavlov/PoissonBMONear.lean` | 11 | 0 | `Cited/Pavlov/BMOSecondMoment`, `Cited/Pavlov/ConjugatePoisson` | — |
-| P5 | `Cited/Pavlov/Schwarz.lean` | 24 | 0 | `Cited/Pavlov/Basic`, `Cited/DeBrangesF/Herglotz` | — |
-| P5 | `Cited/Pavlov/SchwarzBoundary.lean` | 11 | 0 | `Cited/Pavlov/Schwarz`, `Cited/DeBrangesDE/Cauchy` | — |
+| P5 | `Cited/Pavlov/Schwarz.lean` | 27 | 0 | `Cited/Pavlov/Basic`, `Cited/DeBrangesF/Herglotz` | — |
+| P5 | `Cited/Pavlov/SchwarzBoundary.lean` | 8 | 0 | `Cited/Pavlov/Schwarz`, `Cited/DeBrangesDE/Cauchy` | — |
 | P5 | `Cited/Pavlov/WeightTransfer.lean` | 8 | 0 | `Cited/Pavlov/Weights`, `Cited/Pavlov/LogDistanceLarge` | — |
 | P5 | `Cited/Pavlov/Weights.lean` | 23 | 0 | `Cited/Pavlov/CellBounds`, `PW/PlancherelPolya` | — |
 
@@ -218,23 +221,23 @@ outside comments. `vendored/Mathlib` lists the non-project imports.
 |---|---|---:|---:|---:|---|
 | M00 | Definitions | 1 | 39 | 0 | — |
 | M01 | Paley-Wiener toolkit | 4 | 86 | 0 | M00 |
-| M02 | Hermite-Biehler, phases, H(E) | 7 | 84 | 0 | M01 |
-| M03 | Theorem 1, necessity | 2 | 73 | 0 | M02 |
-| M04 | Theorem 1 sufficiency, Corollary 1 | 15 | 130 | 0 | M03 |
+| M02 | Hermite-Biehler, phases, H(E) | 7 | 85 | 0 | M01 |
+| M03 | Theorem 1, necessity | 2 | 72 | 0 | P4 |
+| M04 | Theorem 1 sufficiency, Corollary 1 | 15 | 134 | 0 | M03 |
 | M05 | Landau's inequality | 1 | 8 | 0 | M04 |
-| M06 | Logarithmic example | 4 | 181 | 0 | M07 |
-| M07 | Construction, perturbation, Corollary 2 | 19 | 353 | 0 | M04 |
-| M08 | Theorem 2 (i) | 16 | 251 | 0 | M07 |
-| M09 | Theorem 2 (ii) (+ uniform Lemma 3 estimate) | 7 | 127 | 0 | M00 |
+| M06 | Logarithmic example | 6 | 183 | 0 | M07 |
+| M07 | Construction, perturbation, Corollary 2 | 21 | 370 | 0 | M04 |
+| M08 | Theorem 2 (i) | 16 | 246 | 0 | M07 |
+| M09 | Theorem 2 (ii) (+ uniform Lemma 3 estimate) | 7 | 131 | 0 | P5 |
 | M10 | Fourier frames | 1 | 4 | 0 | M01 |
 | U | Main results with proved cited results discharged | 1 | 24 | 0 | M06, M08, M10, P5 |
 | P1 | Paley-Wiener theorem | 5 | 58 | 0 | M00 |
 | P2 | Duffin-Schaeffer, John-Nirenberg | 2 | 55 | 0 | M01 |
-| P3 | de Branges D, E | 9 | 219 | 0 | M02 |
-| P4 | de Branges C, F (proved) | 20 | 259 | 0 | P3 |
-| P5 | Pavlov BMO necessity (proved) | 37 | 409 | 0 | M05, P1, P2, P4 |
+| P3 | de Branges D, E | 8 | 218 | 0 | M02 |
+| P4 | de Branges C, F (proved) | 20 | 258 | 0 | P3 |
+| P5 | Pavlov BMO necessity (proved) | 37 | 406 | 0 | M05, P1, P2 |
 
-Total: 151 files, 2360 declarations, 0 `sorry`.
+Total: 154 files, 2377 declarations, 0 `sorry`.
 
 ### Module dependency graph (transitive reduction)
 
@@ -242,20 +245,20 @@ Total: 151 files, 2360 declarations, 0 `sorry`.
 M00  <- —
 M01  <- M00
 M02  <- M01
-M03  <- M02
+M03  <- P4
 M04  <- M03
 M05  <- M04
 M06  <- M07
 M07  <- M04
 M08  <- M07
-M09  <- M00
+M09  <- P5
 M10  <- M01
 U    <- M06, M08, M10, P5
 P1   <- M00
 P2   <- M01
 P3   <- M02
 P4   <- P3
-P5   <- M05, P1, P2, P4
+P5   <- M05, P1, P2
 ```
 
 Full (transitive) dependencies:
@@ -264,13 +267,13 @@ Full (transitive) dependencies:
 M00  <- —
 M01  <- M00
 M02  <- M00, M01
-M03  <- M00, M01, M02
-M04  <- M00, M01, M02, M03
-M05  <- M00, M01, M02, M03, M04
-M06  <- M00, M01, M02, M03, M04, M07
-M07  <- M00, M01, M02, M03, M04
-M08  <- M00, M01, M02, M03, M04, M07
-M09  <- M00
+M03  <- M00, M01, M02, P3, P4
+M04  <- M00, M01, M02, M03, P3, P4
+M05  <- M00, M01, M02, M03, M04, P3, P4
+M06  <- M00, M01, M02, M03, M04, M07, P3, P4
+M07  <- M00, M01, M02, M03, M04, P3, P4
+M08  <- M00, M01, M02, M03, M04, M07, P3, P4
+M09  <- M00, M01, M02, M03, M04, M05, P1, P2, P3, P4, P5
 M10  <- M00, M01
 U    <- M00, M01, M02, M03, M04, M05, M06, M07, M08, M10, P1, P2, P3, P4, P5
 P1   <- M00

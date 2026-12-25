@@ -120,7 +120,7 @@ theorem sampleSum_eq_zero_of_forall {Λ : Set ℝ} {f : ℂ → ℂ} (h : ∀ x 
     sampleSum Λ f = 0 := by
   unfold sampleSum
   simp only [tsum_eq_zero_iff]
-  intro x; simp [h x x.2]
+  intro x; simp [h x x.property]
 
 theorem enorm_sq_le_sampleSum {Λ : Set ℝ} (f : ℂ → ℂ) {p : ℝ} (hp : p ∈ Λ) :
     ‖f (p : ℂ)‖ₑ ^ 2 ≤ sampleSum Λ f :=

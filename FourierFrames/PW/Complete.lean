@@ -27,7 +27,7 @@ theorem norm_le_of_pwNormSq_le (hPW : PaleyWienerThm) {F : ℂ → ℂ} (hF : Me
   have h1 := pw_norm_sq_le hPW hF z
   have h2 : (pwNormSq F).toReal ≤ M.toReal := ENNReal.toReal_mono hM' hM
   have h3 : ‖F z‖ ^ 2 ≤ (Real.sqrt M.toReal * Real.exp (Real.pi * |z.im|)) ^ 2 := by
-    rw [mul_pow, Real.sq_sqrt ENNReal.toReal_nonneg, ← Real.exp_nat_mul]
+    rw [mul_pow, Real.sq_sqrt ENNReal.toReal_nonneg, ← Real.exp_natCast_mul]
     refine h1.trans ?_
     have : (2 : ℕ) * (Real.pi * |z.im|) = 2 * Real.pi * |z.im| := by push_cast; ring
     rw [this, mul_comm]

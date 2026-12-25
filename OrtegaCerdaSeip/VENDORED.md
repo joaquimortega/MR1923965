@@ -29,3 +29,7 @@ The files were brought to Lean/Mathlib v4.36.0 by copying their ported versions 
 project (MR1682065, commit `9b7af15`, the port commit, before that project's final quality pass);
 all vendored files were identical to `05e3ac2` before. The changes are mechanical (deprecation
 renames, elaboration-order and timeout fixes); no statement changed.
+
+## Port to Lean v4.37.0-rc2 (25 December 2026)
+
+The files compile without changes with Lean v4.37.0-rc2 / Mathlib `a7bad5a`.

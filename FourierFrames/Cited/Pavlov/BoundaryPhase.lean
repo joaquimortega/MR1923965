@@ -160,7 +160,7 @@ private lemma boundary_value_eq_on_gap {Γ : Set ℝ} (d : GeneratingData Γ) (g
       (hc t (by simpa using hr))
     have hn : {s : J | |(s : ℝ)-(t : ℝ)| < r} ∈ 𝓝 t := by
       apply (isOpen_lt (show Continuous (fun s : J ↦ |(s : ℝ)-(t : ℝ)|) from
-        (continuous_subtype_val.sub continuous_const).abs) continuous_const).mem_nhds
+        (continuous_subtypeVal.sub continuous_const).abs) continuous_const).mem_nhds
       simpa using hr
     filter_upwards [hn] with s hs
     exact (tendsto_nhds_unique (hβ s (g.not_mem_of_mem_gap s.property)) (hc s hs)).trans hec.symm

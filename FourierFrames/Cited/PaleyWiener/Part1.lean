@@ -162,21 +162,21 @@ theorem ft_add_intCast {g : ℝ → ℂ} (x : ℝ) (k : ℤ) :
 /-- The Fourier coefficient of `g` on `[-π, π]` (period `2π`) is `(2π)⁻¹ ft g (-n)`. -/
 theorem ft_intCast_eq_fourierCoeffOn {g : ℝ → ℂ} (n : ℤ) :
     ft g (n : ℂ) =
-      (2 * Real.pi : ℂ) * fourierCoeffOn (by linarith [Real.pi_pos] : -Real.pi < Real.pi) g (-n) :=
-          by
-  rw [fourierCoeffOn_eq_integral]
+      (2 * Real.pi : ℂ) *
+        AddCircle.fourierCoeffOn (by linarith [Real.pi_pos] : -Real.pi < Real.pi) g (-n) := by
+  rw [AddCircle.fourierCoeffOn_eq_integral]
   unfold ft
-  have hf : ∀ x : ℝ, fourier (- -n) (x : AddCircle (Real.pi - -Real.pi)) =
+  have hf : ∀ x : ℝ, AddCircle.fourier (- -n) (x : AddCircle (Real.pi - -Real.pi)) =
       Complex.exp (I * n * x) := by
     intro y
-    rw [fourier_coe_apply]
+    rw [AddCircle.fourier_coe_apply]
     congr 1
     push_cast
     have : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_pos.ne'
     field_simp
     ring
   have hI : ∫ (x : ℝ) in -Real.pi..Real.pi,
-      (fourier (- -n)) (x : AddCircle (Real.pi - -Real.pi)) * g x
+      (AddCircle.fourier (- -n)) (x : AddCircle (Real.pi - -Real.pi)) * g x
       = ∫ (t : ℝ) in -Real.pi..Real.pi, g t * Complex.exp (I * n * t) :=
     intervalIntegral.integral_congr fun t _ ↦ by simp only [hf]; ring
   simp only [smul_eq_mul]
@@ -191,7 +191,7 @@ theorem hasSum_sq_ft_add_intCast {g : ℝ → ℂ} (hg : L2pi g) (x : ℝ) :
     HasSum (fun k : ℤ ↦ ‖ft g ((x : ℂ) + k)‖ ^ 2)
       (2 * Real.pi * ∫ t in (-Real.pi)..Real.pi, ‖g t‖ ^ 2) := by
   have hab : -Real.pi < Real.pi := by linarith [Real.pi_pos]
-  have h1 := hasSum_sq_fourierCoeffOn hab (hg.mul_cexp x)
+  have h1 := AddCircle.hasSum_sq_fourierCoeffOn hab (hg.mul_cexp x)
   have h2 := ((Equiv.neg ℤ).hasSum_iff.2 h1).mul_left ((2 * Real.pi) ^ 2)
   have hnorm : ∀ t : ℝ, ‖g t * Complex.exp (I * x * t)‖ = ‖g t‖ := fun t ↦ by
     rw [norm_mul, norm_cexp_real, mul_one]
@@ -262,12 +262,13 @@ theorem pwNormSq_ft {g : ℝ → ℂ} (hg : L2pi g) :
 theorem memLp_ft_real {g : ℝ → ℂ} (hg : L2pi g) : MemLp (fun x : ℝ ↦ ft g x) 2 := by
   have hc : Continuous (fun x : ℝ ↦ ft g x) :=
     (differentiable_ft hg).continuous.comp Complex.continuous_ofReal
-  rw [MemLp, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num)
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
+    eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num)
     hc.aestronglyMeasurable]
   have h := pwNormSq_ft hg
   have hfin : ∫⁻ t in Ioc (-Real.pi) Real.pi, ‖g t‖ₑ ^ 2 < ⊤ := by
     have := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-      (by norm_num : (2 : ℝ≥0∞) ≠ ⊤) hg
+      (by norm_num : (2 : ℝ≥0∞) ≠ ⊤) hg.eLpNorm_lt_top
     simpa using this
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_ofNat]
   rw [h]

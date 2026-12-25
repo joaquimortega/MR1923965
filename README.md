@@ -40,7 +40,7 @@ hypotheses (below), and depend only on `propext`, `Classical.choice` and `Quot.s
 lists the eight cited results proved in phase 2 and the twenty-three versions of the main statements in
 which they are discharged, including historical conditional versions. The current
 [comparator](https://github.com/leanprover/comparator) accepts all 46 theorems against the
-self-contained `FFChallenge.lean` (2026-11-07; re-run on 2026-11-25 with Lean/Mathlib v4.36.0,
+self-contained `FFChallenge.lean` (first on 2026-11-07; last run on 2026-12-26 with Lean v4.37.0-rc2,
 `comparator/last_run.log`).
 
 | Paper | Lean (namespace `FF`) | Cited hypotheses |
@@ -90,10 +90,9 @@ A₂ and boundary logarithmic BMO. A regularized Schwarz integral, cancellation 
 zeros, harmonic reflection and a PW uniqueness argument give exact logarithmic dispersion.
 Uniform conjugate-Poisson BMO bounds and a boundary staircase limit then give
 `countFn Γ x-x ∈ BMO` by Fatou. This proves precisely `PavlovBMO`, not the full Pavlov iff
-criterion. See `blueprint/P5_Pavlov.md` and reviews R13–R15. The project vendors 142 unchanged
-Tau Ceti v4.36.0 modules (41,009 lines: the import closure of the six modules used; the upstream
-release moved many prerequisites into Tau Ceti), pinned and documented in `TauCeti/VENDORED.md`.
-The proof uses selected multiplier, harmonic and analytic-logarithm tools; the project
+criterion. See `blueprint/P5_Pavlov.md` and reviews R13–R15. The project depends on the
+package [Tau Ceti](https://github.com/TauCetiProject/TauCeti) (Apache-2.0), pinned in `lakefile.toml` at commit `b1f6289`;
+until the port to Lean v4.37.0-rc2 it had an unchanged copy of the 142 modules it needs. The proof uses selected multiplier, harmonic and analytic-logarithm tools; the project
 supplies the specialized kernel, weighted, and BMO bridges.
 
 **Unconditional versions.** `FourierFrames/Unconditional.lean` supplies the proved cited results to
@@ -143,7 +142,6 @@ it is also uploaded to arXiv.
 | `FourierFrames/Unconditional.lean` | the main results with the proved cited results discharged |
 | `FourierFramesScaffold.lean` | compatibility import of the proved Theorem F via `Cited/DeBrangesFC/PartF.lean` |
 | `OrtegaCerdaSeip/` | vendored, do not edit: the part of the companion formalization [MR1682065](https://github.com/joaquimortega/MR1682065) that proves the multiplier lemma of [OS99] and a Bernstein-space toolkit (`OrtegaCerdaSeip/VENDORED.md`) |
-| `TauCeti/` | unchanged, pinned analytic tools used by Pavlov; provenance, license and import closure in `TauCeti/VENDORED.md` |
 | `blueprint/` | the blueprint: `README.md` (plan, conventions, design decisions, module table), one detailed document per module (`M00`–`M10`, `P1`–`P5`), `IMPORTS.md` (module graph, interface reconciliation), `impl_notes/` (implementers' deviations) |
 | `reviews/` | the independent referee reports (`R1`–`R5` on the phase-1 blueprint, `R6`–`R15` on phase 2 and on the final code) |
 | `comparator/` | the main statements, the comparator configuration and the log of the accepted run |
@@ -154,11 +152,11 @@ it is also uploaded to arXiv.
 
 ## Building
 
-Lean `v4.36.0`, Mathlib `v4.36.0`:
+Lean `v4.37.0-rc2`, Mathlib commit `a7bad5a`, Tau Ceti commit `b1f6289`:
 
 ```sh
 lake exe cache get
-lake build                       # FourierFrames (builds the needed part of OrtegaCerdaSeip)
+lake build                       # FourierFrames (builds the needed parts of OrtegaCerdaSeip and Tau Ceti)
 lake build FourierFramesScaffold # optional: compatibility import of the proved Theorem F
 lake build FFChallenge FFSolution
 COMPARATOR_BWRAP=$PWD/scripts/bwrap-pkgs lake comparator --config comparator/config.json
@@ -167,9 +165,9 @@ COMPARATOR_BWRAP=$PWD/scripts/bwrap-pkgs lake comparator --config comparator/con
 ## Quality pass (Tau Ceti filters)
 
 Final pass (November 2026, after the port to Lean/Mathlib v4.36.0) on the project's own library
-`FourierFrames` (and `FourierFramesScaffold`); the vendored `TauCeti/` (unchanged upstream) and
-`OrtegaCerdaSeip/` (port-only copy) were outside it. Mechanical filters, all passing on the final
-tree:
+`FourierFrames` (and `FourierFramesScaffold`); `OrtegaCerdaSeip/` (port-only copy) was outside it.
+Mechanical filters, all passing on the final tree and again after the port to Lean v4.37.0-rc2
+(25 December 2026):
 
 - no `sorry`, `admit`, `axiom`, `native_decide`, `set_option`, `nolint` or `have _ := h` workarounds
   anywhere in `FourierFrames/` (`grep`, comments included); axioms of all 46 main results of
@@ -179,8 +177,8 @@ tree:
   **0 errors, 0 warnings, 0 infos** (only the `sorry` warnings of `FFChallenge.lean`); every file
   has the copyright header and a module docstring; longest file 1243 lines (the two files over
   1500 lines, `Construction` and `LogExample`, were split);
-- Mathlib environment linters (`#lint in FourierFrames`, 15 linters incl. `docBlame`,
-  `unusedArguments`): **0 errors in 2443 declarations**;
+- Mathlib environment linters (`#lint in FourierFrames`, 14 linters incl. `docBlame`,
+  `unusedArguments`): **0 errors in 2442 declarations**;
 - no declaration is longer than 100 lines (123 of 51–100 lines remain);
 - `scripts/check_main_statements.py`: all 46 main statements verbatim.
 

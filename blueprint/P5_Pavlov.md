@@ -116,9 +116,11 @@ Details: [`P5_HilbertL2.md`](P5_HilbertL2.md),
 The selected Tau Ceti release is `v4.35.0`, commit
 `1f9b4414105d86e487a4ac4c3d3397076a44d0d2`. Its 41 modules, 8882 lines,
 are copied unchanged, with the Apache-2.0 license and full import-closure
-inventory in [`TauCeti/VENDORED.md`](../TauCeti/VENDORED.md). The library uses
+inventory in `TauCeti/VENDORED.md`. The library uses
 upstream's `autoImplicit` and `relaxedAutoImplicit` options, scoped to Tau Ceti;
 project options are unchanged.
+Since the port to Lean v4.37.0-rc2 (25 December 2026) Tau Ceti is a Lake dependency instead
+(commit `b1f6289`), and that folder is no longer in the project.
 
 The modular blueprints were independently reviewed in
 [`R13_Pavlov_Blueprint.md`](../reviews/R13_Pavlov_Blueprint.md). The end-to-end

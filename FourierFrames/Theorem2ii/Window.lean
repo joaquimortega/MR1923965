@@ -96,7 +96,7 @@ theorem exists_window {ψ : ℝ → ℝ} (hψ : IsAdmissiblePsi ψ) (h0 : ∀ x 
     have h1 : (2 : ℝ) ≤ Real.exp 1 := by
       have := Real.add_one_le_exp (1 : ℝ); linarith
     have h3 : Real.exp 3 = Real.exp 1 ^ 3 := by
-      rw [← Real.exp_nat_mul]; norm_num
+      rw [← Real.exp_natCast_mul]; norm_num
     have : Real.exp 3 ≤ Real.exp s' := Real.exp_le_exp.2 hs'3
     have h8 : (8 : ℝ) ≤ Real.exp 1 ^ 3 := by nlinarith [pow_le_pow_left₀ (by norm_num) h1 3]
     linarith

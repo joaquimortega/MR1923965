@@ -37,8 +37,7 @@ brief), on branch `impl/<name>`. Lean/Mathlib v4.35.0.
    Prefer many small lemmas to long proofs; long `simp`/`nlinarith` calls that time out should be
    broken up.
 6. **Commit often** on your branch (`git add` your files; messages ending with
-   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and
-   `Claude-Session: https://claude.ai/code/session_01EGoLKyodh2CU3aBi6Uz5mT`). Do not push, do not
+   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`). Do not push, do not
    merge, do not rebase onto main.
 7. **Notes.** Record every deviation from the blueprint, every false/changed helper statement and
    every source issue you discover in `blueprint/impl_notes/<name>.md` (create it; it is yours).

@@ -75,7 +75,7 @@ theorem norm_exp_schwarzIntegral_sq_le {u : ℝ → ℝ} (hu : LogIntegrable u)
     ring
   rw [heq] at hint
   have hn : ‖Complex.exp (schwarzIntegral u z)‖^2 = Real.exp m := by
-    rw [Complex.norm_exp, ← Real.exp_nat_mul]
+    rw [Complex.norm_exp, ← Real.exp_natCast_mul]
     simp only [Nat.cast_ofNat, m]
   rwa [hn]
 

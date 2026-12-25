@@ -312,7 +312,7 @@ theorem HEEqPW.phaseDeriv_mul_sq_le (hPW : PaleyWienerThm) (hE : TheoremE) {E : 
     have h1 : heNormSq E f = orthWeight E x₀ := by
       rw [hTE.1 f hfH, ← hsum]
       refine tsum_congr fun γ ↦ ?_
-      rw [hfa γ γ.2]
+      rw [hfa γ γ.property]
     have hpt := pw_norm_sq_le hPW hf x₀
     have hfx : f x₀ = 1 := by have := hfa x₀ hmem; simpa [ha] using this
     rw [hfx] at hpt

@@ -65,7 +65,7 @@ theorem line_div_le (hPW : PaleyWienerThm) {E h : ℂ → ℂ} {c : ℝ} (hc : 0
     _ = ENNReal.ofReal (c ^ 2)⁻¹ * pwNormSq h := by
         rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), abs_of_pos hy]
         congr 2
-        rw [mul_pow, ← Real.exp_nat_mul]
+        rw [mul_pow, ← Real.exp_natCast_mul]
         have : Real.exp (2 * Real.pi * y) ≠ 0 := (Real.exp_pos _).ne'
         field_simp
         congr 1; push_cast; ring
@@ -159,7 +159,7 @@ private theorem hgen_aux {E : ℂ → ℂ} {C : ℝ} (hE0 : ∀ w : ℂ, 0 < w.i
       _ ≤ (C * Real.exp (Real.pi * w.im)) ^ 2 * (4 / Real.pi * C') := by
         gcongr; exact hG'.trans h4
       _ = (4 / Real.pi * C' * C ^ 2) * Real.exp (2 * Real.pi * w.im) := by
-        rw [mul_pow, ← Real.exp_nat_mul]
+        rw [mul_pow, ← Real.exp_natCast_mul]
         have : ((2 : ℕ) : ℝ) * (Real.pi * w.im) = 2 * Real.pi * w.im := by push_cast; ring
         rw [this]; ring
   · calc ∫⁻ x : ℝ, ‖g ((x : ℂ) + (s : ℂ) * I)‖ₑ ^ 2
@@ -169,7 +169,7 @@ private theorem hgen_aux {E : ℂ → ℂ} {C : ℝ} (hE0 : ∀ w : ℂ, 0 < w.i
           gcongr
           simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
             Complex.I_re, Complex.I_im, mul_zero, mul_one, zero_add, add_zero]
-          rw [mul_pow, ← Real.exp_nat_mul]
+          rw [mul_pow, ← Real.exp_natCast_mul]
           have : ((2 : ℕ) : ℝ) * (Real.pi * s) ≤ 4 * Real.pi := by
             push_cast; nlinarith [Real.pi_pos]
           exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr this) (sq_nonneg C)
@@ -273,7 +273,8 @@ theorem norm_sq_le_of_memHE {E f : ℂ → ℂ} (hE : IsHB E) {c C : ℝ} (hc : 
 
 theorem memLp_two_of_lintegral_lt_top {g : ℝ → ℂ} (hg : Continuous g)
     (h : ∫⁻ x : ℝ, ‖g x‖ₑ ^ 2 < ⊤) : MemLp g 2 := by
-  rw [memLp_iff, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
     hg.aestronglyMeasurable]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_ofNat]
   exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) h.ne
@@ -339,7 +340,7 @@ theorem memPW_of_memHE {E : ℂ → ℂ} (hE : IsHB E) {c C : ℝ} (hc : 0 < c)
   have h2 := hK z
   have h3 : ‖f z‖ ≤ Real.sqrt K * Real.exp (Real.pi * |z.im|) := by
     have : (‖f z‖) ^ 2 ≤ (Real.sqrt K * Real.exp (Real.pi * |z.im|)) ^ 2 := by
-      rw [mul_pow, Real.sq_sqrt hK0, ← Real.exp_nat_mul]
+      rw [mul_pow, Real.sq_sqrt hK0, ← Real.exp_natCast_mul]
       have : ((2 : ℕ) : ℝ) * (Real.pi * |z.im|) = 2 * Real.pi * |z.im| := by push_cast; ring
       rw [this]; exact h2
     exact le_of_sq_le_sq this (by positivity)

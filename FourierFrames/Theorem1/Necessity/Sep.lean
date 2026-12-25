@@ -34,46 +34,46 @@ theorem card_fiber_le {Λ : Set ℝ} {δ : ℝ} (hδ : 0 < δ)
     (hsep : ∀ a ∈ Λ, ∀ b ∈ Λ, a ≠ b → δ ≤ |a - b|) (n : ℤ) :
     Finite {x : Λ // ⌊(x : ℝ)⌋ = n} ∧ Nat.card {x : Λ // ⌊(x : ℝ)⌋ = n} ≤ ⌊1 / δ⌋₊ + 1 := by
   let g : {x : Λ // ⌊(x : ℝ)⌋ = n} → Fin (⌊1 / δ⌋₊ + 1) := fun x ↦
-    ⟨⌊(((x.1 : Λ) : ℝ) - n) / δ⌋₊, by
-      have h1 := Int.floor_le (x.1 : ℝ)
-      have h2 := Int.lt_floor_add_one (x.1 : ℝ)
-      rw [x.2] at h1 h2
-      have h3 : (((x.1 : Λ) : ℝ) - n) / δ < 1 / δ := by
+    ⟨⌊(((x.val : Λ) : ℝ) - n) / δ⌋₊, by
+      have h1 := Int.floor_le (x.val : ℝ)
+      have h2 := Int.lt_floor_add_one (x.val : ℝ)
+      rw [x.property] at h1 h2
+      have h3 : (((x.val : Λ) : ℝ) - n) / δ < 1 / δ := by
         apply div_lt_div_of_pos_right _ hδ; linarith
-      have h4 : (0 : ℝ) ≤ (((x.1 : Λ) : ℝ) - n) / δ := div_nonneg (by linarith) hδ.le
+      have h4 : (0 : ℝ) ≤ (((x.val : Λ) : ℝ) - n) / δ := div_nonneg (by linarith) hδ.le
       have h5 : 1 / δ < ⌊1 / δ⌋₊ + 1 := Nat.lt_floor_add_one _
       rw [Nat.floor_lt h4]
       push_cast
       linarith⟩
   have hg : Function.Injective g := by
     intro x y hxy
-    have hxy' : ⌊(((x.1 : Λ) : ℝ) - n) / δ⌋₊ = ⌊(((y.1 : Λ) : ℝ) - n) / δ⌋₊ :=
+    have hxy' : ⌊(((x.val : Λ) : ℝ) - n) / δ⌋₊ = ⌊(((y.val : Λ) : ℝ) - n) / δ⌋₊ :=
       congrArg Fin.val hxy
-    have hx1 := Int.floor_le (x.1 : ℝ)
-    have hx2 := Int.lt_floor_add_one (x.1 : ℝ)
-    have hy1 := Int.floor_le (y.1 : ℝ)
-    have hy2 := Int.lt_floor_add_one (y.1 : ℝ)
-    rw [x.2] at hx1 hx2
-    rw [y.2] at hy1 hy2
-    have hax : (0 : ℝ) ≤ (((x.1 : Λ) : ℝ) - n) / δ := div_nonneg (by linarith) hδ.le
-    have hay : (0 : ℝ) ≤ (((y.1 : Λ) : ℝ) - n) / δ := div_nonneg (by linarith) hδ.le
+    have hx1 := Int.floor_le (x.val : ℝ)
+    have hx2 := Int.lt_floor_add_one (x.val : ℝ)
+    have hy1 := Int.floor_le (y.val : ℝ)
+    have hy2 := Int.lt_floor_add_one (y.val : ℝ)
+    rw [x.property] at hx1 hx2
+    rw [y.property] at hy1 hy2
+    have hax : (0 : ℝ) ≤ (((x.val : Λ) : ℝ) - n) / δ := div_nonneg (by linarith) hδ.le
+    have hay : (0 : ℝ) ≤ (((y.val : Λ) : ℝ) - n) / δ := div_nonneg (by linarith) hδ.le
     have a1 := Nat.floor_le hax
-    have a2 := Nat.lt_floor_add_one ((((x.1 : Λ) : ℝ) - n) / δ)
+    have a2 := Nat.lt_floor_add_one ((((x.val : Λ) : ℝ) - n) / δ)
     have b1 := Nat.floor_le hay
-    have b2 := Nat.lt_floor_add_one ((((y.1 : Λ) : ℝ) - n) / δ)
+    have b2 := Nat.lt_floor_add_one ((((y.val : Λ) : ℝ) - n) / δ)
     rw [hxy'] at a1 a2
-    have hlt : |(((x.1 : Λ) : ℝ) - n) / δ - (((y.1 : Λ) : ℝ) - n) / δ| < 1 := by
+    have hlt : |(((x.val : Λ) : ℝ) - n) / δ - (((y.val : Λ) : ℝ) - n) / δ| < 1 := by
       rw [abs_lt]; constructor <;> linarith
-    have : |((x.1 : Λ) : ℝ) - ((y.1 : Λ) : ℝ)| < δ := by
-      have : (((x.1 : Λ) : ℝ) - n) / δ - (((y.1 : Λ) : ℝ) - n) / δ =
-          (((x.1 : Λ) : ℝ) - ((y.1 : Λ) : ℝ)) / δ := by ring
+    have : |((x.val : Λ) : ℝ) - ((y.val : Λ) : ℝ)| < δ := by
+      have : (((x.val : Λ) : ℝ) - n) / δ - (((y.val : Λ) : ℝ) - n) / δ =
+          (((x.val : Λ) : ℝ) - ((y.val : Λ) : ℝ)) / δ := by ring
       rw [this, abs_div, abs_of_pos hδ, div_lt_one hδ] at hlt
       exact hlt
     by_contra hne
-    have hne' : ((x.1 : Λ) : ℝ) ≠ ((y.1 : Λ) : ℝ) := by
+    have hne' : ((x.val : Λ) : ℝ) ≠ ((y.val : Λ) : ℝ) := by
       intro h
       exact hne (Subtype.ext (Subtype.ext h))
-    exact absurd (hsep _ x.1.2 _ y.1.2 hne') (not_le.2 this)
+    exact absurd (hsep _ x.val.property _ y.val.property hne') (not_le.2 this)
   have : Finite {x : Λ // ⌊(x : ℝ)⌋ = n} := Finite.of_injective g hg
   refine ⟨this, ?_⟩
   simpa using Nat.card_le_card_of_injective g hg
@@ -93,10 +93,10 @@ theorem IsSeparated.summable_inv_one_add_sq' {Λ : Set ℝ} {δ : ℝ} (hδ : 0 
   have hfib : ∀ n : ℤ, ∀ y : {x : Λ // ⌊(x : ℝ)⌋ = n},
       (fun x : Λ ↦ 1 / (1 + (x : ℝ) ^ 2)) (e.symm ⟨n, y⟩) ≤ 3 * (1 / (1 + (n : ℝ) ^ 2)) := by
     intro n y
-    have h1 := Int.floor_le (y.1 : ℝ)
-    have h2 := Int.lt_floor_add_one (y.1 : ℝ)
-    rw [y.2] at h1 h2
-    have : (e.symm ⟨n, y⟩ : Λ) = y.1 := by simp [e]
+    have h1 := Int.floor_le (y.val : ℝ)
+    have h2 := Int.lt_floor_add_one (y.val : ℝ)
+    rw [y.property] at h1 h2
+    have : (e.symm ⟨n, y⟩ : Λ) = y.val := by simp [e]
     simp only [this]
     exact one_add_sq_floor_le h1 h2
   refine ⟨fun n ↦ ?_, ?_⟩

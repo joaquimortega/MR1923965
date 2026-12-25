@@ -215,7 +215,7 @@ theorem norm_heInner_sq_le {f g : ℂ → ℂ} (hf : MemHE E f) (hg : MemHE E g)
     hmf.eNorm.aemeasurable hmg.eNorm.aemeasurable
   simp only [Pi.mul_apply] at h2
   have h3 : ‖heInner E f g‖ₑ ^ 2 ≤ heNormSq E f * heNormSq E g := by
-    have := ENNReal.pow_le_pow_left (n := 2) (h1.trans h2)
+    have := pow_le_pow_left (h1.trans h2) 2
     refine this.trans (le_of_eq ?_)
     rw [mul_pow]
     unfold heNormSq

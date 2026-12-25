@@ -130,7 +130,7 @@ theorem levelSet_data_aux (hE : TheoremE) {E : ℂ → ℂ}
   have hnorm' : heNormSq E f = orthWeight E γ := by
     rw [hnorm]
     have : ∀ x : phaseLevel φ α, orthWeight E x * ‖f x‖ₑ ^ 2 = orthWeight E x * ‖a x‖ₑ ^ 2 := by
-      intro x; rw [hfa x x.2]
+      intro x; rw [hfa x x.property]
     rw [tsum_congr this, hsum]
   have hfPW : MemPW f := (hEPW.1 f).mp hfHE
   refine ⟨f, hfPW, ?_, ?_, ?_⟩
@@ -207,7 +207,7 @@ theorem levelSet_cis_aux (hE : TheoremE) {E : ℂ → ℂ}
     intro x
     have : (g - f) (x : ℝ) = 0 := by
       simp only [Pi.sub_apply]
-      rw [hga x x.2, hfa x x.2, sub_self]
+      rw [hga x x.property, hfa x x.property, sub_self]
     rw [this]; simp
   have hp : pwNormSq (g - f) = 0 := by
     have := (hcC _ hgf).1

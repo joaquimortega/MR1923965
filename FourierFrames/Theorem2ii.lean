@@ -945,7 +945,7 @@ private theorem sampleSum_region0 {ψ : ℝ → ℝ} (h0 : ∀ x : ℝ, x ≤ 0 
     (h8 : 8 ≤ a₁) (h₂ : 2 * a₁ < a₂) :
     ∑' l : ↑(LambdaPsi ψ ∩ Iic 0), ‖testFn a₁ a₂ l‖ₑ ^ 2 = 0 := by
   refine (tsum_congr (fun x ↦ ?_)).trans tsum_zero
-  obtain ⟨⟨k, hk⟩, hx0⟩ := x.2
+  obtain ⟨⟨k, hk⟩, hx0⟩ := x.property
   have hψ0 : ψ x = 0 := h0 x hx0
   have hxk : (x : ℝ) = k := by rw [hψ0, add_zero] at hk; exact hk
   have hk0 : k ≤ 0 := by

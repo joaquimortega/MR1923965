@@ -135,7 +135,7 @@ theorem lintegral_sq_le (s : Set ℝ) {u : ℝ → ℝ≥0∞} (hu : AEMeasurabl
     (Real.HolderConjugate.two_two) hu (aemeasurable_const (b := (1 : ℝ≥0∞)))
   simp only [Pi.mul_apply, mul_one, lintegral_const, Measure.restrict_apply_univ,
     one_pow, one_mul, ENNReal.rpow_two] at hH
-  have h2 := pow_le_pow_left' hH 2
+  have h2 := pow_le_pow_left hH 2
   rw [mul_pow, ennreal_rpow_half_sq, ennreal_rpow_half_sq, mul_comm] at h2
   exact h2
 
@@ -238,7 +238,7 @@ theorem tsum_indicator_Icc_le {d : ℝ} (hd : 0 < d) {Γ : Set ℝ} (hΓ : IsSep
   have h1 : ∀ γ : Γ, (Icc ((γ : ℝ) - L) ((γ : ℝ) + L)).indicator (fun _ ↦ c) x =
       (Γ ∩ Icc (x - L) (x + L)).indicator (fun _ ↦ c) (γ : ℝ) := by
     intro γ
-    have hγ : (γ : ℝ) ∈ Γ := γ.2
+    have hγ : (γ : ℝ) ∈ Γ := γ.property
     by_cases h : x ∈ Icc ((γ : ℝ) - L) ((γ : ℝ) + L)
     · have : (γ : ℝ) ∈ Γ ∩ Icc (x - L) (x + L) :=
         ⟨hγ, by linarith [h.2], by linarith [h.1]⟩
@@ -293,7 +293,7 @@ theorem tsum_sub_le (hPW : PaleyWienerThm) {d : ℝ} (hd : 0 < d) {Γ : Set ℝ}
       ENNReal.ofReal L * ∫⁻ x in Icc ((γ : ℝ) - L) ((γ : ℝ) + L), ‖deriv f (x : ℂ)‖ₑ ^ 2 := by
     intro γ
     refine (enorm_sq_sub_le hf γ (δ γ)).trans ?_
-    have hle := hδ γ γ.2
+    have hle := hδ γ γ.property
     gcongr
   calc ∑' γ : Γ, ‖f (((γ : ℝ) + δ γ : ℝ) : ℂ) - f ((γ : ℝ) : ℂ)‖ₑ ^ 2
       ≤ ∑' γ : Γ, ENNReal.ofReal L *

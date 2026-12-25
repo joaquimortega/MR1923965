@@ -282,7 +282,7 @@ theorem IsH2Cont.integral_sq_le (hF : IsH2Cont F) {C : ℝ≥0}
     hml.aestronglyMeasurable.norm.pow 2
   rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun x ↦ by positivity) hm2]
   simp_rw [← enorm_sq_eq_ofReal]
-  exact ENNReal.toReal_le_of_le_ofReal C.2 (by simpa using hC y hy)
+  exact ENNReal.toReal_le_of_le_ofReal C.property (by simpa using hC y hy)
 
 /-- Top-side bound: for `Y ≥ max 0 (Im w₀ + 1)` and `ε > 0`,
 `‖∫ G(x + iY) dx‖ ≤ (ε/2) C + (1/(2ε) + |A|) π / (Y - Im w₀)`. -/

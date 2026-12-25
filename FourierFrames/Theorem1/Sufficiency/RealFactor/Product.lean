@@ -61,7 +61,7 @@ theorem rankZ_injective (hF : Differentiable ℂ F) (h : ∃ z, F z ≠ 0) :
   exact Classical.choose_spec (Set.countable_iff_exists_injective.mp (countable_Zr hF h))
 
 theorem ne_zero_of_mem_Zr (a : Zr F) : ((a : ℝ) : ℂ) ≠ 0 := by
-  exact_mod_cast a.2.2
+  exact_mod_cast a.property.2
 
 theorem differentiable_facF (a : Zr F) : Differentiable ℂ (facF F a) := by
   unfold facF
@@ -73,13 +73,13 @@ theorem eventually_two_le_abs (hF : Differentiable ℂ F) (h : ∃ z, F z ≠ 0)
   refine ((finite_realZeros hF h (2 * R)).preimage (Subtype.val_injective.injOn)).subset ?_
   intro a ha
   simp only [Set.mem_ofPred_eq, not_le] at ha
-  exact ⟨a.2.1, ha.le⟩
+  exact ⟨a.property.1, ha.le⟩
 
 theorem norm_facF_sub_one_le {a : Zr F} {R : ℝ} {z : ℂ} (ha : 2 * R ≤ |(a : ℝ)|)
     (hz : ‖z‖ ≤ R) : ‖facF F a z - 1‖ ≤ (1 / 2 : ℝ) ^ rankZ F a := by
   set m := mult F a
   set r := rankZ F a
-  have ha0 : 0 < |(a : ℝ)| := abs_pos.mpr a.2.2
+  have ha0 : 0 < |(a : ℝ)| := abs_pos.mpr a.property.2
   have hw : ‖z / ((a : ℝ) : ℂ)‖ ≤ 1 / 2 := by
     rw [norm_div, Complex.norm_real, Real.norm_eq_abs, div_le_iff₀ ha0]
     linarith
@@ -147,7 +147,7 @@ theorem one_le_orderNat_of_zero (hF : Differentiable ℂ F) (h : ∃ z, F z ≠ 
 theorem facF_eq_zero_iff (hF : Differentiable ℂ F) (h : ∃ z, F z ≠ 0) (a : Zr F) (z : ℂ) :
     facF F a z = 0 ↔ z = ((a : ℝ) : ℂ) := by
   have hm : mult F a ≠ 0 := by
-    have := one_le_orderNat_of_zero hF h (x := ((a : ℝ) : ℂ)) a.2.1
+    have := one_le_orderNat_of_zero hF h (x := ((a : ℝ) : ℂ)) a.property.1
     unfold mult; omega
   unfold facF
   rw [pow_eq_zero_iff hm, elemFactor_eq_zero_iff, div_eq_one_iff_eq (ne_zero_of_mem_Zr a)]
@@ -166,7 +166,7 @@ theorem Sfac_eq_zero (hF : Differentiable ℂ F) (h : ∃ z, F z ≠ 0) {z : ℂ
     rw [this] at h1
     simp at h1
   · obtain ⟨a, ha⟩ := ((luprod_facF hF h).tprod_eq_zero_iff z).mp h1
-    exact ⟨a, (facF_eq_zero_iff hF h a z).mp ha, a.2.1⟩
+    exact ⟨a, (facF_eq_zero_iff hF h a z).mp ha, a.property.1⟩
 
 theorem Sfac_eq_zero_of_zero (hF : Differentiable ℂ F) (h : ∃ z, F z ≠ 0) {x : ℝ}
     (hx : F (x : ℂ) = 0) : Sfac F (x : ℂ) = 0 := by

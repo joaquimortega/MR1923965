@@ -39,16 +39,16 @@ lemma tsum_cells_le {A : Set ℝ} (hA0 : A ⊆ Ici 0) {N : ℕ}
         intro x hx
         simp only [Finset.coe_image, mem_image, Finset.mem_coe] at hx
         obtain ⟨y, _, rfl⟩ := hx
-        exact y.2)
+        exact y.property)
       (by
         intro x hx
         simp only [Finset.mem_image, Finset.mem_filter] at hx
         obtain ⟨y, ⟨_, hy⟩, rfl⟩ := hx
-        have h0 : (0 : ℝ) ≤ y := hA0 y.2
+        have h0 : (0 : ℝ) ≤ y := hA0 y.property
         rw [← hy]
         exact ⟨Nat.floor_le h0, Nat.lt_floor_add_one _⟩)
     rwa [Finset.card_image_of_injective _ Subtype.val_injective] at this
-  calc ∑ x ∈ F, φ x ≤ ∑ x ∈ F, H ⌊(x : ℝ)⌋₊ := Finset.sum_le_sum fun x _ ↦ hH x x.2
+  calc ∑ x ∈ F, φ x ≤ ∑ x ∈ F, H ⌊(x : ℝ)⌋₊ := Finset.sum_le_sum fun x _ ↦ hH x x.property
     _ = ∑ j ∈ F.image (fun x : A ↦ ⌊(x : ℝ)⌋₊),
           ∑ x ∈ F.filter (fun x : A ↦ ⌊(x : ℝ)⌋₊ = j), H ⌊(x : ℝ)⌋₊ := by
         rw [← Finset.sum_fiberwise_of_maps_to (g := fun x : A ↦ ⌊(x : ℝ)⌋₊)

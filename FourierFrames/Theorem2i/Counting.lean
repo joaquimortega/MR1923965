@@ -52,11 +52,11 @@ theorem finset_sum_le (h : RegData ψ t C M) {x : ℝ} (hx : 0 < x) (F : Finset 
   have hsub : ENNReal.ofReal (∑ n ∈ F, g n) ≤ ENNReal.ofReal M := by
     rw [ENNReal.ofReal_sum_of_nonneg (fun n _ => hg0 n)]
     have e : ∑ n ∈ F, ENNReal.ofReal (g n) =
-        ∑ s ∈ F.subtype (fun n => n ∈ S), ENNReal.ofReal (g s.1) := by
+        ∑ s ∈ F.subtype (fun n => n ∈ S), ENNReal.ofReal (g s.val) := by
       exact (Finset.sum_subtype_of_mem (p := fun n => n ∈ S) (fun n => ENNReal.ofReal (g n))
         (fun n hn => hF n hn)).symm
     rw [e]
-    refine le_trans (sum_le_tsum (f := fun s : S => ENNReal.ofReal (g s.1)) _) ?_
+    refine le_trans (sum_le_tsum (f := fun s : S => ENNReal.ofReal (g s.val)) _) ?_
     exact hs
   exact (ENNReal.ofReal_le_ofReal_iff (by linarith)).mp hsub
 

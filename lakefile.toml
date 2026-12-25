@@ -10,19 +10,19 @@ relaxedAutoImplicit = false
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0"
+rev = "a7bad5ae42e320dcf36ebf887120108d5239c727"
+
+# Used only in the proof of Pavlov's theorem (FourierFrames/Cited/Pavlov).
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "b1f62893dc0edf54f08fcd82ee0a71ad9ed3fd70"
 
 # Vendored subset of the library of the companion project (Ortega-Cerdà–Seip 1999,
 # github.com/joaquimortega/MR1682065, commit 05e3ac2): [OS99] Lemma 3 and the Bernstein-space
 # toolkit.  See OrtegaCerdaSeip/VENDORED.md.
 [[lean_lib]]
 name = "OrtegaCerdaSeip"
-
-# Selected, unchanged Tau Ceti v4.36.0 modules for the Pavlov proof.
-# See TauCeti/VENDORED.md for the immutable upstream pin and license.
-[[lean_lib]]
-name = "TauCeti"
-leanOptions = { autoImplicit = true, relaxedAutoImplicit = true }
 
 [[lean_lib]]
 name = "FourierFrames"

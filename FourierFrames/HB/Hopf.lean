@@ -111,7 +111,7 @@ theorem hopf_boundary {Θ g : ℂ → ℂ} {x₀ : ℝ} {c : ℂ} (hc : ‖c‖ 
     rw [h1] at h3
     have hw : c + (γ t - x₀) ^ n * g (γ t) = c * (1 + (t : ℂ) ^ n * u t) := by
       have : γ t - x₀ = t * Complex.exp (θ * I) := by simp [hγ]
-      rw [this, mul_pow, ← Complex.exp_nat_mul, hu]
+      rw [this, mul_pow, ← Complex.exp_natCast_mul, hu]
       have : Complex.exp (I * ((n : ℝ) * θ : ℝ)) = Complex.exp (n * (θ * I)) := by
         congr 1; push_cast; ring
       rw [this]

@@ -273,26 +273,28 @@ abbrev CzIdx (h : ℝ → ℝ) (a b M : ℝ) := {p : ℕ × ℕ // czSel h a b M
 
 theorem czSel_length {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM : 0 < M)
     (hosc : ∀ a b : ℝ, a < b → meanOsc h a b ≤ M) {a b : ℝ} (hab : a < b) :
-    ∑' p : CzIdx h a b M, ENNReal.ofReal (cr a b p.1.1 p.1.2 - cl a b p.1.1 p.1.2) ≤
+    ∑' p : CzIdx h a b M, ENNReal.ofReal (cr a b p.val.1 p.val.2 - cl a b p.val.1 p.val.2) ≤
       ENNReal.ofReal ((b - a) / 2) := by
-  have hdisj : Pairwise (Function.onFun Disjoint fun p : CzIdx h a b M ↦ dyadic a b p.1.1 p.1.2) :=
-    fun p q hpq ↦ czSel_disjoint hab p.2 q.2 (fun e ↦ hpq (Subtype.ext e))
+  have hdisj : Pairwise (Function.onFun Disjoint fun p : CzIdx h a b M ↦
+      dyadic a b p.val.1 p.val.2) :=
+    fun p q hpq ↦ czSel_disjoint hab p.property q.property (fun e ↦ hpq (Subtype.ext e))
   have h1 : ∀ p : CzIdx h a b M,
-      ENNReal.ofReal (2 * M * (cr a b p.1.1 p.1.2 - cl a b p.1.1 p.1.2)) ≤
-      ∫⁻ x in dyadic a b p.1.1 p.1.2, ENNReal.ofReal (osc h a b x) := by
+      ENNReal.ofReal (2 * M * (cr a b p.val.1 p.val.2 - cl a b p.val.1 p.val.2)) ≤
+      ∫⁻ x in dyadic a b p.val.1 p.val.2, ENNReal.ofReal (osc h a b x) := by
     intro p
     rw [← ofReal_integral_eq_lintegral_ofReal (integrableOn_osc_dyadic hh a b _ _)
       (Eventually.of_forall fun t ↦ osc_nonneg h a b t), cr_sub_cl]
-    exact ENNReal.ofReal_le_ofReal p.2.2.1.2.le
+    exact ENNReal.ofReal_le_ofReal p.property.2.1.2.le
   have h2 : ∑' p : CzIdx h a b M,
-      ENNReal.ofReal (2 * M * (cr a b p.1.1 p.1.2 - cl a b p.1.1 p.1.2)) ≤
+      ENNReal.ofReal (2 * M * (cr a b p.val.1 p.val.2 - cl a b p.val.1 p.val.2)) ≤
       ENNReal.ofReal (M * (b - a)) := by
-    calc _ ≤ ∑' p : CzIdx h a b M, ∫⁻ x in dyadic a b p.1.1 p.1.2, ENNReal.ofReal (osc h a b x) :=
+    calc _ ≤ ∑' p : CzIdx h a b M,
+            ∫⁻ x in dyadic a b p.val.1 p.val.2, ENNReal.ofReal (osc h a b x) :=
           tsum_le_tsum h1
-      _ = ∫⁻ x in ⋃ p : CzIdx h a b M, dyadic a b p.1.1 p.1.2, ENNReal.ofReal (osc h a b x) :=
+      _ = ∫⁻ x in ⋃ p : CzIdx h a b M, dyadic a b p.val.1 p.val.2, ENNReal.ofReal (osc h a b x) :=
           (lintegral_iUnion (fun p ↦ measurableSet_dyadic _ _ _ _) hdisj _).symm
       _ ≤ ∫⁻ x in Ico a b, ENNReal.ofReal (osc h a b x) := by
-          refine lintegral_mono_set (iUnion_subset fun p ↦ dyadic_subset hab _ p.2.1)
+          refine lintegral_mono_set (iUnion_subset fun p ↦ dyadic_subset hab _ p.property.1)
       _ = ENNReal.ofReal (∫ x in Ico a b, osc h a b x) := by
           rw [ofReal_integral_eq_lintegral_ofReal
             ((locInt_osc hh a b).integrableOn_isCompact isCompact_Icc |>.mono_set
@@ -302,7 +304,7 @@ theorem czSel_length {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM 
           rw [integral_Ico_eq_integral_Ioc]
           exact ENNReal.ofReal_le_ofReal (integral_osc_le hosc hab)
   have h3 : ENNReal.ofReal (2 * M) * ∑' p : CzIdx h a b M,
-      ENNReal.ofReal (cr a b p.1.1 p.1.2 - cl a b p.1.1 p.1.2) ≤
+      ENNReal.ofReal (cr a b p.val.1 p.val.2 - cl a b p.val.1 p.val.2) ≤
       ENNReal.ofReal (2 * M) * ENNReal.ofReal ((b - a) / 2) := by
     rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.tsum_mul_left]
     have e : 2 * M * ((b - a) / 2) = M * (b - a) := by ring
@@ -346,11 +348,12 @@ theorem czStop_exists_sel {h : ℝ → ℝ} {a b M : ℝ} (hab : a < b) {t : ℝ
 
 theorem czSel_good {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM : 0 < M)
     {a b : ℝ} (hab : a < b) :
-    ∀ᵐ t, t ∈ Ioc a b → t ∉ (⋃ p : CzIdx h a b M, Ioc (cl a b p.1.1 p.1.2) (cr a b p.1.1 p.1.2)) →
+    ∀ᵐ t, t ∈ Ioc a b →
+      t ∉ (⋃ p : CzIdx h a b M, Ioc (cl a b p.val.1 p.val.2) (cr a b p.val.1 p.val.2)) →
       |h t - intervalMean h a b| ≤ 2 * M := by
   have hLeb := IsUnifLocDoublingMeasure.ae_tendsto_average (μ := (volume : Measure ℝ))
     (locInt_osc hh a b) 1
-  have hcount : (insert b (range fun p : CzIdx h a b M ↦ cl a b p.1.1 p.1.2)).Countable :=
+  have hcount : (insert b (range fun p : CzIdx h a b M ↦ cl a b p.val.1 p.val.2)).Countable :=
     (Set.countable_range _).insert b
   filter_upwards [hLeb, hcount.ae_notMem volume] with t ht htS htIoc htnot
   have htb : t ≠ b := fun e ↦ htS (Or.inl e)
@@ -417,29 +420,31 @@ theorem cz_step {h : ℝ → ℝ} (hh : LocallyIntegrable h) {M : ℝ} (hM : 0 <
       (∑' i, ENNReal.ofReal (b' i - a' i)) ≤ ENNReal.ofReal ((b - a) / 2) ∧
       (∀ i, |intervalMean h (a' i) (b' i) - intervalMean h a b| ≤ 4 * M) ∧
       ∀ᵐ t, t ∈ Ioc a b → t ∉ (⋃ i, Ioc (a' i) (b' i)) → |h t - intervalMean h a b| ≤ 2 * M := by
-  have hbd : ∀ p : CzIdx h a b M, a ≤ cl a b p.1.1 p.1.2 ∧
-      cl a b p.1.1 p.1.2 < cr a b p.1.1 p.1.2 ∧ cr a b p.1.1 p.1.2 ≤ b := by
+  have hbd : ∀ p : CzIdx h a b M, a ≤ cl a b p.val.1 p.val.2 ∧
+      cl a b p.val.1 p.val.2 < cr a b p.val.1 p.val.2 ∧ cr a b p.val.1 p.val.2 ≤ b := by
     intro p
-    have hk := p.2.1
-    have hw : 0 < (b - a) / 2 ^ p.1.1 := by positivity
-    have hk' : (p.1.2 : ℝ) + 1 ≤ 2 ^ p.1.1 := by exact_mod_cast hk
-    have h2 : (2 : ℝ) ^ p.1.1 * ((b - a) / 2 ^ p.1.1) = b - a := by field_simp
+    have hk := p.property.1
+    have hw : 0 < (b - a) / 2 ^ p.val.1 := by positivity
+    have hk' : (p.val.2 : ℝ) + 1 ≤ 2 ^ p.val.1 := by exact_mod_cast hk
+    have h2 : (2 : ℝ) ^ p.val.1 * ((b - a) / 2 ^ p.val.1) = b - a := by field_simp
     have h3 := mul_le_mul_of_nonneg_right hk' hw.le
-    have h4 := cr_sub_cl a b p.1.1 p.1.2
+    have h4 := cr_sub_cl a b p.val.1 p.val.2
     refine ⟨?_, by linarith, ?_⟩
     · unfold cl
-      have : 0 ≤ (p.1.2 : ℝ) * ((b - a) / 2 ^ p.1.1) := by positivity
+      have : 0 ≤ (p.val.2 : ℝ) * ((b - a) / 2 ^ p.val.1) := by positivity
       rw [mul_div_assoc]; linarith
     · unfold cr; rw [mul_div_assoc]; linarith
-  refine ⟨CzIdx h a b M, inferInstance, fun p ↦ cl a b p.1.1 p.1.2, fun p ↦ cr a b p.1.1 p.1.2,
-    hbd, ?_, czSel_length hh hM hosc hab, fun p ↦ czSel_mean hh hM hosc hab p.2,
+  refine ⟨CzIdx h a b M, inferInstance, fun p ↦ cl a b p.val.1 p.val.2,
+    fun p ↦ cr a b p.val.1 p.val.2,
+    hbd, ?_, czSel_length hh hM hosc hab, fun p ↦ czSel_mean hh hM hosc hab p.property,
         czSel_good hh hM hab⟩
   intro p q hpq
-  have hd := czSel_disjoint hab p.2 q.2 (fun e ↦ hpq (Subtype.ext e))
+  have hd := czSel_disjoint hab p.property q.property (fun e ↦ hpq (Subtype.ext e))
   rw [dyadic_def, dyadic_def, Set.disjoint_iff_inter_eq_empty] at hd
   rw [Set.Ioc_disjoint_Ioc]
-  have := (Set.Ico_disjoint_Ico (a₁ := cl a b p.1.1 p.1.2) (a₂ := cr a b p.1.1 p.1.2)
-    (b₁ := cl a b q.1.1 q.1.2) (b₂ := cr a b q.1.1 q.1.2)).1 (Set.disjoint_iff_inter_eq_empty.2 hd)
+  have := (Set.Ico_disjoint_Ico (a₁ := cl a b p.val.1 p.val.2) (a₂ := cr a b p.val.1 p.val.2)
+    (b₁ := cl a b q.val.1 q.val.2) (b₂ := cr a b q.val.1 q.val.2)).1
+    (Set.disjoint_iff_inter_eq_empty.2 hd)
   exact this
 
 /-! ## Iteration and conclusion -/

@@ -268,8 +268,8 @@ theorem sampling_cis_of_zero_set (hPW : PaleyWienerThm) (hE : TheoremE) {E : ℂ
     have hz : sampleSum (phaseLevel φ (Real.pi / 2)) (f - g) = 0 := by
       unfold sampleSum
       refine tsum_eq_zero_iff.2 fun γ ↦ ?_
-      have := hfa γ γ.2
-      have h2 := hga γ γ.2
+      have := hfa γ γ.property
+      have h2 := hga γ γ.property
       simp [this, h2]
     have h1 := (hsumle _ hd).2
     rw [hz, mul_zero] at h1

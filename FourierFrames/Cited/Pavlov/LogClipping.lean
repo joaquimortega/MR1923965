@@ -167,7 +167,7 @@ theorem logClip_boundary_bound {M : ℝ} {A : ℂ → ℂ} (hM : 0 < M)
   convert hsq using 1
   rw [mul_pow]
   congr 1
-  simpa using (Real.exp_nat_mul (logClip M A n t) 2)
+  simpa using (Real.exp_natCast_mul 2 (logClip M A n t))
 
 /-- Away from zeros, the clipping eventually disappears exactly. -/
 theorem eventually_logClip_eq {M : ℝ} {A : ℂ → ℂ}

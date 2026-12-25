@@ -156,7 +156,7 @@ theorem exists_series_limit (D : DBData E φ) {a : ℝ → ℂ}
     have hK : Summable (fun γ : phaseLevel φ α ↦ wt E γ * ‖deBrangesKernel E (γ : ℂ) z‖ ^ 2) := by
       have := (summable_cLev_dslope_sq (α := α) D z).1
       refine this.congr fun γ ↦ ?_
-      rw [wt_mul_norm_kernel_level_sq D γ.2]
+      rw [wt_mul_norm_kernel_level_sq D γ.property]
     have hsum := summable_mul_wt_mul hw0 ha hK
     have h1 := tendsto_sum_exhaustion hsum hF hex
     have h2 := hpt z
@@ -249,7 +249,7 @@ theorem heInner_defectKer_of_level_zero (D : DBData E φ) {f : ℂ → ℂ} (hf 
   have hzero : (fun γ : phaseLevel φ α ↦
       conj (deBrangesKernel E w γ) * (wt E γ : ℂ) * f γ) = fun _ ↦ 0 := by
     funext γ
-    rw [hz γ γ.2, mul_zero]
+    rw [hz γ γ.property, mul_zero]
   rw [hzero] at h1
   rw [h1.unique hasSum_zero, sub_zero]
 

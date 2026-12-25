@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 import FourierFrames.Cited.PaleyWiener.L2Fourier
-import TauCeti.Analysis.Fourier.L2Multiplier
+import TauCeti.Analysis.Fourier.L2Multiplier.Basic
 
 /-!
 # The regularized conjugate Poisson operator
@@ -94,7 +94,7 @@ lemma conjugatePoissonSymbol_memLp_two {y : ℝ} (hy : 0 < y) :
       Real.exp (-(2 * Real.pi * y * |ξ|)) ^ 2 :=
     pow_le_pow_left₀ (norm_nonneg _) (conjugatePoissonSymbol_norm_le_exp y ξ) 2
     _ = Real.exp (-(2 * (2 * Real.pi * y) * |ξ|)) := by
-      rw [← Real.exp_nat_mul]
+      rw [← Real.exp_natCast_mul]
       congr 1
       ring
 
@@ -299,7 +299,8 @@ lemma conjugatePoissonOperator_eq_integral {y : ℝ} (hy : 0 < y) (f : C2) :
       conjugatePoissonOperator y hy ((u n).toLp 2) x =
         ∫ t, (conjugatePoissonKernel y (x-t) : ℂ) * ((u n).toLp 2 : ℝ → ℂ) t := by
     refine ae_all_iff.2 fun n ↦ conjugatePoissonOperator_eq_integral_of_integrable hy _ ?_
-    exact (u n).integrable.congr ((u n).coeFn_toLp 2).symm
+    have h2 : ((u n).toLp 2 volume : ℝ → ℂ) =ᵐ[volume] u n := (u n).coeFn_toLp two_ne_zero volume
+    exact (u n).integrable.congr h2.symm
   filter_upwards [hae, hsch] with x hx hxs
   refine tendsto_nhds_unique hx ?_
   have hpair : ∀ g : C2, (lsmul ℂ ℂ).lpPairing volume 2 2

@@ -126,7 +126,7 @@ theorem IsSeparated.eventually_le_abs {Λ : Set ℝ} (h : IsSeparated Λ) (r : �
   refine (hfin.preimage Subtype.val_injective.injOn).subset fun x hx ↦ ?_
   simp only [Set.mem_ofPred_eq, not_le] at hx
   simp only [mem_preimage, mem_inter_iff, mem_Icc]
-  refine ⟨x.2, ?_, ?_⟩
+  refine ⟨x.property, ?_, ?_⟩
   · have := neg_abs_le r
     have := abs_lt.1 hx
     linarith [le_abs_self r, this.1]
@@ -151,7 +151,7 @@ instance : Module ℂ PWFun := inferInstanceAs (Module ℂ ↥PWSub)
 /-- The underlying function, as a linear map. -/
 def PWFun.val : PWFun →ₗ[ℂ] (ℂ → ℂ) := PWSub.subtype
 
-theorem PWFun.memPW (h : PWFun) : MemPW (PWFun.val h) := h.2
+theorem PWFun.memPW (h : PWFun) : MemPW (PWFun.val h) := h.property
 
 theorem PWFun.val_injective : Function.Injective PWFun.val := Subtype.val_injective
 
@@ -701,7 +701,7 @@ theorem differentiable_entSum {Λ : Set ℝ} (hΛ : IsSeparated Λ) {c : ℝ →
     rw [h] at hw
     simp only [Complex.norm_real, Real.norm_eq_abs] at hw
     linarith
-  rw [entTerm_eq (hG0 _ x.2) hwx, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs]
+  rw [entTerm_eq (hG0 _ x.property) hwx, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs]
   have h1 := norm_hk_le hR hw.le hx
   have h2 : ‖G w‖ ≤ |M| := (hM w (mem_closedBall_zero_iff.2 hw.le)).trans (le_abs_self _)
   calc |c x| * (‖G w‖ * ‖hk (x : ℝ) w‖) ≤ |c x| * (|M| * (2 * (1 + R) / (1 + (x : ℝ) ^ 2))) := by
@@ -715,7 +715,7 @@ theorem entSum_eq {Λ : Set ℝ} {c : ℝ → ℝ} {G : ℂ → ℂ}
   rw [← tsum_mul_left]
   refine tsum_congr fun x ↦ ?_
   have hzx : z ≠ ((x : ℝ) : ℂ) := fun h ↦ hz (by rw [h]; simp)
-  rw [entTerm_eq (hG0 _ x.2) hzx]
+  rw [entTerm_eq (hG0 _ x.property) hzx]
   ring
 
 /-- `(entSum)^* = entSum` when `G^* = G` (all `c_λ`, `λ` are real). -/

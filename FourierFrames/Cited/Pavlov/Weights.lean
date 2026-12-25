@@ -68,7 +68,7 @@ theorem GeneratingData.cardinal_synthesis_cauchy {Γ : Set ℝ} (d : GeneratingD
     have hh := congrArg Complex.im (sub_eq_zero.mp h)
     simp only [Complex.ofReal_im] at hh
     exact hz hh
-  have hid := d.cardinal_mul_sub k.2 z
+  have hid := d.cardinal_mul_sub k.property z
   field_simp
   linear_combination (b k) * hid
 
@@ -300,7 +300,7 @@ theorem GeneratingData.cauchy_cross_bound {Γ : Set ℝ} (d : GeneratingData Γ)
   refine cross_test_of_weighted_operator s t
     (fun k ↦ ‖deriv d.G (k : ℂ)‖^2)
     (fun j k ↦ ((j : ℂ) + (ε : ℂ) * I - (k : ℂ))⁻¹) hs
-    (fun k _ ↦ sq_pos_of_pos (norm_pos_iff.mpr (d.simple k.2))) hκ hT ?_
+    (fun k _ ↦ sq_pos_of_pos (norm_pos_iff.mpr (d.simple k.property))) hκ hT ?_
   intro b
   simpa only [div_eq_mul_inv] using hbound s t b
 
@@ -321,7 +321,7 @@ theorem GeneratingData.cauchy_cross_bound_negative {Γ : Set ℝ} (d : Generatin
   refine cross_test_of_weighted_operator s t
     (fun k ↦ ‖deriv d.G (k : ℂ)‖^2)
     (fun j k ↦ -((j : ℂ) + (ε : ℂ) * I - (k : ℂ))⁻¹) hs
-    (fun k _ ↦ sq_pos_of_pos (norm_pos_iff.mpr (d.simple k.2))) hκ (by
+    (fun k _ ↦ sq_pos_of_pos (norm_pos_iff.mpr (d.simple k.property))) hκ (by
         simpa only [Complex.neg_re] using hT) ?_
   intro b
   simpa only [mul_neg, Finset.sum_neg_distrib, norm_neg, div_eq_mul_inv] using hbound s t b
@@ -381,7 +381,7 @@ theorem GeneratingData.discrete_A2 {Γ : Set ℝ} (d : GeneratingData Γ)
   let s := g.block a N
   let t := g.block (a+2*N) N
   let v : Γ → ℝ := fun k ↦ ‖deriv d.G (k : ℂ)‖^2
-  have hv (k : Γ) : 0 < v k := sq_pos_of_pos (norm_pos_iff.mpr (d.simple k.2))
+  have hv (k : Γ) : 0 < v k := sq_pos_of_pos (norm_pos_iff.mpr (d.simple k.property))
   have hf : ∀ j ∈ t, ∀ k ∈ s, b/(N : ℝ) ≤
       (((j : ℂ) + (ε : ℂ)*I - (k : ℂ))⁻¹).re := by
     intro j hj k hk
@@ -427,7 +427,7 @@ theorem CardinalData.discrete_A2 {Γ : Set ℝ} (d : CardinalData Γ)
   obtain ⟨ε, c, C, hε, hεl, hc, _, hbd⟩ := generating_cell_bounds g d
   apply d.toGeneratingData.discrete_A2 g hΓ hε (by linarith [g.lower_le_upper]) hc
   intro j
-  obtain ⟨k, hk⟩ := g.range_eq.symm.subset j.2
+  obtain ⟨k, hk⟩ := g.range_eq.symm.subset j.property
   have h := (hbd k (g.point k) (g.point_mem_cell k)).1.1
   simpa only [hk] using h
 

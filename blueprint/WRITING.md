@@ -1,8 +1,8 @@
 # Instructions for blueprint writers
 
 You are writing one module of the blueprint for the Lean 4 formalization of Ortega-Cerdà–Seip,
-*Fourier frames* (Ann. of Math. 155 (2002), 789–806). Repository root:
-`/home/quim/cloud/papers/Lean/MR1923965`.
+*Fourier frames* (Ann. of Math. 155 (2002), 789–806). Paths are relative to the root of
+the repository.
 
 ## Read first
 1. `blueprint/README.md` (plan, conventions, design decisions, module table, interface names,
@@ -39,7 +39,7 @@ You are writing one module of the blueprint for the Lean 4 formalization of Orte
      (or a clearly marked new name if the README does not list it), proof `sorry`;
    - main statements from `comparator/statements.lean` that belong to your module must appear
      with *identical* names and statements;
-   - compile with `cd /home/quim/cloud/papers/Lean/MR1923965 && lake env lean FourierFrames/<path>.lean`
+   - compile with `lake env lean FourierFrames/<path>.lean`, from the root of the repository
      (do **not** run `lake build`: other agents work in parallel). The only allowed warnings are
      `declaration uses 'sorry'`. Fix all errors.
 3. Do not edit files you do not own (`Defs.lean`, `statements.lean`, other modules, `README.md`).

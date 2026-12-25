@@ -301,7 +301,8 @@ theorem memLp_mul_gauss {f : ℝ → ℂ} (hf : MemLp f 2) {η : ℝ} (hη : 0 <
     rw [memLp_two_iff_integrable_sq_norm hgc.aestronglyMeasurable]
     have := integrable_exp_neg_mul_sq (b := 2 * η) (by positivity)
     refine this.congr (Eventually.of_forall fun x ↦ ?_)
-    simp only [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), ← Real.exp_nat_mul]
+    simp only [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _),
+      ← Real.exp_natCast_mul]
     congr 1; push_cast; ring
   refine ⟨?_, ?_⟩
   · refine hf.of_le (hf.aestronglyMeasurable.mul hgc.aestronglyMeasurable) ?_

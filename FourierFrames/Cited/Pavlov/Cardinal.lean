@@ -161,7 +161,7 @@ theorem GeneratingData.sampleSum_cardinal (d : GeneratingData Γ) {γ : ℝ}
   · simp [d.cardinal_values hγ hγ]
   · intro t ht
     have hne : (t : ℝ) ≠ γ := fun h ↦ ht (Subtype.ext h)
-    simp [d.cardinal_values hγ t.2, hne]
+    simp [d.cardinal_values hγ t.property, hne]
 
 /-- The cardinal functions have a uniform squared PW norm. -/
 theorem GeneratingData.uniform_cardinal_norm (d : GeneratingData Γ) :
@@ -222,7 +222,7 @@ theorem GeneratingData.cardinal_synthesis_mem (d : GeneratingData Γ)
   induction s using Finset.induction_on with
   | empty => simpa using memPW_zero
   | @insert γ s hγ ih =>
-    convert ((d.cardinal_mem γ.2).const_mul (a γ)).add ih using 1
+    convert ((d.cardinal_mem γ.property).const_mul (a γ)).add ih using 1
     funext z
     simp only [Finset.sum_insert hγ, Pi.add_apply]
 
@@ -232,7 +232,7 @@ theorem GeneratingData.cardinal_synthesis_value (d : GeneratingData Γ)
     (∑ γ ∈ s, a γ * cardinal d.G (γ : ℝ) (t : ℂ)) = if t ∈ s then a t else 0 := by
   classical
   have h (γ : Γ) : cardinal d.G (γ : ℝ) (t : ℂ) = if t = γ then 1 else 0 := by
-    rw [d.cardinal_values γ.2 t.2]
+    rw [d.cardinal_values γ.property t.property]
     simp only [Subtype.ext_iff]
   simp only [h]
   simp

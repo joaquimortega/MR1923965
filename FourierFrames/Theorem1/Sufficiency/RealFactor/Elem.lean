@@ -71,7 +71,7 @@ theorem norm_elemFactor_pow_sub_one_le (p m : ℕ) {w : ℂ} (hw : ‖w‖ ≤ 1
     (h : 2 * m * ‖w‖ ^ (p + 1) ≤ 1) :
     ‖elemFactor p w ^ m - 1‖ ≤ 4 * m * ‖w‖ ^ (p + 1) := by
   obtain ⟨T, hT, hE⟩ := elemFactor_eq_exp_neg_tail p hw
-  rw [hE, ← Complex.exp_nat_mul]
+  rw [hE, ← Complex.exp_natCast_mul]
   have hb : ‖(m : ℂ) * -T‖ ≤ 2 * m * ‖w‖ ^ (p + 1) := by
     rw [norm_mul, norm_neg, Complex.norm_natCast]
     calc (m : ℝ) * ‖T‖ ≤ m * (2 * ‖w‖ ^ (p + 1)) := by gcongr
