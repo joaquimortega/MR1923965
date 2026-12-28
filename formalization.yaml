@@ -671,7 +671,9 @@ automation:
         0; the key estimate (11) fails); a new, simpler proof was found by the blueprint writer,
         confirmed by a referee with numerics, and formalized (N-21).
       - Theorem 2 (i) needs a regularity hypothesis on ψ that its statement omits; a ψ satisfying
-        all stated hypotheses defeats the paper's construction (N-22). Two formal versions.
+        all stated hypotheses defeats the paper's construction, and the statement itself is
+        false without it (N-22; the counterexample is by hand, in the corrected paper). Two
+        formal versions.
       - Theorem F as printed (for the closed Hermite–Biehler class) is false, e.g. for E = 1
         (N-37); the formal version is for the strict class.
       - A sign error and a missing 1/π in the Herglotz representation (3) (N-07); a false

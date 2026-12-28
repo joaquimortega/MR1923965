@@ -210,7 +210,7 @@ entire `f`. The integrals must run over `[t_{n-1}, t_n]`, whose mass is `1`. The
 - The construction applies [OS99] Lemma 3 to a density that depends on the window, so it needs the
   constants of Lemma 3 to depend only on the bounds of the density (N-42).
 
-### N-22 (G/D) — Theorem 2 (i) needs regularity of `ψ` beyond the stated hypotheses — *referee-confirmed (R1, R5); open whether (i) holds without it*
+### N-22 (G/D) — Theorem 2 (i) needs regularity of `ψ` beyond the stated hypotheses — *referee-confirmed (R1, R5); (i) is false without it (28 December 2026)*
 The proof of (i) uses "the smoothness of `ψ` ensures that `∑_{n(z)-1}^{n(z)+1} j_n(z) ≃ 1`"
 (p. 802), and the introduction speaks of "`ψ` sufficiently regular" (p. 790), but the statement of
 Theorem 2 only assumes `ψ' = 1/O(x)` and the logarithmically regular partition.
@@ -226,8 +226,15 @@ Theorem 2 only assumes `ψ' = 1/O(x)` and the logarithmically regular partition.
     adds `hmono` (`ψ'` eventually nonincreasing). This covers the paper's example `√x` and implies the
     density bound (`RegData.densBound_of_antitoneOn`).
 
-  Both are proved through the internal lemma `theorem2_i_of_regular`. Whether (i) holds without such a
-  regularity assumption is open.
+  Both are proved through the internal lemma `theorem2_i_of_regular`.
+- **The printed statement is false** (28 December 2026; by hand and numerically, not in Lean). Take `t_n = n²`, and in each
+  cell `[n², (n+1)²]` let the unit mass of `ψ'` be, up to `c/x`, on two bumps of length `log n` with centres at one and
+  three quarters of the cell, each of mass about `1/2`. All the printed hypotheses hold. Away from the bumps `Λ(ψ)` is
+  within `O(1/n)` of `ℤ`, `ℤ + 1/2`, `ℤ`. If `p` and `p+N` are integers near the two bumps, `N ≃ n`, the function
+  `f(z) = sin πz · ∏_{k=1}^{N-1}(z-p-k-1/2) / ∏_{k=1}^{N}(z-p-k)` is in `PW`, `‖f‖² ≃ (log N)/N` and
+  `∑_{Λ(ψ)} |f(λ)|² ≲ (log log N)/N`. So `Λ(ψ)` is not sampling. Two independent programs give for the quotient `0.62`,
+  `0.50`, `0.42` when `n = 10², 10³, 10⁴`, and `1.00` for `ψ = √x`. The example is at the end of Section 5 of the
+  corrected paper.
 
 ### N-23 (E) — p. 804: the bound for `V_2` is false for nonreal `z` — *coordinator-checked; referee-confirmed (R5)*
 "`|log|z - r_n| - log|z - z_n|| ≲ d_n²/|z - r_n|²`" fails off the real axis: for `z = i r_n` the

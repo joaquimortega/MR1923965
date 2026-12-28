@@ -122,7 +122,7 @@ was proved. It also retains the historical `*_of_theoremF` and
 **Corrections to the paper.** The formalization found that two proofs do not work as printed and
 replaced them: the appeal to Meĭman's theorem on p. 801 (false as quoted) and the proof of
 Theorem 2 (ii) (pp. 804–805). Theorem 2 (i) needs a regularity hypothesis on `ψ` that its
-statement omits; `theorem2_i` assumes `ψ'` eventually nonincreasing, and
+statement omits, and it is false without one (N-22; the counterexample is in the corrected paper, not in Lean); `theorem2_i` assumes `ψ'` eventually nonincreasing, and
 `theorem2_i_of_densityBound` assumes the cell density bound the proof uses. Neither assumes the
 printed hypothesis `ψ'(x) = 1/O(x)`, which the proof does not use. Theorem F as printed
 (for the closed Hermite–Biehler class) is false. All errata, gaps and simplifications are in

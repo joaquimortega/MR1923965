@@ -28,8 +28,8 @@ show the statements; where the implemented proof differs from the text it is mar
 >   `x/log x`, `log log`, …).
 >
 > Both reduce to `theorem2_i_of_regular (h : RegData ψ t C M) (hK : DensBound ψ t K)`
-> (`Theorem2i.lean:45`). Whether (i) holds for spiky `ψ` is open (NOTEBOOK N-22); only the paper's
-> `f` is known to fail.
+> (`Theorem2i.lean:45`). For spiky `ψ` statement (i) is false (NOTEBOOK N-22, 28 December 2026; by
+> hand, not in Lean).
 
 ## 0. Plan and notation
 
